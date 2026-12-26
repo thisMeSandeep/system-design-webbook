@@ -1,0 +1,22 @@
+export const page = { id: "avoiding-distributed-locks", title: "Avoiding the lock" };
+
+Once the storage verifies each write, the lock is often no longer necessary for correctness. Many problems for which a distributed lock is proposed can be solved with methods from earlier chapters.
+
+| Purpose | Simpler method |
+|---|---|
+| Prevent the sale of the last item twice | Conditional update |
+| Create a scheduled run only once | Unique constraint |
+| Distribute jobs among workers | Queue, or `FOR UPDATE SKIP LOCKED` |
+| Prevent a repeated charge | Idempotency key |
+| Prevent a lost update | Version column |
+
+All of these use a guarantee that the database or the external system already provides, and none of them depends on the duration of an operation.
+
+A distributed lock remains useful for avoiding expensive duplicate work, or for controlling access to a device or an external system that permits only one user at a time. If the data is in PostgreSQL, an **advisory lock** can also serve this purpose. It is held by a database connection and is released when that connection ends, so no additional system is needed.
+
+<CommonMistakes>
+- Using a lock without an expiry time.
+- Releasing a lock without verifying that it still belongs to the process.
+- Assuming that a lease guarantees a single owner.
+- Adding a lock where a unique constraint would be sufficient.
+</CommonMistakes>

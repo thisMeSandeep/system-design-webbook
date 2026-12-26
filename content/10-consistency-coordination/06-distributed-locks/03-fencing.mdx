@@ -1,0 +1,16 @@
+export const page = { id: "fencing-tokens", title: "Fencing tokens" };
+
+If correctness depends on the lock, the system that is being protected must participate. With each lease, the lock service returns a number that is always higher than the previous one, called a **fencing token**. The owner sends it with every write, and the storage rejects a write whose number is lower than the highest one that it has already accepted.
+
+<Figure name="fencing-token">The storage has already accepted token 34, so it rejects the delayed write with token 33.</Figure>
+
+In a relational database, the check can be part of the update:
+
+```sql
+UPDATE daily_reports SET revenue = 412500.00, token = 34
+WHERE day = '2026-12-26' AND token <= 34;
+```
+
+If no row is updated, a newer owner exists, and the process must stop its work. In contrast to the lease, this check does not depend on any clock.
+
+The token requires a system that can compare it. An external email provider or a payment provider cannot do so, and an idempotency key is then the appropriate protection.

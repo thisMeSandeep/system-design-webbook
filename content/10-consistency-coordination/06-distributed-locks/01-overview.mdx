@@ -1,0 +1,17 @@
+export const page = { id: "distributed-locks" };
+export const concept = { title: "Distributed locks and leases", depth: "D1" };
+
+A **distributed lock** allows only one of several processes on different machines to perform an operation at a time. The lock is stored in a system that all of them can reach, such as Redis, etcd or a relational database.
+
+In Redis, a process can obtain a lock with a single command. The value identifies the owner, and the command succeeds only if the key does not exist:
+
+```text
+SET lock:sales-report worker-1-7f3a NX PX 30000
+```
+
+The option `PX 30000` removes the lock after 30 seconds. Without a time limit, a process that stops would hold the lock forever. A lock with such a limit is called a **lease**. The owner can extend it while it is still working, and must release it only if it is still the owner. The comparison and the deletion must therefore be one atomic operation, such as a short script.
+
+Locks are used for two different purposes, and the distinction determines how reliable they must be.
+
+- **Efficiency.** The lock avoids unnecessary repeated work, such as loading the same cache value twice. If it fails occasionally, some resources are wasted.
+- **Correctness.** Two simultaneous owners would cause harm, for example by overwriting each other's results.

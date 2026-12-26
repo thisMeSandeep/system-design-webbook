@@ -1,0 +1,11 @@
+export const page = { id: "lease-expiry", title: "Two owners at the same time" };
+
+A lease expires according to the clock of the lock service, and its owner may not notice this in time.
+
+<Figure name="lease-expiry">Worker 1 is paused for longer than its lease. When it continues, it still acts as the owner and overwrites the newer report.</Figure>
+
+The pause can have many causes. The process may stop for memory management, or a write may be delayed in the network. Verifying the lease immediately before the write does not help, because the pause can occur between the check and the write.
+
+A longer lease makes this less likely, but also extends the time for which the work stops after a real failure. No duration excludes the problem, since the lock service cannot distinguish a slow owner from a failed one.
+
+The lock service has failures of its own as well. Replication in Redis is asynchronous, so a failover immediately after a lock has been granted can lose it, and the new primary grants it a second time. Services based on consensus, such as etcd, avoid this problem, but not the first.

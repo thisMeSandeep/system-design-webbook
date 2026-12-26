@@ -1,0 +1,15 @@
+export const page = { id: "cap-in-pantry", title: "A partition in Pantry" };
+
+Pantry's primary database is in zone A, and its two replicas are in zones B and C. Suppose zone A loses its connection to the other zones, but its servers continue to run.
+
+The primary waits for the confirmation of one replica before each commit. As neither replica can be reached, it can no longer confirm any order. The automatic failover promotes a replica in zone B, and checkout continues there. This is the CP behaviour. For about 30 seconds, no orders are accepted, but no item is sold on both sides.
+
+The product pages behave differently. The service instances in every zone continue to display products from their caches and from the replicas, even if a price was changed on the other side. This is the AP behaviour, and it is acceptable because the total is calculated again during checkout.
+
+| Operation during the partition | Behaviour | Result for the customer |
+|---|---|---|
+| Browse products | Available, possibly outdated | No visible change |
+| Place an order | Consistent, briefly unavailable | "Please try again in a moment" |
+| Add to the cart | Available where the cart can be reached | A recent change may be missing |
+
+One application therefore contains both choices. The graceful degradation from Section 8.9 applies the same idea to the user interface.

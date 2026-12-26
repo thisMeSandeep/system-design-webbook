@@ -1,0 +1,12 @@
+export const page = { id: "strong-eventual-consistency" };
+export const concept = { title: "Strong vs eventual consistency", depth: "D3" };
+
+When data exists in several copies, a **consistency model** defines which values a read may return after a write. The two best-known models are at opposite ends of a range.
+
+With **strong consistency**, the system behaves as if only one copy existed. As soon as a write has been confirmed, every later read returns the new value or a newer one, regardless of the server that answers it. The precise technical term for this property is **linearizability**.
+
+With **eventual consistency**, the copies become equal at some time after the last write. Until then, a read may return an older value, and the model alone does not state how long this may last.
+
+<Figure name="consistency-timeline">The price of a pan changes from 39 to 35. After the confirmation, one system always returns the new price, whereas the other may return the old one for some time.</Figure>
+
+This meaning of consistency differs from the C in ACID, which concerns the rules that the data must satisfy. It also differs from isolation, which concerns transactions that involve several rows. A database can isolate its transactions correctly on the primary, and still return outdated values from its replicas.

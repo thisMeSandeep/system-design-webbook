@@ -1,0 +1,18 @@
+export const page = { id: "pacelc" };
+export const concept = { title: "PACELC", depth: "D1" };
+
+Partitions are rare, but a system with several copies faces a similar choice for every request. It can wait until the copies agree, or answer sooner with the risk of returning an old value. **PACELC** extends the CAP theorem with this case:
+
+- If there is a **P**artition, choose between **A**vailability and **C**onsistency.
+- **E**lse, choose between **L**atency and **C**onsistency.
+
+<Figure name="pacelc">The first question applies during a partition, and the second one during normal operation.</Figure>
+
+| Example | During a partition | Otherwise |
+|---|---|---|
+| Asynchronous replicas that answer reads | Reads continue | Fast, possibly outdated |
+| Commits confirmed by a majority of servers | The minority stops | Each commit waits for a round trip |
+| Cassandra with one response per request | Continues | Fast, possibly outdated |
+| Cassandra with a majority for reads and writes | The minority stops | Waits for the second-fastest copy |
+
+The two choices are often made in the same direction, but do not have to be. The second one usually has a greater influence on the experience of customers, since it affects every request and not only a few minutes per year.

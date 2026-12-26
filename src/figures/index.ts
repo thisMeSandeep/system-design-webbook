@@ -2,6 +2,7 @@ import { apiDesign } from "./apiDesign";
 import { approaching } from "./approaching";
 import { asynchronous } from "./asynchronous";
 import { caching } from "./caching";
+import { consistency } from "./consistency";
 import type { Figure } from "./kit";
 import { reliability } from "./reliability";
 import { requestPath } from "./requestPath";
@@ -20,4 +21,5 @@ export const figures: Record<string, Figure> = {
   ...scalingServices,
   ...reliability,
   ...asynchronous,
+  ...consistency,
 };

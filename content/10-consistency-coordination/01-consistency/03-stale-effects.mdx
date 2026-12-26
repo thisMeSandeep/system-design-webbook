@@ -1,0 +1,13 @@
+export const page = { id: "effects-of-stale-reads", title: "The effects of a stale read" };
+
+A **stale read** returns a value that has already been replaced. Its effect depends mainly on what happens with the result.
+
+**The value is only displayed.** A product page shows a price that is 30 seconds old. The page would also become outdated if the customer simply left it open for 30 seconds, so the application must be able to handle this case in any event.
+
+**The value determines a decision.** The service reads that one pan is available, and accepts an order. If the value was outdated, an item has been sold that does not exist.
+
+**The value is used to calculate a new one.** The service reads a balance of 50, adds 20 and stores 70. If the current balance was 80, the earlier change is overwritten and the error becomes permanent.
+
+The first case causes a temporary error on a screen. The other two transfer the error into the stored data, where it remains after all the copies have become equal. Eventual consistency ensures that the copies agree in the end, but not that the value on which they agree is correct.
+
+A useful rule follows from this. A read that leads to a write should use the authoritative copy, and the condition should be verified again as part of the write itself. The update `WHERE available >= 2` from Section 4.9 does both.

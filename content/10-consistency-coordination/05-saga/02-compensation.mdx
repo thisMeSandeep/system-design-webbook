@@ -1,0 +1,13 @@
+export const page = { id: "compensating-actions", title: "Designing the compensation" };
+
+A compensation is a new operation and does not remove the original from history. After a refund, the customer's bank statement contains both the charge and the refund, and the refund may take several days. Some actions cannot be compensated at all. An email that has been sent can only be followed by a second one that contains a correction.
+
+This influences the order of the steps.
+
+1. Steps that often fail should come early, so that little has to be compensated.
+2. Steps that are difficult to reverse should come late.
+3. After the last step that can be refused, the remaining ones must succeed eventually, and are repeated until they do.
+
+In the example, Pantry should ask the courier for available capacity before it charges the card. If the provider supports it, the card can also be **authorised** first, which only reserves the amount, and charged when the booking is confirmed. Releasing an authorisation is simpler for the customer than a refund.
+
+Compensations can fail as well. A refund whose request times out must be repeated, so every compensation must be idempotent and be performed by a background job with the rules from Section 9.6. If it cannot be completed after many attempts, an employee must be informed, since the customer has paid for an order that will not be delivered.

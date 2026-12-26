@@ -1,0 +1,17 @@
+export const page = { id: "cap-choices", title: "The two choices" };
+
+A system that rejects requests in order to remain consistent is described as **CP**. A system that continues to answer with possibly outdated data is described as **AP**.
+
+| | CP | AP |
+|---|---|---|
+| During the partition | Some requests fail | All servers continue to answer |
+| Reads | Current, or an error | Possibly outdated |
+| Writes | Only where a majority can be reached | Accepted on both sides |
+| After the partition | No conflicts | Conflicts must be resolved |
+| Suitable for | Stock, payments, locks | Product pages, carts, view counters |
+
+A CP system does not become completely unavailable. If three servers are divided into groups of two and one, the larger group can continue, because it contains a majority. Only the clients that can reach nothing but the single server receive errors.
+
+An AP system has not avoided the problem, but postponed it. After the connection has been restored, the changes from both sides must be combined, with the difficulties described in Section 10.1. The choice is appropriate if this is possible for the data in question.
+
+The errors of a CP system occur during the partition and are visible immediately. The errors of an AP system may be discovered later, for example when a warehouse searches for an item that was sold twice.

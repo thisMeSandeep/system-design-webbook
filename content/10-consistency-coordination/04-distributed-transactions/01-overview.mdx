@@ -1,0 +1,13 @@
+export const page = { id: "distributed-transactions" };
+export const concept = { title: "Distributed transactions", depth: "D1" };
+
+A **distributed transaction** changes data on several independent systems, with the guarantee that either all of the changes are applied or none.
+
+If a `COMMIT` were simply sent to each system, the first could succeed and the second fail. The usual solution is a protocol called **two-phase commit**, in which a **coordinator** first asks all participants whether they are able to commit.
+
+<Figure name="two-phase-commit">The coordinator sends the commit only after both databases have promised that they can perform it.</Figure>
+
+1. **Prepare.** Each participant performs its changes, writes them to its log and holds its locks. The answer "ready" is a promise that it can commit later.
+2. **Commit.** If all participants are ready, the coordinator records the decision and instructs them to commit. If one of them refuses or does not answer, it instructs all of them to roll back.
+
+After the decision has been recorded, the remaining messages can be repeated.

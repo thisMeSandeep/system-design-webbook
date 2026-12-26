@@ -1,0 +1,14 @@
+export const page = { id: "cap-theorem" };
+export const concept = { title: "CAP theorem", depth: "D2" };
+
+A **network partition** is a failure in which some machines of a system cannot communicate with others, although all of them are running. The **CAP theorem** describes a choice that a replicated system cannot avoid in this situation. It uses three terms with specific meanings.
+
+- **Consistency** means linearizability, the strong consistency from the previous section.
+- **Availability** means that every server that is running answers every request with a valid result, and not with an error.
+- **Partition tolerance** means that the system continues to operate although messages between its servers are lost.
+
+<Figure name="cap-choice">The two servers cannot communicate. Server B must either reject the request or risk returning an old price.</Figure>
+
+The reasoning is short. Server A accepts a new price of 35 but cannot send it to server B. A customer then asks server B for the price. If B answers with 39, the result is not consistent. If B refuses to answer because it cannot verify the value, the system is not available in the sense of the theorem. No implementation can do both, because B has no means of learning about the change.
+
+During a partition, a system must therefore give up either consistency or availability for the affected data.

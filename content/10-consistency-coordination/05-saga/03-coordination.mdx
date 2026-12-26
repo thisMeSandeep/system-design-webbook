@@ -1,0 +1,16 @@
+export const page = { id: "saga-coordination", title: "Coordinating the steps" };
+
+There are two ways to determine which step follows.
+
+With **orchestration**, one component controls the process. It stores the current state, calls the participants and starts the compensation when a step fails. With **choreography**, no central component exists. Each service reacts to the events of the others. The payment service reacts to `OrderPlaced`, for example, and the delivery service reacts to `OrderPaid`.
+
+| | Orchestration | Choreography |
+|---|---|---|
+| The sequence is defined | In one place | In the reactions of all services |
+| State of an order | Can be read from the orchestrator | Must be derived from several services |
+| A new step | Change the orchestrator | Add a service that reacts to an event |
+| Main risk | Business rules accumulate in one component | Nobody has an overview of the whole process |
+
+Choreography suits short processes with two or three steps. With compensations and several branches, orchestration is usually easier to understand and to examine after a failure.
+
+The state must be stored durably before each step. If the orchestrator stops, another instance reads that order 8812 has been charged but not booked, and continues with the booking. As it cannot know whether the booking was already requested, this call also needs an idempotency key. Workflow engines such as Temporal provide this storage and repetition as a ready-made component.

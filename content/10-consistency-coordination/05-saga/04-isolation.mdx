@@ -1,0 +1,18 @@
+export const page = { id: "saga-isolation", title: "Visible intermediate states" };
+
+Because every step is committed immediately, other operations can use data that is later compensated. A customer may cancel an order while the courier is being booked, or the sales report may include a payment that is refunded a few seconds later.
+
+Several measures limit the consequences:
+
+- **An explicit state.** The order remains `pending` until the process is complete, and other operations, such as packing, ignore it.
+- **Conditional changes.** Each step verifies that the order is still in the expected state. A cancellation during the booking is recorded as a request, and the process handles it at the next step.
+- **Reservation instead of a final change.** The stock is reserved first and is reduced permanently only when the order is confirmed.
+
+Pantry's present checkout is already a small saga. The reservation is the first step, the charge is the second, and the release of the stock is the compensation. A general framework is not needed for a process of this size. A column for the state and a background job that continues unfinished orders are sufficient.
+
+<CommonMistakes>
+- Using a saga for data that could be changed in one local transaction.
+- Defining the successful sequence, but not what happens when a compensation fails.
+- Performing the step that is most difficult to reverse first.
+- Displaying an order as confirmed before the process has been completed.
+</CommonMistakes>

@@ -1,0 +1,16 @@
+export const page = { id: "saga-pattern" };
+export const concept = { title: "Saga pattern", depth: "D1" };
+
+A **saga** divides a process that involves several systems into a sequence of local transactions. Each step is committed immediately. If a later step fails, the completed ones are not rolled back, but are corrected by additional operations called **compensating actions**.
+
+Suppose Pantry begins to book a delivery with an external courier for each order. The process then involves three systems: the database, the payment provider and the courier.
+
+<Figure name="saga-steps">The courier has no capacity. The two completed steps are compensated in the reverse order.</Figure>
+
+| Step | Action | Compensation |
+|---|---|---|
+| 1 | Store the order and reserve the stock | Cancel the order and release the stock |
+| 2 | Charge the card | Refund the payment |
+| 3 | Book the courier | Cancel the booking |
+
+A saga provides atomicity in a weaker form. In the end, either all the steps have taken effect or their effects have been compensated. Until then, other parts of the system can observe a state in which only some of them are complete. Unlike in a database transaction, there is no isolation.

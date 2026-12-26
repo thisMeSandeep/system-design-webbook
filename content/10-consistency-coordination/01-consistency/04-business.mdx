@@ -1,0 +1,15 @@
+export const page = { id: "consistency-business-needs", title: "Choosing from business needs" };
+
+The appropriate guarantee depends on the cost of an error compared with the cost of preventing it. Both can often be estimated.
+
+<WorkedExample>
+During a sale, 20 orders per second arrive for one pan, and 5 pans remain. Suppose checkout verified the stock on a replica that is 1 second behind.
+
+Orders would continue to be accepted for about 1 second after the last pan was sold, or up to **20 orders** too many. Each requires a refund, an apology and perhaps a voucher.
+
+With the conditional update on the primary, no order is accepted in excess. Each transaction holds the row for 5 ms, so the limit of 200 orders per second is far above the 20 that are needed.
+</WorkedExample>
+
+Here, the strong guarantee costs almost nothing, and the decision is simple. If the limit were too low, the business could still prefer some excess orders to rejected customers. Airlines knowingly sell more seats than an aircraft has, because the cost of an occasional compensation is lower than that of empty seats.
+
+The question for the people responsible for the product should therefore be concrete. Asking whether the data must be consistent usually produces the answer yes. It is more useful to ask what should happen if two customers buy the last item, how often this may occur, and how much a customer may wait to avoid it.

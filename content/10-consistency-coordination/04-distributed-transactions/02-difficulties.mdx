@@ -1,0 +1,19 @@
+export const page = { id: "two-phase-commit-problems", title: "Why they are difficult" };
+
+The critical moment is the time between the two phases. A participant that has answered "ready" may no longer decide by itself. If the coordinator stops at this point, the participant cannot commit, because another one may have refused. It also cannot roll back, because the others may already have committed. It must wait and keep its locks.
+
+If this participant is Pantry's stock table, no customer can buy the affected products until the coordinator has recovered or an engineer has resolved the transaction manually.
+
+The method has further costs:
+
+- **Latency.** Two round trips and several writes to disk are added while the locks are held.
+- **Availability.** All participants must be available at the same time.
+- **Support.** Every system must implement the protocol. Payment providers, email providers and most message brokers do not.
+
+<WorkedExample>
+A transaction requires two databases and a coordinator, each available 99.9% of the time.
+
+0.999 × 0.999 × 0.999 ≈ **99.7%**, which is about 26 hours of downtime per year instead of 8.8.
+</WorkedExample>
+
+Some distributed databases, such as CockroachDB and Google Spanner, support transactions across their own servers. They reduce the blocking by replicating the decision to several machines, but the additional round trips remain.

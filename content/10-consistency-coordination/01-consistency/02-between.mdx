@@ -1,0 +1,14 @@
+export const page = { id: "consistency-models", title: "Guarantees between the two" };
+
+Many applications do not need strong consistency for every reader, but become confusing with no guarantee at all. Several intermediate models describe what a single client may expect. Section 5.2 introduced the first two.
+
+| Guarantee | Meaning | Problem that it prevents |
+|---|---|---|
+| Read-your-writes | A client sees its own earlier changes | A customer cannot find the order just placed |
+| Monotonic reads | A client never sees an older state after a newer one | A price changes back when the page is reloaded |
+| Consistent prefix | Changes appear in the order in which they were made | A refund is visible before the payment |
+| Bounded staleness | A value is outdated by at most a stated period | A price remains wrong for hours |
+
+These guarantees are independent of one another, and a system can provide several of them. Pantry's customers read their own orders from the primary, which satisfies the first. The time limits of the cache entries provide the last under normal conditions, although Section 6.6 described a race that must be included in the calculation.
+
+The intermediate guarantees are often sufficient because people notice contradictions in what they have seen themselves. A customer cannot detect that another customer saw a new price two seconds earlier. The customer will notice immediately, however, if a product that was added to the cart disappears.

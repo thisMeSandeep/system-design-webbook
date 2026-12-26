@@ -1,0 +1,17 @@
+export const page = { id: "using-cap", title: "Using the theorem in a design" };
+
+The theorem is most useful as a question about failures: what does this operation do when the copies cannot communicate? A design should contain an answer for every important operation, because the default behaviour of the software may not be the desired one.
+
+It has clear limits. It considers only one type of failure and only the strongest form of consistency. It says nothing about latency, about failed servers in general, or about the much longer periods in which the network works. The next section addresses this.
+
+A long delay has the same effect as a partition. If server B receives no answer within its timeout, it must decide in the same way as if the connection were interrupted. The timeout therefore determines when the choice becomes necessary.
+
+<CommonMistakes>
+- Classifying an entire application as CP or AP.
+- Selecting AP without a method for resolving the conflicts.
+- Using the theorem to justify eventual consistency within one region, where partitions are rare and round trips are short.
+</CommonMistakes>
+
+<Interview>
+Describe a partition between two specific components of your design. State which operations continue, which ones return an error, and how the data is corrected afterwards. This is more convincing than a classification with two letters.
+</Interview>

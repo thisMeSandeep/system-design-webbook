@@ -1,0 +1,17 @@
+export const page = { id: "resolving-conflicts", title: "Resolving conflicting changes" };
+
+If several copies accept writes independently, the same item can be changed in two places. The copies can become equal only if every server resolves the conflict in the same way.
+
+Suppose a customer adds a pan to the cart on a phone and a knife on a laptop, and the two changes reach different servers.
+
+| Method | Result for the cart | Limitation |
+|---|---|---|
+| Last write wins | Only the change with the later time remains | One change is lost without a notice |
+| Merge according to a rule | Both products are in the cart | A rule must exist for every type of change |
+| Keep both versions | The application or the customer decides | The application must handle several versions |
+
+**Last write wins** is the default in several databases. It depends on the clocks of the machines, which can differ, so the change that is retained is not necessarily the later one.
+
+Merging suits data for which the order of the changes is irrelevant. Adding products to a set or increasing a counter are examples, and data structures with this property are called **CRDTs**, or conflict-free replicated data types. Even here, details matter. If one device removes the pan while another increases its quantity, a rule must determine which change prevails.
+
+No merge can repair a violated limit. If two servers each sell the last pan, both sales are valid individually, and only a cancellation resolves the conflict. Such data should be changed in one place.

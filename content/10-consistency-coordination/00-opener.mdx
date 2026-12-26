@@ -1,0 +1,7 @@
+export const page = { id: "consistency-coordination" };
+export const chapter = {
+  title: "Consistency and coordination",
+  question: "How do several machines agree?",
+};
+
+Pantry keeps the same information in several places: a primary database, its replicas, two levels of cache and a sales report. These copies are updated at different times, so they can temporarily disagree. This chapter explains which guarantees a system can provide about its copies, what these guarantees cost, and how several machines can reach a common decision when a disagreement is not acceptable.

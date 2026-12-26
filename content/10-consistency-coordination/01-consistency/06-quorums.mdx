@@ -1,0 +1,19 @@
+export const page = { id: "read-write-quorums", title: "Reading and writing with quorums" };
+
+In some databases, such as Cassandra, no server is the primary. A client sends a write to all the copies, and a chosen number of them must confirm it. A read also asks several copies, and uses the newest value that it receives. The number of servers that must respond is called a **quorum**.
+
+With N copies, W confirmations for a write and R responses for a read, the two groups share at least one server if `W + R > N`.
+
+<Figure name="quorum-overlap">With three copies, a write to two of them and a read from two of them always have one server in common.</Figure>
+
+<WorkedExample>
+Three servers respond after 2, 3 and 40 ms.
+
+W = 2 waits for the second-fastest response, or **3 ms**. One server may fail.
+
+W = 3 waits for the slowest, or **40 ms**. No server may fail.
+
+W = 1 and R = 1 are the fastest, but 1 + 1 is not greater than 3, so a read may miss the latest write.
+</WorkedExample>
+
+The overlap ensures that a read reaches at least one server with the latest confirmed value. This alone is not complete strong consistency. While a write is still in progress, one reader may receive the new value and a later one the old value. Two concurrent writes also require a rule that determines which of them is newer.

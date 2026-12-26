@@ -1,0 +1,14 @@
+export const page = { id: "chapter-10-summary", title: "Chapter summary" };
+
+Copies of data can be made to agree before each response, or can be allowed to differ for a limited time. The first requires communication between machines, which adds latency and makes some operations unavailable during a partition. The second is faster, but the application must handle outdated values. The choice should be made for each operation, according to what an error would cost.
+
+When a process involves several systems, two-phase commit provides atomicity at a high price. Local transactions with stored states, idempotent calls and compensating actions are usually more practical. Locks with a time limit cannot guarantee a single owner by themselves, so the protected system must verify each write. Where several machines must make one decision, a majority prevents contradictory results.
+
+Pantry needs few of these methods, because its stock and orders remain in one database with one primary. This is a deliberate advantage of the design. Chapter 11 considers a different requirement: informing customers of a change as soon as it occurs.
+
+<TryIt>
+1. A database keeps 5 copies, and each write waits for 3 confirmations. Calculate how many copies a read must ask so that it includes the latest confirmed write. The result should be 3.
+2. A group has 7 members. Calculate the majority and the number of permitted failures. The results should be 4 and 3.
+3. A transaction holds a lock for 8 ms, and its commit waits 12 ms for a replica. Calculate the largest number of transactions per second for one row. The result should be 50.
+4. Select an operation in a system that you work on, and describe what it does if the copies of its data cannot communicate.
+</TryIt>

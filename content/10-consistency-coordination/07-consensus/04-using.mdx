@@ -1,0 +1,22 @@
+export const page = { id: "using-consensus", title: "Using consensus in practice" };
+
+Consensus algorithms are difficult to implement correctly, and an error may appear only in rare combinations of failures. Applications should therefore use an existing system.
+
+| System | Typical use |
+|---|---|
+| etcd | Configuration and state of Kubernetes, leases, leader election |
+| ZooKeeper | Coordination in older distributed systems |
+| CockroachDB, Spanner | Databases that replicate each part of their data by consensus |
+| Kafka | Internal management of its cluster |
+
+These systems are intended for small amounts of important data. etcd is suitable for storing which instance is the leader, but not for storing Pantry's orders or sessions.
+
+Many applications use consensus only indirectly. Pantry relies on a managed database that performs the election of a new primary, and on a platform that manages its instances. The team does not operate a consensus system itself, but must understand that a majority is needed and that a short interruption occurs during each election.
+
+An application that elects its own leader also remains subject to the limitation from Section 10.6. An old leader may continue for a moment after it has been replaced, so its writes should carry the term or a fencing token.
+
+<CommonMistakes>
+- Operating a group with two members, which cannot tolerate any failure.
+- Placing the majority of the members in one zone.
+- Implementing leader election without a consensus system or a database that guarantees uniqueness.
+</CommonMistakes>

@@ -1,0 +1,19 @@
+export const page = { id: "majority-decisions", title: "Decisions by a majority" };
+
+The central idea is that a decision requires the agreement of more than half of all members. Two majorities of the same group always have at least one member in common. As this member does not agree to two contradictory decisions, only one of them can be made.
+
+<Figure name="majority-partition">Only the side with three of the five members can elect a leader.</Figure>
+
+<WorkedExample>
+The majority of n members is ⌊n ÷ 2⌋ + 1.
+
+- **3 members:** a majority is 2, so 1 may fail.
+- **4 members:** a majority is 3, so 1 may fail.
+- **5 members:** a majority is 3, so 2 may fail.
+</WorkedExample>
+
+A fourth member does not increase the number of permitted failures, but adds another machine that can fail and must be contacted. For this reason, such groups normally have an odd number of members, usually three or five. Larger groups need more confirmations and are slower.
+
+The members should be placed in different zones. With three members in three zones, the loss of one zone leaves a majority.
+
+The majority always refers to the configured size, and not to the members that can currently be reached. Two of five machines that see only each other must not regard themselves as a complete group.

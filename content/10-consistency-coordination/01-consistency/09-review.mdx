@@ -1,0 +1,25 @@
+export const page = { id: "reviewing-consistency", title: "Reviewing the choice" };
+
+The decision for each operation can be made with four questions:
+
+1. Is the result only displayed, or does a write depend on it?
+2. How old may the value be before it causes harm?
+3. Will the same user notice a contradiction with an earlier action?
+4. If an error occurs, can it be corrected, and at what cost?
+
+If a write depends on the result, use the authoritative copy and verify the condition in the write. Otherwise, use a copy and state the permitted age.
+
+<KeyIdea>
+Consistency should be chosen for each operation, according to the consequences of an outdated value. Decisions need current data, whereas displays can usually tolerate a delay that is limited and measured.
+</KeyIdea>
+
+<CommonMistakes>
+- Requesting strong consistency for all data without considering the cost.
+- Making a decision from a cache or a replica without verifying it again.
+- Assuming that eventual consistency corrects wrong values. It only makes the copies equal.
+- Using last write wins for data whose changes must not be lost.
+</CommonMistakes>
+
+<Interview>
+Avoid describing a whole system as strongly or eventually consistent. Name one operation that needs the current value, one that does not, and the greatest delay that you would accept for the second.
+</Interview>

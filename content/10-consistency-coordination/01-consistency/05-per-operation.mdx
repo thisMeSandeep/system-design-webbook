@@ -1,0 +1,16 @@
+export const page = { id: "consistency-per-operation", title: "Deciding for each operation" };
+
+The guarantee belongs to an operation and not to an entire system, or even to a table. The same stock value is used by three operations in Pantry with different requirements.
+
+| Operation | Guarantee | Implementation |
+|---|---|---|
+| Reserve stock during checkout | Strong | Conditional update on the primary |
+| Stock label on a product page | Up to 10 seconds old | Cache with a TTL |
+| Display a customer's own orders | Read-your-writes | Read from the primary |
+| Change the state of an order | Strong | Conditional update on the primary |
+| Product name and price on a page | Up to 1 minute old | Cache, with deletion after a change |
+| Sales report | Usually seconds, longer after a failure | Events through the outbox |
+
+The first and the third row both read from the primary, but for different reasons. The first requires the current value because a decision depends on it. The third could use a replica if the service knew that it already contained the customer's latest change.
+
+The strong operations are also the infrequent ones. Checkout accounts for about 6 requests per second out of 4,340, so almost all the traffic can use copies. This distribution is common, and explains why a single primary is sufficient for many large applications.

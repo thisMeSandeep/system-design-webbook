@@ -1,0 +1,20 @@
+export const page = { id: "pacelc-latency", title: "What the waiting costs" };
+
+The cost of consistency depends on the distance between the copies. Section 8.14 described the choice for a second region, and its effect can now be calculated.
+
+<WorkedExample>
+Pantry's order transaction holds the lock on a stock row for 5 ms. The commit also waits for a replica, during which the lock is still held.
+
+- **Asynchronous:** 5 ms, or at most 1,000 ÷ 5 = **200 orders per second** for one product.
+- **Replica in another zone:** 5 + 1 = 6 ms, or about **167 per second**.
+- **Replica in a distant region:** 5 + 100 = 105 ms, or about **9.5 per second**.
+</WorkedExample>
+
+Within a region, the additional millisecond is a small price for not losing confirmed orders. Between distant regions, the wait not only delays each customer, but also limits the sales of a popular product to a level that a promotion could exceed.
+
+Pantry therefore waits for a replica in the same region, and sends its backups to another region without waiting. If the entire region is destroyed, up to about a minute of orders may be lost, which the business has accepted.
+
+<CommonMistakes>
+- Considering only the behaviour during failures, although the latency affects every request.
+- Adding the round trip to the response time, but not to the duration of the locks.
+</CommonMistakes>

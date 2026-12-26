@@ -1,0 +1,12 @@
+export const page = { id: "leader-election-consensus" };
+export const concept = { title: "Leader election and consensus", depth: "D1" };
+
+Many designs contain a role that only one machine may perform at a time, such as the primary database or an active scheduler. **Leader election** is the process by which a group of machines selects this one, and selects another when it fails.
+
+The machines must reach the same result, although messages can be lost or delayed and any of them can stop. If they disagreed, two leaders would be active, which is the split brain from Section 8.4. The general problem of agreeing on one value under these conditions is called **consensus**.
+
+A simple rule such as "the machine with the lowest number is the leader" is not sufficient. If the network is divided, each side sees different machines and selects its own leader. A single additional machine that decides is also unsuitable, because it would be a single point of failure.
+
+Consensus algorithms solve this problem for a group in which a minority of the machines may fail. **Paxos** was the first widely known one, and **Raft** was later designed to be easier to understand. Both ensure that two different decisions can never be made for the same question, even if this means that no decision is made for some time. In the terms of Section 10.2, they prefer consistency to availability.
+
+This section explains what these algorithms provide, and not how they work in detail.

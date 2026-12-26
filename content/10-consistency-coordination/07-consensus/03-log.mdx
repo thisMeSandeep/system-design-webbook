@@ -1,0 +1,11 @@
+export const page = { id: "replicated-log", title: "Agreeing on a sequence" };
+
+In practice, the group agrees on a sequence of changes, called a **replicated log**. If every member applies the same changes in the same order, all of them reach the same state.
+
+<Figure name="consensus-write">The leader confirms the change as soon as a majority has stored it. The third member can receive it later.</Figure>
+
+In Raft, the elected leader receives all changes. It adds each one to its log, sends it to the other members and regards it as confirmed when a majority has stored it. Only a member whose log contains all the confirmed changes can become the next leader, so none of them is lost while a majority survives.
+
+Each period of leadership has a number, called a **term**, which increases with every election. When an old leader returns, the others recognise its lower number and reject its messages. The fencing token uses the same principle.
+
+The cost corresponds to that of synchronous replication. Every change requires a round trip to the majority. During an election, which often takes up to a few seconds, no changes are accepted.

@@ -1,0 +1,21 @@
+export const page = { id: "distributed-transaction-alternatives", title: "The alternatives" };
+
+Because of these costs, the first step should be to examine whether the distributed transaction can be avoided.
+
+| Situation | Alternative |
+|---|---|
+| Two services change data that belongs together | Give both sets of data to one service |
+| Related rows are on different shards | Choose a shard key that keeps them together |
+| A change must also send a message | Transactional outbox |
+| A change must also call an external system | Pending state, idempotent call, second transaction |
+| Several independent steps form one process | Saga |
+
+Pantry has already used the first, the third and the fourth. Stock and orders remain in one database, events are sent through the outbox, and the charge takes place between two local transactions.
+
+All these alternatives replace one atomic step with several smaller ones. Each step is atomic by itself, and the state between them is stored, so that the process can be continued after a failure. However, the intermediate states are visible. An order may be `pending` for several seconds, and every part of the system must handle this.
+
+Two-phase commit remains reasonable when all participants are databases under the control of one team, the transactions are short, and intermediate states cannot be accepted.
+
+<CommonMistakes>
+- Assuming that calling two services one after another forms a transaction.
+</CommonMistakes>

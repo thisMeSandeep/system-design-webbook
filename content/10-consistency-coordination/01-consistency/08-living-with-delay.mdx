@@ -1,0 +1,13 @@
+export const page = { id: "handling-eventual-consistency", title: "Working with delayed copies" };
+
+If a part of the system is eventually consistent, the design should state how the delay appears to users and how lasting differences are found.
+
+**Show the state accurately.** After a refund, the page can display "refund in progress" instead of the old balance. A report can contain the time of its latest data. Users accept a delay more easily when it is explained.
+
+**Verify before the final step.** The cart may show an old price, but checkout calculates the total from the current one. If the amounts differ, the customer must confirm the new total before the charge.
+
+**Measure the delay.** The replication lag, the queue lag and the age of the oldest outbox row each describe a part of it. An "eventual" delay without a measurement can become a delay of several days that nobody notices.
+
+**Compare the copies.** An event may be lost because of a defect, and the copies then never become equal without help. A **reconciliation** job compares them regularly. Pantry can compare the number of paid orders of each day with the sales report, and calculate the day again if they differ.
+
+The last measure is particularly important for money. The payments recorded by Pantry should be compared daily with the list of the payment provider, since the two systems share no transaction and either can contain an entry that the other does not have.

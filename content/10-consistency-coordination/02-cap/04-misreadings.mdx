@@ -1,0 +1,11 @@
+export const page = { id: "cap-misreadings", title: "Common misreadings" };
+
+**"Choose two of the three."** This suggests that a system could select consistency and availability, and omit partition tolerance. Partitions are not a feature that can be declined, because networks fail regardless of the design. The actual choice is between consistency and availability while a partition exists. Without a partition, a system can provide both.
+
+**"Our database is CP."** Many databases offer different settings for each request, and an application combines several components. In Cassandra, the number of required responses can be chosen for each query. The classification should therefore name the operation and the configuration.
+
+**"Available means that the system has a high uptime."** The theorem requires an answer from every running server. A database that rejects requests on an isolated server is not available in this sense, but may still achieve 99.99% in practice, because partitions are rare and clients can use the other servers.
+
+**"The C is the same as in ACID."** In ACID, the term refers to the declared rules of the data. In CAP, it refers to the most recent value.
+
+**"CAP requires NoSQL."** The theorem applies to every system with several copies, including a relational database with replicas. A database on a single server has no copies that could disagree, but it is unavailable when that server cannot be reached.
