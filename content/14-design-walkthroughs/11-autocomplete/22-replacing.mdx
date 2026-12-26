@@ -1,0 +1,26 @@
+export const page = { id: "suggest-replacing", title: "Replacing the index" };
+
+An instance loads the new file while it continues to answer with the old one:
+
+```js
+let current; // { version, entries, phrases, ready }
+
+async function update(version) {
+  if (current?.version === version) return;
+  const next = await loadIndex(version); // about 20 seconds
+  verify(next);
+  current = next; // later requests use the new index
+}
+```
+
+The replacement is a single assignment. Each request reads the variable once at its beginning and uses the same index until its end. No lock is necessary, because an index is never changed after its creation.
+
+<WorkedExample>
+During the replacement, both versions are in memory: 2 × 600 MB = **1.2 GB**. The instances therefore need at least 2 GB.
+</WorkedExample>
+
+The instances replace the index in groups, first one in each zone, and the others after 10 minutes. If the error rate or the share of empty answers increases, the process is stopped, and the first group returns to the previous version.
+
+During this time, two customers may see different proposals. This has no consequences.
+
+An instance that has just started must load an index before it accepts requests. Its readiness check, which was described in Section 8.3, reports success only afterwards. If the most recent version cannot be loaded, it uses the previous one.

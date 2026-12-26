@@ -1,0 +1,18 @@
+export const page = { id: "suggest-personal", title: "Personal proposals" };
+
+A customer who searched for "cast iron pan" yesterday probably wants to see it again. Personal proposals are useful, but would make each answer different. The CDN could then store nothing.
+
+The two parts are therefore kept separate:
+
+- The common proposals come from the CDN or the service, as before.
+- The customer's own last 50 searches are stored in the browser. The page searches them locally and displays up to three matching ones at the top.
+
+This needs no request and no additional system. The searches do not leave the device for this purpose. If they should also be available on other devices of the customer, the page loads them once after the login.
+
+The customer must be able to delete individual entries and the entire history. On a shared computer, the history of one person is otherwise visible to the next one.
+
+## Language and country
+
+The country influences the popular products, and the language determines the words. Each combination could have an index of its own. For small countries, however, there would be too few searches. The scores for a country are therefore combined with those of the language, and the influence of the country increases with its number of searches.
+
+A further adaptation to groups, such as the age of the customers, would divide the cache and the statistics into many small parts. It should be introduced only if a measurement shows a clear benefit.

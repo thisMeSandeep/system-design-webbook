@@ -1,0 +1,31 @@
+export const page = { id: "suggest-api", title: "The API" };
+
+## Step 4: APIs
+
+```http
+GET /suggestions?q=pan&language=en&country=de
+
+200 OK
+Cache-Control: public, max-age=300
+
+{ "suggestions": ["pancake pan", "pan with lid", "panini press"] }
+```
+
+The request contains no information about the customer. Everybody who types "pan" in the same language and country receives the same answer. It can therefore be stored by the browser and by a CDN.
+
+The method is `GET`, although the text comes from an input field. A `POST` request would not be stored by these caches.
+
+The server limits the length of the text to 50 characters. Longer inputs are usually pasted, and no proposal would match them.
+
+A second interface receives the information about completed searches:
+
+```http
+POST /search-events
+
+{ "query": "pancake pan", "typed": "pan", "position": 1,
+  "language": "en", "country": "de" }
+```
+
+It is called once when the search begins. The fields `typed` and `position` state whether a proposal was used. They are needed later to measure the quality.
+
+This request is sent in the background. Its loss has no noticeable effect, because the statistics are based on millions of events.

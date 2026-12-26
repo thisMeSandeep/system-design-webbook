@@ -1,0 +1,23 @@
+export const page = { id: "suggest-estimates", title: "Estimates" };
+
+## Step 3: Estimates
+
+We assume 100 million searches per day. A customer types 10 characters on average before selecting a proposal or starting the search. With the measures in the browser that are described later, this causes 6 requests.
+
+<WorkedExample>
+**Requests:** 100,000,000 × 6 = 600 million per day, or 6,900 per second on average and **34,700 per second** at five times the average
+
+**Traffic:** 34,700 × 1 KB ≈ 35 MB per second, or 280 Mbit/s
+
+**Without the measures:** 10 requests for each search, or 57,900 per second
+</WorkedExample>
+
+The number of different searches is much smaller than the number of searches. We assume that 10 million phrases are frequent enough to be proposed.
+
+<WorkedExample>
+**Text:** 10 million × 25 bytes = **250 MB**
+
+**Scores and positions:** 10 million × 8 bytes = 80 MB
+</WorkedExample>
+
+The entire data fits into the memory of a single server. This is the most important result of the estimate. The system must answer many requests from a small amount of data that changes slowly. Each server can therefore hold a complete copy, and no database needs to be asked during a request.

@@ -1,0 +1,20 @@
+export const page = { id: "suggest-trade-offs", title: "The trade-offs" };
+
+## Step 9: Trade-offs
+
+| Decision | Advantage | Cost |
+|---|---|---|
+| Complete index in each instance | No request to another system | Memory, and time for loading |
+| Prepared answers only for short prefixes | Little memory, limited time | Two ways to an answer |
+| New index once per day | Simple, can be checked and reversed | Separate path for trends |
+| Same answer for all customers | Can be stored by the CDN | Personal proposals only in the browser |
+| At least 50 customers for each phrase | Privacy | Rare phrases are missing |
+| Errors are not displayed | The search is not disturbed | Failures must be found by monitoring |
+
+## When less is sufficient
+
+For Pantry with 40,000 products, a few thousand phrases are adequate. The file is smaller than an image, and the page can load it completely when the customer selects the search box. The search then takes place in the browser without any request.
+
+Up to some hundred thousand phrases, the first design with a database can be sufficient if the answers for one and two characters are stored in a cache. PostgreSQL needs an index with a suitable operator class so that it can use the index for `LIKE 'pan%'`.
+
+If the shop already operates a search engine such as Elasticsearch, its function for proposals should be examined first. A separate service is justified when its latency or load no longer satisfies the requirements.

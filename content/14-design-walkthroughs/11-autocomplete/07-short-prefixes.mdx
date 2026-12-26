@@ -1,0 +1,21 @@
+export const page = { id: "suggest-short-prefixes", title: "Why short inputs are difficult" };
+
+## Step 7: Deep dive into the index
+
+The text that the customer has typed so far is called a **prefix** of the phrase. The number of matching phrases depends strongly on its length.
+
+| Prefix | Matching phrases, for example | Frequency of the request |
+|---|---|---|
+| `p` | 700,000 | Very high |
+| `pa` | 90,000 | Very high |
+| `pan` | 12,000 | High |
+| `panc` | 800 | Medium |
+| `pancake p` | 40 | Low |
+
+Everybody who types "pancake pan" passes through the short prefixes first. The most frequent requests are therefore also the most expensive ones.
+
+This suggests a solution. There are very few short prefixes, so their answers can be calculated in advance. The long prefixes are numerous, but each of them matches only a few phrases, which can be examined during the request.
+
+<KeyIdea>
+Answers that are expensive and frequent are prepared in advance. Answers that are inexpensive and rare are calculated when they are needed. The prefix itself shows to which group a request belongs.
+</KeyIdea>

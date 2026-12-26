@@ -1,0 +1,16 @@
+export const page = { id: "suggest-final-diagram", title: "The complete design" };
+
+<Figure name="suggest-design">The complete design. Requests are answered from memory, and everything else happens independently of them.</Figure>
+
+| Component | Reason |
+|---|---|
+| Code in the browser | Fewer requests, correct order, personal history |
+| CDN | Short distance, 60% of the requests |
+| Service with the index in memory | Answers within a few milliseconds, without a database |
+| Nightly job | Scores and a new index |
+| Stream processor | Trends of the last hour |
+| Blocked phrases | Removal within minutes |
+
+The design has two separate halves. The upper one answers requests and uses only data that is already present. The lower one creates this data and is never involved in a request. If the entire lower half fails, the proposals only become older.
+
+The service is stateless in the sense of Section 7.2, although it holds 600 MB in memory. The data is only a copy of a file, and every instance has the same one.

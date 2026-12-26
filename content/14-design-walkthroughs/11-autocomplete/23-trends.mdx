@@ -1,0 +1,29 @@
+export const page = { id: "suggest-trends", title: "Trends of the last hour" };
+
+A new product is presented on television at 20:15. With the daily index, its name would be proposed only on the next day.
+
+Creating the entire index every few minutes would be possible but wasteful, because almost all phrases remain unchanged. We use a second, small index instead.
+
+- A stream processor counts the different customers for each phrase in the last hour.
+- It compares the number with the usual one for this time of day.
+- The 10,000 phrases with the strongest increase form the index of the trends. It is created every 5 minutes and has less than 1 MB.
+
+The service searches both indexes and combines the results:
+
+```js
+// both: arrays of { text, score }, at most 10 each
+function combine(daily, trends, weight) {
+  const scores = new Map(daily.map((p) => [p.text, p.score]));
+  for (const { text, score } of trends) {
+    scores.set(text, (scores.get(text) ?? 0) + weight * score);
+  }
+  return [...scores]
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 10)
+    .map(([text]) => text);
+}
+```
+
+The `weight` determines how quickly a trend rises. One hour has fewer searches than many days, so the value must be greater than 1.
+
+If the calculation of the trends fails, the daily index is sufficient. The two parts are independent, and the frequent one is the simpler one.

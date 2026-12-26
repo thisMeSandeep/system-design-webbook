@@ -1,0 +1,29 @@
+export const page = { id: "suggest-data-model", title: "The data" };
+
+## Step 5: Data model
+
+The proposals are derived from the history of the searches in several stages.
+
+| Stage | Content | Size | Place |
+|---|---|---|---|
+| Events | Each search | 100 million per day | Stream, object storage |
+| Daily counts | Number of customers for each phrase and day | Some millions of rows per day | Analytical database |
+| Scores | One value for each phrase | 10 million rows | Analytical database |
+| Index | Prepared for the search by prefix | About 600 MB | Object storage, memory |
+
+```sql
+CREATE TABLE daily_counts (
+  day        date NOT NULL,
+  language   text NOT NULL,
+  phrase     text NOT NULL,      -- normalised
+  customers  int NOT NULL,       -- different customers
+  PRIMARY KEY (day, language, phrase)
+);
+CREATE TABLE blocked_phrases (
+  phrase     text PRIMARY KEY,
+  reason     text NOT NULL,
+  created_at timestamptz NOT NULL
+);
+```
+
+Only the last stage is used for the answers. It is derived data, as described in Section 4.15, and can be created again at any time. The table with the blocked phrases, in contrast, is maintained by employees and needs a backup.

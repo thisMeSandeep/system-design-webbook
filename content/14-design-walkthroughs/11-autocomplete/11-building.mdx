@@ -1,0 +1,31 @@
+export const page = { id: "suggest-building", title: "Beginning with any word" };
+
+A customer who types "pan" should also see "frying pan". The list contains an entry for each word of a phrase, which begins at this word:
+
+| Key of the entry | Phrase |
+|---|---|
+| `frying pan with lid` | frying pan with lid |
+| `pan with lid` | frying pan with lid |
+| `with lid` | frying pan with lid |
+
+```js
+// phrases: [{ text, score }], the text is normalised
+function buildEntries(phrases) {
+  const entries = [];
+  phrases.forEach(({ text }, id) => {
+    for (const { index } of text.matchAll(/\S+/g)) {
+      entries.push({ key: text.slice(index), id });
+    }
+  });
+  return entries.sort((a, b) =>
+    a.key < b.key ? -1 : a.key > b.key ? 1 : a.id - b.id);
+}
+```
+
+<WorkedExample>
+With 3 words for each phrase, there are **30 million entries**. The key does not have to be stored. The number of the phrase and the position of the word are sufficient, which need 8 bytes: 30 million × 8 = 240 MB.
+
+Together with 330 MB for the phrases, the index needs about **570 MB**.
+</WorkedExample>
+
+The example in JavaScript stores the keys in order to remain readable. A program for this amount of data would use the compact form.

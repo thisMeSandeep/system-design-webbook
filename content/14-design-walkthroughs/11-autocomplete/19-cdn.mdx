@@ -1,0 +1,17 @@
+export const page = { id: "suggest-cdn", title: "Storing the answers in the CDN" };
+
+The answers are the same for all customers with the same language and country. The CDN can therefore store them, as described in Section 6.13.
+
+The distribution of the requests is favourable. A small number of short prefixes accounts for a large part. We assume that 60% of the requests are answered by the CDN.
+
+<WorkedExample>
+34,700 × 0.4 ≈ **13,900 requests per second** reach the service.
+
+A service instance can answer 5,000 per second, because the search needs no other system. According to the rule from the previous sections, 13,900 ÷ 5,000 ÷ 0.85 ÷ ⅔ ≈ 4.9, or **5 instances**, are required.
+</WorkedExample>
+
+If the CDN stored nothing, for example after an incorrect configuration, all 34,700 requests would arrive. We therefore operate **9 instances**, three in each zone. They can process 45,000 requests per second and support either the loss of a zone or the loss of the cache.
+
+The lifetime of 5 minutes limits the age of the answers. It is also part of the target for the removal of unsuitable proposals. A longer lifetime would increase the share of the CDN only slightly, since frequent prefixes are requested again within seconds.
+
+The key of the cache must be uniform. The browser sends the normalised text, and the parameters always have the same order. Otherwise, `Pan` and `pan` would be stored separately.

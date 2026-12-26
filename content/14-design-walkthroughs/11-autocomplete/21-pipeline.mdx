@@ -1,0 +1,21 @@
+export const page = { id: "suggest-pipeline", title: "Creating a new index" };
+
+<Figure name="suggest-pipeline">The index is created once per day as a file and is loaded by all instances.</Figure>
+
+1. The events are sent to a stream and are stored in files.
+2. A nightly job counts the different customers for each phrase and calculates the scores.
+3. It removes the phrases that must not be proposed.
+4. It creates one index for each language and writes it to object storage with a version number.
+5. A series of checks examines the new version.
+6. The instances load it one after the other.
+
+The checks are necessary, because a defective index would affect all customers at once.
+
+| Check | Example of a detected error |
+|---|---|
+| Number of phrases differs by less than 20% from the previous version | Events of one country are missing |
+| 1,000 known prefixes return plausible answers | Error in the normalisation |
+| No blocked phrase is contained | The list was not read |
+| The scores of the first 1,000 phrases have not changed excessively | Manipulation, or events counted twice |
+
+If a check fails, the previous version remains in use, and the team is informed. An index that is two days old is hardly worse than a new one. This is a great advantage compared with systems in which the data must always be current.

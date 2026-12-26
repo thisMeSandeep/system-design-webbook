@@ -1,0 +1,31 @@
+export const page = { id: "suggest-browser", title: "The code in the browser" };
+
+```js
+function createSuggester(load, show, pause = 80) {
+  const cache = new Map();
+  let timer;
+  let latest = 0;
+
+  return function onInput(text) {
+    clearTimeout(timer);
+    const number = ++latest;
+    const query = normalise(text);
+    if (query === "") return show([]);
+    if (cache.has(query)) return show(cache.get(query));
+
+    timer = setTimeout(async () => {
+      try {
+        const result = await load(query);
+        cache.set(query, result);
+        if (number === latest) show(result);
+      } catch {
+        // without proposals, the search remains usable
+      }
+    }, pause);
+  };
+}
+```
+
+The function waits for 80 milliseconds after each character. If a further character is typed during this time, no request is sent for the previous one. This is called **debouncing**. The pause delays the proposals, so it must be short.
+
+Answers are stored for the duration of the page. When the customer deletes a character, the previous proposals appear immediately. An error is ignored deliberately, since a message would only disturb the customer.

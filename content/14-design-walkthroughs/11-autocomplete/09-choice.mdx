@@ -1,0 +1,15 @@
+export const page = { id: "suggest-choice", title: "The selected structure" };
+
+**A sorted list.** The phrases are sorted by their text. All phrases with the same prefix are then adjacent, and the first and the last can be found by binary search.
+
+<Figure name="suggest-range">All phrases that begin with "pan" are adjacent. Two binary searches determine the limits of the range.</Figure>
+
+| | Memory | Short prefixes | Implementation |
+|---|---|---|---|
+| Table for all prefixes | Large | Fast | Simple |
+| Trie with prepared answers | Medium to large | Fast | Complicated |
+| Sorted list | Small | Slow without a supplement | Simple |
+
+We use the sorted list and add prepared answers for the short prefixes.
+
+The list has a further advantage. It can be stored in a file exactly as it is used in memory, whereas the references of a trie are valid only within one process. This will be useful when a new version is distributed.

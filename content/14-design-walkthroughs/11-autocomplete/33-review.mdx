@@ -1,0 +1,22 @@
+export const page = { id: "suggest-review", title: "Reviewing the design" };
+
+The number of phrases is small enough for the memory of each instance, so a request needs no database. Prepared answers limit the time for short prefixes, and a sorted list is sufficient for the others. The data is created independently of the requests, checked, and replaced as a whole.
+
+<Interview>
+Begin with the estimate that the entire index fits into memory. Explain why the prefix "p" is more difficult than "pancake", and how the prepared answers solve this. Then describe the way from a search to a new score, and mention the wrong order of the answers in the browser.
+</Interview>
+
+<CommonMistakes>
+- Searching a database for each typed character.
+- Displaying an answer without checking whether it is still current.
+- Counting searches instead of different customers.
+- Including personal data in an answer that is stored by a CDN.
+- Having no quick way to remove a proposal.
+</CommonMistakes>
+
+<TryIt>
+1. A shop has 20 million searches per day and 5 requests for each. Calculate the requests per second at five times the average. The result should be about 5,800.
+2. A list has 1 million entries. Calculate the number of steps of a binary search. The result should be 20.
+3. A phrase has the score 6,000 and is no longer used. Calculate its score after 10 days. The result should be about 2,090.
+4. Write the entries of the phrase "red wine glass" in the sorted list, and determine which inputs with three characters find it.
+</TryIt>

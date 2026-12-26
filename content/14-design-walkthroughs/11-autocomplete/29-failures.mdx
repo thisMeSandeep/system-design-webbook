@@ -1,0 +1,18 @@
+export const page = { id: "suggest-failures", title: "The effect of failures" };
+
+## Step 8: Bottlenecks and failures
+
+| Failure | Effect | Reaction |
+|---|---|---|
+| One zone | None | 6 of 9 instances are sufficient |
+| CDN stores nothing | All requests reach the service | 9 instances are sufficient |
+| Entire service | No proposals | The search remains available |
+| Nightly job | The index becomes older | Alert after two days |
+| Stream processor | No trends | The daily index remains |
+| Defective index | Poor or missing proposals | Checks, gradual replacement, return to the previous version |
+
+If the service is overloaded, it rejects some requests immediately with 503. The browser does not repeat them, because the next character causes a new request anyway. A repetition would increase the load at the worst moment.
+
+The search page must not wait for the proposals. The two functions use separate instances and separate connection pools, which corresponds to the bulkhead in Section 8.10.
+
+The most probable serious problem is not a technical failure but an unsuitable proposal that becomes public. The path for the removal should therefore be tested regularly, and employees who can use it must be available at weekends as well.

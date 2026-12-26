@@ -1,0 +1,11 @@
+export const page = { id: "suggest-structures", title: "Possible structures" };
+
+Three structures are commonly proposed for this problem.
+
+**A table with an answer for each prefix.** The key is the prefix, and the value contains the best 10 phrases. The reading is very simple. However, 10 million phrases have more than 60 million different prefixes, and most of them are almost never requested.
+
+**A trie.** This is a tree in which each edge is labelled with a character. The path from the root to a node spells a prefix, and each node can store its best 10 phrases.
+
+<Figure name="suggest-trie">A trie with four phrases. The node for "pan" is reached after three steps.</Figure>
+
+The steps from the root to the node do not depend on the number of phrases. The disadvantage is the memory, because each node needs references to its children. Compressed forms reduce it, but are difficult to implement.

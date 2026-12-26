@@ -1,0 +1,24 @@
+export const page = { id: "suggest-normalising", title: "Different forms of the same text" };
+
+Customers type "Crème Brûlée", "creme brulee" and "CREME  brulee". All of them should receive the same proposals. The text is therefore converted into a uniform form before it is used:
+
+```js
+function normalise(text) {
+  return text
+    .normalize("NFKD")
+    .replace(/\p{M}/gu, "")          // remove accents
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
+    .trimStart();
+}
+```
+
+The first step separates a letter from its accent, so that the second can remove the accent. All other characters, such as hyphens, become spaces.
+
+A space at the end remains. It shows that the word "pan" is complete, so "pancake" is no longer suitable.
+
+The same function must be used for the creation of the index and for each request. If one of them is changed alone, some phrases can no longer be found. The index therefore contains the version of the function, and a server loads only an index with its own version.
+
+The displayed form is stored separately. For each normalised phrase, the most frequent original spelling is selected, such as "crème brûlée".
+
+These rules are not suitable for all languages. In Swedish, "å" and "a" are different letters, and Chinese has no spaces between the words. Each language therefore has its own rules, and these should be verified by people who speak it.

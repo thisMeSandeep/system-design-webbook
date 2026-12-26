@@ -1,0 +1,15 @@
+export const page = { id: "suggest-order", title: "Answers in the wrong order" };
+
+The requests of a customer can overtake each other in the network.
+
+<Figure name="suggest-race">The answer for "pa" arrives after the answer for "pan". Without a check, it would replace the correct proposals.</Figure>
+
+The variable `latest` in the code prevents this error. Each input receives a number, and an answer is displayed only if its number is still the highest. The late answer is still stored, because it is correct for its own query.
+
+This error is often overlooked during the development, since the answers arrive in the correct order on a fast local network. It can be reproduced by delaying one of the answers artificially.
+
+## Further details
+
+The browser can cancel the outdated request with an `AbortController`. The number is still necessary, because an answer may already have been received.
+
+The list must not change while the customer is selecting an entry. If the proposals move at the moment of the click, a wrong one is selected. After the first use of an arrow key or the pointer, the list therefore remains unchanged until the next character is typed. The list must also be usable with the keyboard and with a screen reader.

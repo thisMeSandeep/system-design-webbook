@@ -1,0 +1,29 @@
+export const page = { id: "suggest-sorted-list", title: "Searching in a sorted list" };
+
+The function `lowerBound` performs a binary search. Two calls determine the first and the last entry of the range:
+
+```js
+// First position whose key is not smaller than the text
+function lowerBound(entries, text) {
+  let low = 0;
+  let high = entries.length;
+  while (low < high) {
+    const middle = (low + high) >> 1;
+    if (entries[middle].key < text) low = middle + 1;
+    else high = middle;
+  }
+  return low;
+}
+
+function range(entries, prefix) {
+  const from = lowerBound(entries, prefix);
+  const to = lowerBound(entries, prefix + "\uffff");
+  return entries.slice(from, to);
+}
+```
+
+The character `\uffff` is greater than every character that occurs in a phrase. The second search therefore finds the end of the range.
+
+<WorkedExample>
+Each step halves the remaining range. For 30 million entries, 25 steps are sufficient, because 2²⁵ ≈ 33.6 million. Both searches together need **50 comparisons**.
+</WorkedExample>

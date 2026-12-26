@@ -1,0 +1,20 @@
+export const page = { id: "suggest-removal", title: "Removing a proposal quickly" };
+
+An employee discovers an offensive proposal. The creation of a new index would take hours. The removal therefore uses a separate path.
+
+1. The employee adds the phrase to the table `blocked_phrases`.
+2. Every instance reads the changes of this table once per minute and keeps them in memory.
+3. Before an answer is sent, the blocked phrases are removed from it.
+4. The next index no longer contains them.
+
+<WorkedExample>
+1 minute until the instances know the phrase + 5 minutes of lifetime in the CDN + 0 to 1 minute for the processing = at most **7 minutes**.
+
+This satisfies the target of 10 minutes. In urgent cases, the CDN is additionally cleared for the affected prefixes.
+</WorkedExample>
+
+The browser may also store an answer for 5 minutes. A customer who received it shortly before the removal can see it again in the same period. The target therefore refers to new customers.
+
+If the filter removed one of exactly 10 results, only 9 would remain. The prepared answers therefore contain 15 phrases, and the first 10 permitted ones are returned.
+
+The blocked entry should concern the normalised phrase and, if necessary, all phrases that contain it. A rule that is too general also removes harmless ones. A known example is the name of a place that contains an insult as a part. Rules should therefore match complete words.

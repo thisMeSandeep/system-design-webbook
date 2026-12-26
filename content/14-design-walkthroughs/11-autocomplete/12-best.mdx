@@ -1,0 +1,26 @@
+export const page = { id: "suggest-best", title: "Selecting the best phrases" };
+
+```js
+const LIMIT = 2_000;
+
+function best(found, phrases) {
+  const ids = [...new Set(found.map((entry) => entry.id))];
+  return ids
+    .sort((a, b) => phrases[b].score - phrases[a].score || a - b)
+    .slice(0, 10);
+}
+
+// ready: Map with the answers for prefixes above the limit
+function suggest(index, prefix) {
+  const prepared = index.ready.get(prefix);
+  const ids = prepared ??
+    best(range(index.entries, prefix), index.phrases);
+  return ids.map((id) => index.phrases[id].text);
+}
+```
+
+The `Set` is necessary because a phrase can be found through two of its words. The input "pan" matches "pan for pancakes" twice.
+
+If a prefix has more than 2,000 entries, its answer has been prepared. Otherwise, at most 2,000 entries are examined, which takes a fraction of a millisecond. The longest possible duration is therefore known and does not depend on the input.
+
+The value of the limit is a compromise between memory and calculation time. It should be determined by a measurement with real data.

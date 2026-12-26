@@ -1,0 +1,30 @@
+export const page = { id: "suggest-scores", title: "Calculating the scores" };
+
+## Step 7: Deep dive into the content
+
+The simplest score is the number of searches in the past. It has the disadvantage that a phrase which was popular last year remains at the top. Recent searches should therefore have a greater weight.
+
+We multiply the count of each day by 0.9 for each day that has passed since:
+
+```sql
+SELECT phrase,
+       sum(customers * power(0.9, DATE '2026-12-26' - day)) AS score
+FROM daily_counts
+WHERE language = 'en' AND day > DATE '2026-12-26' - 60
+GROUP BY phrase
+HAVING max(customers) >= 50
+ORDER BY score DESC
+LIMIT 10000000;
+```
+
+<WorkedExample>
+A phrase with 1,000 customers per day reaches at most 1,000 ÷ (1 − 0.9) = **10,000**.
+
+If nobody uses it any longer, 10,000 × 0.9⁷ ≈ **4,800** remain after one week, and 10,000 × 0.9³⁰ ≈ **420** after one month.
+</WorkedExample>
+
+After 60 days, a count has less than 0.2% of its original weight.
+
+The number of different customers is counted and not the number of searches. A single person or program could otherwise raise a phrase by repeating it thousands of times.
+
+The number of searches is not the only possible signal. A phrase that leads to purchases may be more useful than one after which most customers leave. A phrase whose search finds no products should not be proposed at all.

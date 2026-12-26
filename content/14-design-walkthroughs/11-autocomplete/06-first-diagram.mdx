@@ -1,0 +1,27 @@
+export const page = { id: "suggest-first-diagram", title: "The first diagram" };
+
+## Step 6: High-level diagram
+
+<Figure name="suggest-first">The first design. Each request searches the table of the phrases.</Figure>
+
+```sql
+SELECT phrase FROM phrases
+WHERE language = 'en' AND phrase LIKE 'pan%'
+ORDER BY score DESC LIMIT 10;
+```
+
+An index on the phrase makes the beginning of the search fast. The matching rows are adjacent, but they are sorted by the text and not by the score. All of them must be read to find the best 10.
+
+| Requirement | Result in this design |
+|---|---|
+| Latency for long inputs | Good, few rows match |
+| Latency for short inputs | Poor, hundreds of thousands of rows match |
+| 34,700 requests per second | Far above the capacity of one database |
+| "pan" finds "frying pan" | Not found, because the phrase begins with another word |
+| Trends within an hour | The calculation of the scores is not yet defined |
+
+Three areas need a detailed design:
+
+1. How are the best 10 phrases found within a few milliseconds?
+2. How do the answers reach the customer within 100 milliseconds?
+3. Where do the scores come from, and which phrases may be proposed?

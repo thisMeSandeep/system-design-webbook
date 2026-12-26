@@ -1,0 +1,16 @@
+export const page = { id: "suggest-suitable", title: "Which phrases may be proposed" };
+
+The proposals come from the inputs of customers, but appear as statements of the shop. Not every frequent input is therefore suitable.
+
+| Danger | Measure |
+|---|---|
+| Insults and illegal content | List of words, automatic classification, examination by employees |
+| Personal data, such as an address that somebody entered by mistake | At least 50 different customers on one day |
+| Manipulation by programs or paid groups | Count customers, detect sudden increases from few networks |
+| Statements about people or competing companies | Examination of phrases with certain names |
+
+The threshold of 50 customers has the greatest effect for the protection of privacy. A search that only one person performs never appears. The counts of several days must not be added for this purpose, since one person may repeat the same search every day and would be counted each time. At least one day must therefore reach the threshold on its own.
+
+The index of the trends needs the strictest examination. It changes every 5 minutes, and nobody sees its content before it is published. A new phrase that contains a word from an extended list is therefore withheld until an employee has approved it.
+
+These rules also protect the shop from an effect of its own. A proposal is selected more often because it is displayed, and this increases its score. Unsuitable phrases can reinforce themselves in this way. Searches that began with a proposal should therefore have a lower weight than those that were typed completely.

@@ -1,0 +1,13 @@
+export const page = { id: "suggest-growth", title: "Growth" };
+
+**Ten times the requests.** The CDN answers a greater share, because the frequent prefixes are requested even more often. The remaining load is distributed among more instances. As they do not communicate with each other, there is no common bottleneck.
+
+**Ten times the phrases.** The index would need 6 GB, which is still possible for a single server. Loading it would take several minutes, so the replacement must be planned more carefully. Before this, it should be examined whether 100 million phrases are useful at all. The additional ones are rare and seldom appear among the best 10.
+
+**Division of the index.** If the memory is no longer sufficient, the first step is a separation by language. Each group of instances then loads only its own languages.
+
+A division by the first letters would also be possible, but causes problems. The letters have very different frequencies, and a phrase appears in several parts because of its different words. In addition, the short prefixes would overload some parts, as described for hot partitions in Section 5.5.
+
+## Products as proposals
+
+The box could also display products with images and prices. These have different properties. A price must be current, and a product that is no longer sold must disappear. The proposals would then contain only the IDs of the products, and the page would load the prices from the existing product API with its short lifetime.

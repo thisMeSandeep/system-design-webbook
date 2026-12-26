@@ -1,0 +1,31 @@
+export const page = { id: "suggest-prepared", title: "Preparing the short prefixes" };
+
+```js
+function prepare(entries, phrases, limit) {
+  const ready = new Map();
+  for (let length = 1, more = true; more; length++) {
+    more = false;
+    let from = 0;
+    while (from < entries.length) {
+      const { key } = entries[from];
+      if (key.length < length) { from++; continue; }
+      const prefix = key.slice(0, length);
+      const to = lowerBound(entries, prefix + "\uffff");
+      if (to - from > limit) {
+        ready.set(prefix, best(entries.slice(from, to), phrases));
+        more = true;
+      }
+      from = to;
+    }
+  }
+  return ready;
+}
+```
+
+The function examines all prefixes with one character, then those with two, and so on, until no prefix exceeds the limit.
+
+<WorkedExample>
+The prefixes of the same length have no entries in common. With 30 million entries, at most 30,000,000 ÷ 2,000 = **15,000 prefixes** of each length can exceed the limit.
+
+Even with 20 different lengths, there are at most 300,000 answers. With 60 bytes for each, they need **18 MB**. A table for all 60 million prefixes would need 3.6 GB.
+</WorkedExample>

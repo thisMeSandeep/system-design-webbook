@@ -1,0 +1,19 @@
+export const page = { id: "suggest-path", title: "Following one input" };
+
+A customer in Berlin types "pan" into the search box.
+
+1. When the customer selects the box, the browser opens the connection to the CDN.
+2. After "p", 80 milliseconds pass without a further character. The browser requests `q=p`. The CDN has the answer, and the proposals appear after 26 milliseconds.
+3. The customer types "a" and "n" in quick succession. Only `q=pan` is requested.
+4. The CDN has no current answer and forwards the request to the service.
+5. The prefix has 12,000 entries in the index, so its answer has been prepared. The service combines it with the trends, removes blocked phrases and answers.
+6. The CDN stores the answer for 5 minutes. The browser adds "cast iron pan" from the customer's own history.
+7. The customer selects "pancake pan". The search begins, and an event is sent.
+
+## The next day
+
+8. The nightly job counts the event together with those of the other customers.
+9. The score of "pancake pan" is calculated from 60 days, and a new index is created.
+10. The instances load the new version during the morning.
+
+If the service had failed in step 4, the browser would have displayed nothing for "pan". The customer would have typed the complete text and pressed the enter key. The search would have worked as usual.

@@ -1059,4 +1059,105 @@ export const walkthroughs: Record<string, Figure> = {
       </>
     ),
   },
+  "suggest-first": {
+    height: 60,
+    alt: "The browser sends each input to the service, which searches the table of phrases in the database.",
+    draw: () => (
+      <>
+        <Box at={[4, 8]} size={[104, 44]} label="Browser" />
+        <TwoWay path={[[110, 30], [165, 30]]} />
+        <Box at={[168, 8]} size={[104, 44]} label="Service" filled />
+        <TwoWay path={[[274, 30], [329, 30]]} />
+        <Store at={[332, 4]} size={[104, 52]} label="Database" sub="phrases" />
+      </>
+    ),
+  },
+  "suggest-trie": {
+    height: 130,
+    alt: "A trie. The edges p, a and n lead to the node pan. From there, paths lead to pancake, panini and pan lid. A separate path leads from pa to pasta.",
+    draw: () => (
+      <>
+        <Box at={[4, 46]} size={[40, 34]} label="p" />
+        <Arrow path={[[46, 63], [73, 63]]} />
+        <Box at={[76, 46]} size={[40, 34]} label="pa" />
+        <Arrow path={[[118, 56], [161, 36]]} />
+        <Box at={[164, 14]} size={[56, 34]} label="pan" filled />
+        <Arrow path={[[118, 72], [161, 98]]} />
+        <Box at={[164, 86]} size={[56, 34]} label="pas" />
+        <Arrow path={[[222, 26], [297, 16]]} dashed />
+        <Arrow path={[[222, 31], [297, 50]]} dashed />
+        <Arrow path={[[222, 38], [297, 82]]} dashed />
+        <Arrow path={[[222, 104], [297, 114]]} dashed />
+        <Box at={[300, 2]} size={[136, 28]} label="pancake" />
+        <Box at={[300, 35]} size={[136, 28]} label="panini" />
+        <Box at={[300, 68]} size={[136, 28]} label="pan lid" />
+        <Box at={[300, 101]} size={[136, 28]} label="pasta" />
+      </>
+    ),
+  },
+  "suggest-range": {
+    height: 78,
+    alt: "A sorted list with the entries oven, paella, pan lid, pancake, panini and pasta. The three entries that begin with pan are adjacent.",
+    draw: () => (
+      <>
+        {["oven", "paella", "pan lid", "pancake", "panini", "pasta"].map((name, i) => (
+          <Box key={name} at={[4 + i * 73, 4]} size={[69, 34]} label={name} filled={i > 1 && i < 5} />
+        ))}
+        <Arrow path={[[150, 62], [150, 41]]} />
+        <Label at={[150, 75]} size={12}>from</Label>
+        <Arrow path={[[369, 62], [369, 41]]} />
+        <Label at={[369, 75]} size={12}>to</Label>
+      </>
+    ),
+  },
+  "suggest-race": sequence(
+    "The browser requests pa and then pan. The answer for pan arrives first and is displayed. The answer for pa arrives later and is not displayed.",
+    ["Browser", "Service"],
+    [
+      [0, 1, "1: pa"],
+      [0, 1, "2: pan"],
+      [1, 0, "answer to 2, displayed", true],
+      [1, 0, "answer to 1, not displayed", true],
+    ],
+  ),
+  "suggest-pipeline": {
+    height: 62,
+    alt: "Search events are stored in files. A nightly job calculates the scores. The new index is checked and then loaded by the instances of the service.",
+    draw: () => (
+      <>
+        <Store at={[4, 4]} size={[84, 52]} label="Events" sub="60 days" />
+        <Arrow path={[[90, 30], [117, 30]]} />
+        <Box at={[120, 8]} size={[84, 44]} label="Job" sub="every night" filled />
+        <Arrow path={[[206, 30], [233, 30]]} />
+        <Store at={[236, 4]} size={[84, 52]} label="Index" sub="checked" />
+        <Arrow path={[[322, 30], [349, 30]]} />
+        <Box at={[352, 8]} size={[84, 44]} label="Service" sub="9 instances" filled />
+      </>
+    ),
+  },
+  "suggest-design": {
+    height: 184,
+    alt: "The browser asks the CDN, which forwards missing answers to the service. The service answers from the index in memory. Search events go into a stream. The nightly job and the stream processor create indexes in object storage, which the service loads. The service also reads the blocked phrases.",
+    draw: () => (
+      <>
+        <Box at={[4, 6]} size={[96, 44]} label="Browser" sub="own history" />
+        <TwoWay path={[[102, 28], [169, 28]]} />
+        <Box at={[172, 6]} size={[96, 44]} label="CDN" sub="5 minutes" />
+        <TwoWay path={[[270, 28], [337, 28]]} />
+        <Box at={[340, 6]} size={[96, 44]} label="Service" sub="index in memory" filled />
+        <Arrow path={[[52, 52], [52, 97]]} />
+        <Label at={[60, 78]} anchor="start" size={12}>events</Label>
+        <Store at={[4, 98]} size={[96, 50]} label="Stream" sub="and files" />
+        <Arrow path={[[102, 114], [169, 96]]} />
+        <Arrow path={[[102, 134], [169, 156]]} />
+        <Box at={[172, 74]} size={[96, 42]} label="Nightly job" sub="all phrases" filled />
+        <Box at={[172, 136]} size={[96, 42]} label="Trends" sub="every 5 min" filled />
+        <Arrow path={[[270, 95], [337, 116]]} />
+        <Arrow path={[[270, 157], [337, 140]]} />
+        <Store at={[340, 98]} size={[96, 58]} label="Storage" sub="versions" />
+        <Arrow path={[[388, 96], [388, 53]]} />
+        <Label at={[380, 78]} anchor="end" size={12}>load</Label>
+      </>
+    ),
+  },
 };

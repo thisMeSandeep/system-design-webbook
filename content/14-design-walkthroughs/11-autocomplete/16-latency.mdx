@@ -1,0 +1,21 @@
+export const page = { id: "suggest-latency", title: "Where the time is spent" };
+
+## Step 7: Deep dive into the delivery
+
+| Part | Without a CDN | With an answer from the CDN |
+|---|---|---|
+| Network between the customer and the server | 60 ms | 15 ms |
+| Load balancer and service | 3 ms | 1 ms |
+| Search in the index | 1 ms | 0 ms |
+| Display in the browser | 10 ms | 10 ms |
+| **Total** | **74 ms** | **26 ms** |
+
+The search in the index is the smallest part. A further improvement of the structure would not be noticed by anybody, whereas a shorter distance to the server has a great effect.
+
+The values are averages. For the slowest 5%, the network may need several times as long, especially for mobile connections. Three measures are therefore useful:
+
+- **Keep the connection open.** A new connection needs additional round trips, as described in Section 2.9. The page opens it when the customer selects the search box, before the first character is typed.
+- **Answer near the customer.** The CDN stores frequent answers.
+- **Avoid requests.** An answer that is already in the browser needs no network.
+
+The instances of the service are placed in several regions if the customers live on different continents. As the index is only a file, a further region requires no replication of a database.

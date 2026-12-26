@@ -1,0 +1,19 @@
+export const page = { id: "suggest-typing-errors", title: "Typing errors" };
+
+The input "pnacake" has no matching phrase. The customer should nevertheless see "pancake pan".
+
+A complete comparison with all phrases would be too slow. We use the information that other customers have already provided. Many of them noticed the error themselves and searched again:
+
+| First search | Next search within 30 seconds | Customers per month |
+|---|---|---|
+| pnacake | pancake | 1,900 |
+| pancace | pancake | 1,400 |
+| pan | pancake | 5,200 |
+
+The first two rows are corrections. The third is a more precise search. They can be distinguished by the **edit distance**, which is the number of characters that must be inserted, removed, replaced or exchanged with a neighbour. It is 1 for the first two rows and 4 for the third.
+
+Pairs with a small distance and a sufficient number of customers form a table of corrections. It is stored with the index and is used only if fewer than three phrases were found. The proposals for the corrected word are then added.
+
+The table covers the frequent errors with a single access. Rare errors remain without a proposal, which is acceptable, because the search itself can process them more thoroughly.
+
+A correction should never replace correct results. A rare word such as a product name may look like an error, and the customer would then be unable to find it.

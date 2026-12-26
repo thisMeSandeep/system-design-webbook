@@ -1,0 +1,24 @@
+export const page = { id: "suggest-observing", title: "Measuring the quality" };
+
+Technical measurements show whether an answer arrives, but not whether it is useful.
+
+| Measurement | Meaning |
+|---|---|
+| Time from the character to the display, measured in the browser | The latency that customers experience |
+| Share of requests without proposals | Missing phrases, or an error in the normalisation |
+| Share of searches that began with a proposal | General usefulness |
+| Average number of typed characters before the selection | Saved effort |
+| Average position of the selected proposal | Quality of the order |
+| Age of the index | Failure of the nightly job |
+
+<WorkedExample>
+If 40% of the searches begin with a proposal, and the customer types 5 instead of 14 characters, 100 million × 0.4 × 9 = **360 million characters** per day are saved.
+</WorkedExample>
+
+## Comparing two versions
+
+A change of the scores can first be tested with old data. The searches of the past week are repeated with the new index. For each of them, it is determined at which position the actual search would have appeared after three characters.
+
+If the result is better, 5% of the customers receive the new index for a week. The assignment must be part of the address, for example `variant=b`. Otherwise, the CDN would mix the answers.
+
+Both tests are necessary. The old data was influenced by the previous proposals, so it favours them.

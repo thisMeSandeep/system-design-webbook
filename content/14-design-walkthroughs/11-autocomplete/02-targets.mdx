@@ -1,0 +1,18 @@
+export const page = { id: "suggest-targets", title: "Non-functional requirements" };
+
+## Step 2: Non-functional requirements
+
+| Quality | Target |
+|---|---|
+| Latency | 95% of the proposals are displayed within 100 milliseconds of the request |
+| Availability | 99.9% |
+| Freshness | Normal changes after one day, trends after one hour |
+| Removal | An unsuitable proposal disappears within 10 minutes |
+| Privacy | No proposal reveals the search of an individual person |
+| Failure | The search can be used without proposals |
+
+A person regards a reaction within about 100 milliseconds as immediate. This value includes the network, so only a small part of it remains for the server.
+
+The other targets are less strict than those of the previous sections. A missing or slightly outdated proposal causes no damage, and the customer can always continue typing. The function may therefore fail, but it must never prevent or delay the search itself.
+
+This combination determines the design. Correctness and durability are of little importance, whereas the latency is decisive. The data can be prepared in advance, copied to many places and replaced as a whole.
