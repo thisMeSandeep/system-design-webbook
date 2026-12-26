@@ -1,0 +1,20 @@
+export const page = { id: "payment-differences", title: "Handling the differences" };
+
+| Difference | Probable cause | Action |
+|---|---|---|
+| Only in the report, operation is `pending` | The answer was lost | Apply the result |
+| Only in the report, operation is `failed` | Contradictory messages | Examination, usually a refund |
+| Only in the report, no operation | Defect, or a payment outside the system | Examination |
+| Only in our records | The capture was not performed | Query the provider, then correct |
+| Different amount | Currency, partial capture or defect | Examination |
+| Sum differs from the bank | Unknown fees, or a delayed transfer | Inform the provider |
+
+Only the first case is corrected automatically, because the operation was still open. All others are examined by an employee.
+
+Until a difference has been clarified, the ledger must still be balanced. The amount is therefore recorded in a separate account called `clarification`. If the provider transferred €50 for which no payment is known, the transfer is `provider-a` +50.00 and `clarification` −50.00. For a missing amount, the signs are reversed.
+
+The balance of this account shows the size of the unsolved problems. It should return to zero regularly.
+
+<WorkedExample>
+If 0.01% of one million rows differ, **100 cases per day** occur. Most of them usually have the same cause.
+</WorkedExample>

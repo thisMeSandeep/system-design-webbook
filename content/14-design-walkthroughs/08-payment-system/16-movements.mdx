@@ -1,0 +1,18 @@
+export const page = { id: "payment-movements", title: "The life of a payment in the ledger" };
+
+A payment of €100 with a commission of 10% causes the following transfers. The provider charges €1.50.
+
+| Event | `provider-a` | `bank` | `seller:12` | `commission` | `provider-fees` |
+|---|---|---|---|---|---|
+| Capture | +100.00 | | −90.00 | −10.00 | |
+| Settlement | −100.00 | +98.50 | | | +1.50 |
+| Payout | | −90.00 | +90.00 | | |
+| **Balance** | **0.00** | **8.50** | **0.00** | **−10.00** | **1.50** |
+
+The sum of each row is zero, and so is the sum of the balances. The result can be read directly. The company has €8.50 more on its account, which is the commission of €10 less the fee of €1.50. Nobody owes anything.
+
+An authorisation does not appear, because no money has been moved and no claim exists yet.
+
+If the customer returns the product after the payout, a refund creates a further transfer: `seller:12` +90.00, `commission` +10.00 and `provider-a` −100.00. The seller then has a balance of +90.00, which means that the seller owes this amount to the company. It is deducted from the next payout.
+
+Without the ledger, such a situation would require special code. With it, a debt of the seller is merely a balance with a different sign.

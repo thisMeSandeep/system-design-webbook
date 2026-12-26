@@ -1,0 +1,22 @@
+export const page = { id: "payment-unknown", title: "Resolving unknown results" };
+
+A job examines every operation whose `next_check` has passed.
+
+| Answer of the provider | Action |
+|---|---|
+| Succeeded, or declined | Apply the result |
+| Still in progress | Check again later |
+| Operation is not known | Send the request again with the same key |
+| No answer | Check again later |
+
+The intervals increase from 1 minute to 1 hour. After 24 hours, an employee receives the case.
+
+The third row requires caution. The provider may not have received the first request, or it may still be on its way. As the repetition has the same key, the provider performs the operation at most once in both cases. This is valid only for the time during which it stores the keys. If this period is 24 hours, no request may be repeated after 23 hours.
+
+<WorkedExample>
+1,000 unknown results occur per day. If 95% are resolved by the first query, 4% by later ones and 1% remain, employees examine **10 cases per day**.
+</WorkedExample>
+
+The marketplace is informed as soon as the result is known. Until then, it should display that the payment is being verified. It must not offer the customer an immediate second attempt with another card, since both could succeed.
+
+If the customer has already left, an authorisation that succeeded afterwards is of no use. The marketplace then cancels it, so that the reserved amount becomes available to the customer again.

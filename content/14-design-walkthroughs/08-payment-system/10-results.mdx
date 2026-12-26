@@ -1,0 +1,15 @@
+export const page = { id: "payment-results", title: "Three ways to a result" };
+
+The result of an operation can arrive in three ways:
+
+1. as the response to the call,
+2. as a webhook, which was introduced in Section 14.3,
+3. as the answer to a query of the job for pending operations.
+
+<Figure name="money-race">The response is lost. The webhook and the job then deliver the same result at almost the same time.</Figure>
+
+All three can occur for the same operation, in any order and at the same moment. They therefore call the same function, which applies a result exactly once and is shown on the next page.
+
+The webhook needs two additional precautions. The signature of the provider is verified before anything is read from the content. In addition, the webhook is used only as a hint for important operations. The service then queries the state from the provider through its own authenticated connection.
+
+The answer to a webhook is sent only after the event has been stored. If the service fails before that, the provider repeats it.

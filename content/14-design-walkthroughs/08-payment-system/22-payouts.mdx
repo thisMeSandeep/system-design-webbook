@@ -1,0 +1,16 @@
+export const page = { id: "payment-payouts", title: "Paying the sellers" };
+
+Each seller receives the balance once per week. Captures of the last seven days are not included, because customers often return products during this period.
+
+A payout moves money out of the company, and an error is difficult to reverse. The amount is therefore calculated and recorded in one transaction:
+
+1. Lock the row of the seller with `FOR UPDATE`, so that only one payout can be prepared at a time.
+2. Calculate the balance that is due. If the seller owes money to the company, or the amount is below €10, end the process.
+3. Record the transfer from `seller:12` to the account `payouts-in-progress`.
+4. Create a row in the table `payouts` with the state `pending`. It has the same three states as an operation, but belongs to a seller and not to a payment.
+
+After the commit, a worker sends the payout to the bank with its ID as the key. If the bank confirms it, a second transfer moves the amount from `payouts-in-progress` to `bank`. If it is rejected, for example because of an invalid account number, the amount returns to the seller.
+
+The balance of the seller is reduced before the money is sent. If the job is started twice, the second run finds a balance of zero and pays nothing.
+
+The unknown result is even more important here than for a card payment. A payout that is repeated with a new key could be lost permanently, since the recipient has to agree to return it.

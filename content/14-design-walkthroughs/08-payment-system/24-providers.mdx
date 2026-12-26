@@ -1,0 +1,19 @@
+export const page = { id: "payment-providers", title: "Using several providers" };
+
+With a single provider, the availability of the system cannot exceed that of the provider. The company therefore has contracts with two of them. The table `operations` contains the provider for each operation.
+
+New authorisations are distributed according to rules, such as the country of the card, the price and the current error rate. If the circuit breaker of one provider opens, all new payments are sent to the other.
+
+The following restrictions apply.
+
+- **Captures and refunds** must be sent to the provider that performed the authorisation.
+- **A definite rejection** because of a technical fault can be repeated with the other provider.
+- **An unknown result** must never be repeated with the other provider.
+
+<WorkedExample>
+Suppose that 1,000 results per day are unknown, and that 60% of these operations actually succeeded. If all of them were repeated with the second provider, **600 customers per day** would be charged twice.
+</WorkedExample>
+
+The idempotency key does not help, because each provider knows only its own keys. If the first authorisation has to be abandoned, it is cancelled first, and the second one is started only after the cancellation has been confirmed.
+
+Before the use of two providers, the stored cards must also be considered. A token such as `pm_61` is usually valid only for the provider that created it. A second provider requires a token of its own, or a neutral service that stores the cards.

@@ -1,0 +1,24 @@
+export const page = { id: "payment-balances", title: "Calculating balances" };
+
+The balance of an account is the sum of its entries. For a seller with 200,000 entries, calculating it each time would be slow. A stored balance that is updated with each transfer would be fast to read, but would cause a different problem.
+
+<WorkedExample>
+Every capture changes the account `commission`. If its balance is a row that is locked for 5 milliseconds, at most 200 captures per second are possible.
+
+At 58 per second, the row is already locked for 58 × 0.005 = **29%** of the time.
+</WorkedExample>
+
+The transactions would wait for each other, although they belong to different customers. We therefore do not update any balance during a payment. The entries are only added, and additions do not wait for one another.
+
+A job calculates the balance of each account every night and stores it with the last transfer that it includes. The present balance is then the stored value and the sum of the later entries:
+
+```sql
+SELECT s.balance + coalesce(sum(e.amount), 0)
+FROM balance_snapshots s
+LEFT JOIN entries e ON e.account = s.account
+  AND e.currency = s.currency AND e.transfer_id > s.last_transfer_id
+WHERE s.account = 'seller:12' AND s.currency = 'EUR'
+GROUP BY s.balance;
+```
+
+The IDs of concurrent transfers can become visible in a different order from their values. The snapshot therefore includes only transfers that are older than one hour, so that none is omitted.

@@ -758,4 +758,123 @@ export const walkthroughs: Record<string, Figure> = {
       </>
     ),
   },
+  "money-parties": {
+    height: 74,
+    alt: "The money moves from the bank of the customer to the payment provider, then to the company, and then to the seller.",
+    draw: () => (
+      <>
+        {[["Customer", "bank"], ["Provider", "collects"], ["Company", "commission"], ["Seller", "bank"]].map(([name, sub], i) => (
+          <g key={name}>
+            <Box at={[4 + i * 114, 8]} size={[90, 44]} label={name} sub={sub} filled={i === 2} dashed={i !== 2} />
+            {i < 3 && <Arrow path={[[96 + i * 114, 30], [115 + i * 114, 30]]} />}
+          </g>
+        ))}
+        <Label at={[106, 70]} size={11.5} soft>capture</Label>
+        <Label at={[220, 70]} size={11.5} soft>settlement</Label>
+        <Label at={[334, 70]} size={11.5} soft>payout</Label>
+      </>
+    ),
+  },
+  "money-first": {
+    height: 100,
+    alt: "Marketplaces call the payment service, which stores operations in the database and calls the external provider.",
+    draw: () => (
+      <>
+        <Box at={[4, 28]} size={[104, 44]} label="Marketplaces" />
+        <Arrow path={[[110, 50], [161, 50]]} />
+        <Box at={[164, 28]} size={[106, 44]} label="Payments" sub="service" filled />
+        <Arrow path={[[272, 42], [327, 26]]} />
+        <Arrow path={[[272, 58], [327, 78]]} />
+        <Store at={[330, 2]} size={[106, 48]} label="Database" sub="operations" />
+        <Box at={[330, 60]} size={[106, 36]} label="Provider" dashed />
+      </>
+    ),
+  },
+  "money-states": {
+    height: 128,
+    alt: "A created payment becomes authorised or declined. An authorised payment becomes captured or cancelled. A captured payment can be refunded.",
+    draw: () => (
+      <>
+        {["created", "authorised", "captured", "refunded"].map((name, i) => (
+          <g key={name}>
+            <Box at={[4 + i * 114, 14]} size={[90, 38]} label={name} filled={i === 2} />
+            {i < 3 && <Arrow path={[[96 + i * 114, 33], [115 + i * 114, 33]]} />}
+          </g>
+        ))}
+        <Arrow path={[[49, 54], [49, 83]]} />
+        <Box at={[4, 86]} size={[90, 36]} label="declined" dashed />
+        <Arrow path={[[163, 54], [163, 83]]} />
+        <Box at={[118, 86]} size={[90, 36]} label="cancelled" dashed />
+        <Label at={[232, 76]} anchor="start" size={12} soft>captures and refunds can</Label>
+        <Label at={[232, 92]} anchor="start" size={12} soft>consist of several parts</Label>
+      </>
+    ),
+  },
+  "money-race": sequence(
+    "The service sends a capture to the provider, and the response is lost. The provider then sends a webhook. The job queries the provider and receives the same result.",
+    ["Job", "Service", "Provider"],
+    [
+      [1, 2, "capture, op-9001"],
+      [2, 1, "response is lost", true],
+      [2, 1, "webhook: succeeded"],
+      [0, 2, "state of op-9001?"],
+      [2, 0, "succeeded", true],
+    ],
+  ),
+  "money-ledger": {
+    height: 112,
+    alt: "A capture is recorded with three entries: provider-a plus 100, seller 12 minus 90 and commission minus 10. The sum is zero.",
+    draw: () => (
+      <>
+        <Box at={[4, 32]} size={[126, 46]} label="provider-a" sub="+100.00" filled />
+        <Arrow path={[[132, 46], [207, 26]]} />
+        <Arrow path={[[132, 64], [207, 84]]} />
+        <Box at={[210, 4]} size={[126, 44]} label="seller:12" sub="-90.00" />
+        <Box at={[210, 62]} size={[126, 44]} label="commission" sub="-10.00" />
+        <Label at={[392, 60]} size={13}>sum: 0.00</Label>
+      </>
+    ),
+  },
+  "money-match": {
+    height: 84,
+    alt: "Our operations are compared with the report of the provider, row by row. The sum of the report is compared with the bank statement.",
+    draw: () => (
+      <>
+        <Store at={[4, 10]} size={[108, 54]} label="Operations" sub="our records" />
+        <TwoWay path={[[114, 38], [161, 38]]} />
+        <Label at={[138, 28]} size={12}>rows</Label>
+        <Box at={[164, 14]} size={[112, 48]} label="Report" sub="of the provider" dashed />
+        <TwoWay path={[[278, 38], [325, 38]]} />
+        <Label at={[302, 28]} size={12}>sum</Label>
+        <Box at={[328, 14]} size={[108, 48]} label="Statement" sub="of the bank" dashed />
+      </>
+    ),
+  },
+  "money-design": {
+    height: 206,
+    alt: "Marketplaces call the payment service, which calls two providers and receives webhooks. It writes operations and the ledger to the database. A job resolves pending operations through the service. The outbox informs the marketplaces. The reconciliation compares the database with reports of the providers and the bank. The payout service reads the ledger and sends payouts to the bank.",
+    draw: () => (
+      <>
+        <Box at={[4, 14]} size={[96, 44]} label="Marketplaces" />
+        <Arrow path={[[102, 36], [157, 36]]} />
+        <Box at={[160, 14]} size={[110, 44]} label="Payments" sub="service" filled />
+        <TwoWay path={[[272, 36], [331, 36]]} />
+        <Box at={[334, 14]} size={[102, 44]} label="Providers" sub="A and B" dashed />
+        <TwoWay path={[[215, 60], [215, 83]]} />
+        <Store at={[160, 84]} size={[110, 60]} label="Database" sub="operations, ledger" />
+        <Box at={[4, 92]} size={[96, 44]} label="Outbox relay" sub="events" filled />
+        <Arrow path={[[158, 114], [103, 114]]} />
+        <Arrow path={[[52, 90], [52, 61]]} />
+        <Box at={[334, 92]} size={[102, 44]} label="Reconciliation" sub="every day" filled />
+        <Arrow path={[[332, 114], [273, 114]]} />
+        <Arrow path={[[385, 60], [385, 89]]} />
+        <Label at={[378, 78]} anchor="end" size={12}>report</Label>
+        <Box at={[160, 162]} size={[110, 40]} label="Payouts" sub="own permissions" filled />
+        <TwoWay path={[[215, 146], [215, 160]]} />
+        <Arrow path={[[272, 182], [331, 182]]} />
+        <Box at={[334, 162]} size={[102, 40]} label="Bank" dashed />
+        <Arrow path={[[385, 160], [385, 139]]} />
+      </>
+    ),
+  },
 };

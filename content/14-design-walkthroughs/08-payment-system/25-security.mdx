@@ -1,0 +1,21 @@
+export const page = { id: "payment-security", title: "Protecting cards and money" };
+
+## Card data
+
+Companies that process card numbers must satisfy the security standard PCI DSS of the card industry. The effort depends on how many of their systems come into contact with the numbers.
+
+The best protection is not to possess them. The form for the card is supplied by the provider and embedded in the page. The number is sent directly from the browser to the provider, which returns a token. Our systems store only the token, the last four digits and the expiry date. A token is useless to a thief, because it can be used only with our secret key.
+
+## Employees
+
+Many losses are caused by internal errors or misuse and not by attacks from outside.
+
+| Measure | Protection against |
+|---|---|
+| Refunds above €500 need a second person | Errors and individual misuse |
+| Nobody can approve their own request | Circumvention of the first rule |
+| Manual transfers need a reason and a reference | Unexplained corrections |
+| Changes to the bank account of a seller are delayed by 3 days, with a message to the seller | Stolen accounts |
+| All access is recorded | Undiscovered misuse |
+
+The keys of the providers are stored in a secret manager, as described in Section 12.6. The key of the service for payments cannot create payouts. Another service with its own key and fewer users performs them.

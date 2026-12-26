@@ -1,0 +1,30 @@
+export const page = { id: "payment-rounding", title: "Dividing amounts" };
+
+Amounts must often be divided, for example between three sellers or for a partial refund. With whole cents, this is not always possible without a remainder. €100 divided by three gives €33.33, and one cent is missing.
+
+The following function distributes the remainder:
+
+```js
+// total and the result in cents. weights: whole numbers, sum above 0.
+function divide(total, weights) {
+  const sum = weights.reduce((a, b) => a + b, 0);
+  const shares = weights.map((w) => Math.floor((total * w) / sum));
+  const rest = weights.map((w) => (total * w) % sum);
+  let missing = total - shares.reduce((a, b) => a + b, 0);
+
+  const order = [...weights.keys()].sort((a, b) => rest[b] - rest[a]);
+  for (const i of order) {
+    if (missing-- <= 0) break;
+    shares[i] += 1;
+  }
+  return shares;
+}
+```
+
+Each share is first rounded down. The missing cents are then given to the shares with the largest remainders. `divide(10000, [1, 1, 1])` returns 3,334, 3,333 and 3,333.
+
+## Currencies
+
+Each entry has a currency, and amounts of different currencies are never added. Not every currency has two decimal places. The Japanese yen has none, and the Kuwaiti dinar has three.
+
+An exchange is a transfer with four entries, two in each currency. The sum is zero for each of them, and the exchange rate is stored with the transfer.

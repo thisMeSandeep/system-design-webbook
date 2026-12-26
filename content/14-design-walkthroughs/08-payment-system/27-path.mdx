@@ -1,0 +1,16 @@
+export const page = { id: "payment-path", title: "Following one payment" };
+
+A customer buys a product for €100.
+
+1. The marketplace sends `POST /payments` with the key `order-8812`.
+2. The service stores payment 731 and operation 9000 of the kind `authorise`, and calls provider A.
+3. The provider confirms the authorisation after 1.2 seconds. The marketplace receives `authorised`.
+4. Two days later, the parcel is shipped, and the marketplace requests the capture. Operation 9001 is stored.
+5. The connection to the provider is interrupted after the request has been sent. The operation remains `pending`, and the marketplace receives `202`.
+6. After 20 seconds, a webhook arrives. The service queries the provider, which confirms the capture.
+7. `applyResult` finishes the operation, and records the transfer `op-9001-capture` with three entries. An event informs the marketplace.
+8. After one minute, the job examines operation 9001. It is no longer `pending`, so nothing has to be done.
+9. On the next day, the report of the provider contains a row for `op-9001` with €100.00. The amounts agree.
+10. One day later, the settlement arrives at the bank. The balance of `provider-a` is reduced.
+
+If the webhook in step 6 had been lost, the job would have found the result in step 8. If the job had failed as well, the reconciliation would have discovered the difference in step 9. Three independent mechanisms protect the same payment, and each has a longer delay than the previous one.

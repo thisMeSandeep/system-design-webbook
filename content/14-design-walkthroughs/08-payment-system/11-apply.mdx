@@ -1,0 +1,29 @@
+export const page = { id: "payment-apply", title: "Applying a result once" };
+
+```js
+// tx: one database transaction. result: { state, reference }
+async function applyResult(tx, operationId, result) {
+  if (result.state === "pending") return "waiting";
+
+  const operation = await tx.lockOperation(operationId);
+  if (operation.state === result.state) return "repeated";
+  if (operation.state !== "pending") {
+    await tx.report("contradiction", operationId, result);
+    return "contradiction";
+  }
+  await tx.finishOperation(operationId, result);
+  if (result.state === "succeeded") {
+    await tx.recordMovements(operation);
+  } else {
+    await tx.releaseAmount(operation);
+  }
+  await tx.addToOutbox(operation, result);
+  return "applied";
+}
+```
+
+The function `lockOperation` reads the row with `FOR UPDATE`. If two results arrive at the same time, the second waits until the first has been committed, and then finds the final state.
+
+The movements, the amounts, the state and the event belong to one transaction. There is thus no moment at which a payment is successful but its movements are missing.
+
+A contradiction occurs if an operation was recorded as failed and is later reported as successful. This should never happen. If it does, the program must not decide which message is correct. It records the case and informs an employee.

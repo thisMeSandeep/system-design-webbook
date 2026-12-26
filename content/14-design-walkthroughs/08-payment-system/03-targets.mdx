@@ -1,0 +1,20 @@
+export const page = { id: "payment-targets", title: "Non-functional requirements" };
+
+## Step 2: Non-functional requirements
+
+| Quality | Target |
+|---|---|
+| Correctness | No operation is performed twice, and none is forgotten |
+| Traceability | Every amount can be explained by its movements |
+| Durability | No recorded movement is lost, even if a zone fails |
+| Unknown results | 99% resolved within 10 minutes, all within one day |
+| Latency | 95% of the authorisations within 3 seconds |
+| Availability | 99.95% for new payments |
+| Security | No card numbers in our systems |
+| Retention | 10 years for all movements |
+
+In the previous design, a missing post was a small error. Here, every error concerns the money of a person. If correctness and availability cannot both be provided, a new payment is rejected. The customer can try again, whereas an incorrect payment requires manual work and damages trust.
+
+The targets do not demand that errors never occur. The system depends on external companies, networks and people. It should therefore prevent the errors that it can prevent, and discover all others within a day.
+
+The retention period is an assumption. The actual one depends on the laws of the country, and must be determined together with the accounting department.

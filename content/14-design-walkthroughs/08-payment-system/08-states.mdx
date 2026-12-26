@@ -1,0 +1,19 @@
+export const page = { id: "payment-states", title: "The states of a payment" };
+
+## Step 7: Deep dive into the operations
+
+<Figure name="money-states">The permitted transitions. Each arrow is caused by an operation that has succeeded.</Figure>
+
+The state of a payment follows from its amounts and its unfinished operation, and does not need a column of its own. A payment is captured completely if `captured` is equal to `authorised`, and partially refunded if `refunded` is between zero and `captured`.
+
+This representation also covers cases that are difficult to describe with names. An order with two parcels may be captured in two parts, of which one is refunded partially. With named states, each such combination would need a name.
+
+The rules for the amounts are simple:
+
+| Operation | Condition |
+|---|---|
+| Capture | `captured + amount <= authorised` |
+| Refund | `refunded + amount <= captured` |
+| Cancel | `captured = 0` |
+
+A small number of transitions has great value. Every state in which a payment can be must be understood by the program, by the support staff and by the accounting department. If a new requirement seems to need a further state, it should first be examined whether it is a new operation instead.

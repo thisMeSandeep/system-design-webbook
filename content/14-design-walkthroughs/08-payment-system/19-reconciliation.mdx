@@ -1,0 +1,16 @@
+export const page = { id: "payment-reconciliation", title: "Comparing with the provider" };
+
+## Step 7: Deep dive into the reconciliation
+
+The previous mechanisms ensure that our records are consistent in themselves. They cannot prove that they correspond to reality. A defect could affect both the operation and the ledger, and the provider could make an error as well.
+
+**Reconciliation** compares two independent records of the same events. It takes place in two steps.
+
+<Figure name="money-match">The first comparison concerns each payment, and the second concerns the transferred sum.</Figure>
+
+1. **Our operations with the report of the provider.** Each provider supplies a daily file with all captures, refunds, chargebacks and fees. Every row should have a counterpart in our system.
+2. **The report with the bank statement.** The sum of the report, less the fees, should have arrived on the bank account.
+
+After the second step, the transfer `settlement` is recorded in the ledger. The balance of the account `provider-a` should then contain only the captures of the last few days. An amount that remains there for longer has not been paid by the provider.
+
+The comparison must not use the same source for both sides. If our system read the state of an operation from the provider and then compared it with the provider, the result would always be correct and would prove nothing.

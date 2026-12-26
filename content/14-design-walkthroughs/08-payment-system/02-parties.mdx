@@ -1,0 +1,18 @@
+export const page = { id: "payment-parties", title: "How the money moves" };
+
+Several companies participate in a card payment.
+
+<Figure name="money-parties">The path of the money. The confirmation takes seconds, whereas the money arrives days later.</Figure>
+
+| Step | Meaning | Time |
+|---|---|---|
+| Authorisation | The bank of the customer reserves the amount | Seconds |
+| Capture | The company requests the reserved amount | Up to several days later |
+| Settlement | The provider transfers the collected amounts to the company | 1 to 3 days after the capture |
+| Payout | The company transfers the share of the seller | According to the contract |
+
+A successful capture is therefore a promise and not yet money. The provider combines the captures of a day, deducts its fees and transfers one sum. If €4,000,000 have been captured, €3,940,000 may arrive on the bank account.
+
+Movements in the opposite direction are possible as well. A refund returns money to the customer. In a **chargeback**, the bank of the customer takes the money back after a complaint, sometimes months later.
+
+The system must represent all of these movements. A single column with the state "paid" cannot do so, because it does not state who has the money at the moment.

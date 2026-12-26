@@ -1,0 +1,30 @@
+export const page = { id: "payment-api", title: "The API" };
+
+## Step 4: APIs
+
+```http
+POST /payments
+Idempotency-Key: "order-8812"
+
+{ "amount": 10000, "currency": "EUR",
+  "paymentMethod": "pm_61", "capture": "manual",
+  "shares": [ { "account": "seller:12", "amount": 9000 },
+              { "account": "commission", "amount": 1000 } ] }
+
+201 Created
+{ "id": "pay_731", "state": "authorised" }
+```
+
+The amount is a whole number in the smallest unit of the currency, here 10,000 cents. This avoids the rounding errors of floating-point numbers, and every client interprets the value in the same way.
+
+| Operation | Request |
+|---|---|
+| Capture an authorised amount | `POST /payments/{id}/captures` |
+| Cancel an authorisation | `POST /payments/{id}/cancel` |
+| Refund | `POST /payments/{id}/refunds` |
+| Read a payment with its history | `GET /payments/{id}` |
+| Receive changes | Events, or a webhook of the marketplace |
+
+A request can end with three results: successful, declined or `202 Accepted`. The last means that the result is not known yet. The marketplace must support this case and wait for the event. An interface that offered only the first two would force the service to guess.
+
+Every request that moves money requires an idempotency key. If it is missing, the request is rejected with 400.

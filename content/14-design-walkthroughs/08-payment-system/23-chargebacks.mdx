@@ -1,0 +1,13 @@
+export const page = { id: "payment-chargebacks", title: "Chargebacks" };
+
+A customer can ask the bank to reverse a payment, for example because the product never arrived or the card was stolen. The bank takes the money from the provider, which deducts it from the next settlement. Our system is informed, but not asked for permission.
+
+This has two consequences for the design.
+
+**The amount can exceed our rules.** A payment may already have been refunded when the chargeback arrives. The condition `refunded + amount <= captured` would reject it, although the money has really been taken. A chargeback is therefore not an operation that we request. It is an event that has occurred, and it is always recorded in the ledger.
+
+**The seller may already have been paid.** The balance then becomes positive, as in the example with the refund. If the seller has no further sales, the company bears the loss. Some companies therefore retain a part of each payout for several months.
+
+A chargeback can be disputed with evidence, such as a confirmation of delivery. The process has deadlines of a few days and takes several weeks. It is represented by a separate record with its own states. If the company wins, the money returns as a further event.
+
+The general rule is that a system distinguishes between requests and facts. A request can be rejected if it violates a rule. A fact must be recorded, even if it was not expected.

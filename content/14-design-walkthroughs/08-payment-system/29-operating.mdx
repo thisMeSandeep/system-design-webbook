@@ -1,0 +1,23 @@
+export const page = { id: "payment-operating", title: "Operating the system" };
+
+| Measurement | Indicates |
+|---|---|
+| Share of successful authorisations for each provider and country | Problems of a provider or a bank |
+| Age of the oldest pending operation | The job or a provider has failed |
+| Number of contradictions | Defects, must be zero |
+| Unbalanced transfers | Defects, must be zero |
+| Balance of `clarification` | Unexplained differences |
+| Age of the oldest amount in `provider-a` | Missing settlement |
+| Refunds and payouts per hour | Misuse or defects |
+
+The share of successful authorisations is normally between 85% and 95%, since banks reject some cards. An alert compares it with the same hour of the previous week. A decrease from 91% to 80% is not visible as a technical error, but costs about 12% of the sales.
+
+## Tests
+
+The provider is replaced by a simulator that behaves badly on purpose. It loses answers, sends webhooks twice and before the response, delays them for hours and reports results that nobody requested. After thousands of random payments, three statements must be true:
+
+1. Every operation has the same result as in the simulator.
+2. The sum of all entries is zero.
+3. The amounts in the ledger agree with those of the simulator.
+
+In addition, a real payment of €1 is performed every few minutes with each provider and is then refunded. A test environment of a provider cannot show whether the real one works.

@@ -1,0 +1,21 @@
+export const page = { id: "payment-trade-offs", title: "The trade-offs" };
+
+## Step 9: Trade-offs
+
+| Decision | Advantage | Cost |
+|---|---|---|
+| Unknown is a normal state | No guessed results | Customers sometimes have to wait |
+| One unfinished operation for each payment | No conflicts | Two partial captures follow one another |
+| Entries are never changed | Complete history | Corrections need additional entries |
+| No stored balance | No contention | Balances must be calculated |
+| Ledger in the same database | One transaction | Limits the independent growth |
+| Differences are examined manually | Causes are found | Work for employees |
+| Two providers | Independent of one failure | Two integrations, reports and tokens |
+
+## Build or buy
+
+Most companies should not build this system. Providers offer payments, shares for sellers, payouts and reports as a product. The price is usually a small percentage of the volume.
+
+At €40 million per day, a difference of 0.1% is €40,000 per day, or more than €14 million per year. A team and a second provider can then be justified. At a hundredth of this volume, the same calculation gives €146,000 per year, which does not cover the costs of the team.
+
+Even with a complete product, two parts remain necessary: a record of one's own for each requested operation, and the daily comparison with the report. For Pantry, a table with the charges and refunds and a small nightly job are sufficient.

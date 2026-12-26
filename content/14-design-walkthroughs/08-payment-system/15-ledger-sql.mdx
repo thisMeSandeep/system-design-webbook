@@ -1,0 +1,31 @@
+export const page = { id: "payment-ledger-sql", title: "The tables of the ledger" };
+
+```sql
+CREATE TABLE transfers (
+  id         bigint PRIMARY KEY,
+  reference  text NOT NULL UNIQUE,   -- 'op-9001-capture'
+  created_at timestamptz NOT NULL
+);
+CREATE TABLE entries (
+  transfer_id bigint NOT NULL REFERENCES transfers (id),
+  account     text NOT NULL,
+  currency    text NOT NULL,
+  amount      bigint NOT NULL CHECK (amount <> 0),
+  PRIMARY KEY (transfer_id, account, currency)
+);
+```
+
+The unique `reference` prevents a movement from being recorded twice. It is the last protection if an earlier one has failed.
+
+The sum of each transfer must be zero for each currency. A scheduled job verifies this for all new transfers:
+
+```sql
+SELECT transfer_id, currency, sum(amount)
+FROM entries
+GROUP BY transfer_id, currency
+HAVING sum(amount) <> 0;
+```
+
+The entries are created only by one function, which calculates the sum before writing and rejects an unbalanced transfer. The query should therefore never return a row.
+
+Entries are never changed or deleted. The database user of the service has no permission for `UPDATE` and `DELETE` on these tables. An error is corrected by a further transfer with the opposite amounts, and by the correct one. The history then shows what happened and when it was corrected.

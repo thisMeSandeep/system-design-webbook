@@ -1,0 +1,16 @@
+export const page = { id: "payment-final-diagram", title: "The complete design" };
+
+<Figure name="money-design">The complete design. All results pass through the payment service, and the reconciliation compares its records with external files.</Figure>
+
+| Component | Reason |
+|---|---|
+| Payment service | Rules for the operations, application of results |
+| Relational database | Operations and ledger in one transaction |
+| Job for pending operations | Every operation receives a result |
+| Outbox | Marketplaces are informed reliably |
+| Reconciliation | Independent verification of the records |
+| Payout service | Separate permissions |
+
+The number of components is small, since the load does not require more. The operations and the ledger share a database deliberately. If the ledger were a separate service, a payment could be successful without its movements, and a further mechanism would be needed to find such cases.
+
+The database uses synchronous replication to a second zone. A confirmed movement is then not lost when a server fails.

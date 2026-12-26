@@ -1,0 +1,19 @@
+export const page = { id: "payment-failures", title: "The effect of failures" };
+
+## Step 8: Bottlenecks and failures
+
+| Failure | Effect | Reaction |
+|---|---|---|
+| Instance of the service | Operations remain `pending` | The job resolves them |
+| Primary database | No new operations for about 30 seconds | Failover without loss |
+| One provider | Its captures and refunds wait | New payments use the other provider |
+| Webhooks are missing | Results arrive later | The job queries the provider |
+| Job for pending operations | Unknown results accumulate | Alert on the oldest operation |
+| Report of the provider is missing | No comparison | Alert, and comparison later |
+| Defect in the calculation of shares | Incorrect entries | Correction with opposite transfers |
+
+During the failover of the database, no payment may be accepted. It would be possible to send the request to the provider and to store the result later. If the service then failed as well, no record would exist. The request is therefore rejected with 503 before the provider is called.
+
+The last row is the most difficult case, because all systems operate normally and the entries are balanced. If the commission was calculated incorrectly for three days, up to 3 million payments are affected.
+
+As every entry has a reference to its operation, the correct values can be calculated again. A program creates a correcting transfer for each affected payment. It is first executed without writing, and its sums are verified by the accounting department.

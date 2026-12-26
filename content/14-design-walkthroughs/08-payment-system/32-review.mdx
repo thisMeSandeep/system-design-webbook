@@ -1,0 +1,22 @@
+export const page = { id: "payment-review", title: "Reviewing the design" };
+
+The design records each intention before it acts, applies each result once, and describes every movement of money with balanced entries. The reconciliation assumes that errors have happened nevertheless, and searches for them every day.
+
+<Interview>
+Begin with the case in which the answer of the provider is lost, since it determines most of the design. Then explain the operation as a record with three states, the ledger with entries whose sum is zero, and the daily comparison. State clearly that the load is small and that correctness is the difficulty.
+</Interview>
+
+<CommonMistakes>
+- Interpreting a timeout as a failed payment.
+- Repeating an unknown payment with another provider.
+- Changing a balance directly without an entry.
+- Trusting the content of a webhook without verification.
+- Correcting differences automatically without examining the cause.
+</CommonMistakes>
+
+<TryIt>
+1. A payment of €80 has a commission of 15%. State the entries of the capture. The amounts should be +80.00, −68.00 and −12.00.
+2. Divide 1,000 cents according to the weights 2, 2 and 3. The result should be 286, 286 and 428.
+3. Describe what happens if the webhook arrives before the service has received the response to its call.
+4. Explain why a chargeback must not be rejected by the condition for refunds.
+</TryIt>

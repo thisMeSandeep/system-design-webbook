@@ -1,0 +1,14 @@
+export const page = { id: "payment-growth", title: "Growth" };
+
+At one million payments per day, the database is used to 58%. At the double number, it would exceed its capacity. The following steps are possible.
+
+1. **Move reading operations.** The reconciliation, reports and the search of the support staff use a replica.
+2. **Divide old data.** The entries are partitioned by month. Completed months are read rarely and can be moved to less expensive storage, but remain available for 10 years.
+3. **Use a larger server.**
+4. **Divide the payments** between several databases.
+
+The fourth step raises the question of the key. If the data is divided by payment, all operations and entries of a payment remain in one database, and each transfer remains one transaction. The balance of a seller must then be collected from all databases. As this is needed only for payouts and for the page of the seller, the additional effort is acceptable.
+
+If it were divided by seller instead, a payment with three sellers would need a distributed transaction. The frequent operation would become complicated in order to simplify the rare one.
+
+The commission also belongs to every payment. In the design with entries, each database contains its own part of this account, and the total is their sum. A stored balance would have prevented this division. The decision against it thus has a second advantage, although it was made for another reason.

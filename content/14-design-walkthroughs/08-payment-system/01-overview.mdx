@@ -1,0 +1,16 @@
+export const page = { id: "payment-system" };
+export const concept = { title: "Payment System", depth: "D3" };
+
+A company operates several online marketplaces. Customers pay by card, and the money belongs to the sellers after the commission of the company has been deducted. So far, each marketplace has its own connection to a payment provider. A common payment system should replace these connections.
+
+The earlier sections treated the payment from the perspective of a store, which calls a provider and records the result. This section designs the system on the other side of that call. It must know at any time how much money has been moved, to whom it belongs, and whether its records agree with those of the provider.
+
+## Step 1: Functional requirements
+
+1. A marketplace can authorise, capture, cancel and refund a payment.
+2. The system records the shares of the seller and of the company for each payment.
+3. Sellers receive their money regularly.
+4. The records are compared every day with those of the providers and the bank.
+5. Employees can examine the complete history of a payment.
+
+The following are excluded: the detection of fraud, subscriptions, and the legal verification of new sellers. The system does not communicate with the card networks itself. External payment providers perform this part.

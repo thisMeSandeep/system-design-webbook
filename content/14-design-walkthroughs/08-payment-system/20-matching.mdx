@@ -1,0 +1,28 @@
+export const page = { id: "payment-matching", title: "Matching the rows" };
+
+```js
+// Both lists contain { reference, amount, currency }.
+function match(ours, theirs) {
+  const open = new Map(ours.map((row) => [row.reference, row]));
+  const result = { matched: 0, different: [], onlyTheirs: [] };
+  for (const row of theirs) {
+    const own = open.get(row.reference);
+    if (!own) {
+      result.onlyTheirs.push(row); // unknown, or listed twice
+      continue;
+    }
+    open.delete(row.reference);
+    const equal =
+      own.amount === row.amount && own.currency === row.currency;
+    if (equal) result.matched++;
+    else result.different.push({ own, row });
+  }
+  return { ...result, onlyOurs: [...open.values()] };
+}
+```
+
+The reference is the ID of our operation, which the provider includes in its report. Without such a common value, the rows would have to be matched by amount and time, which is unreliable when many payments have the same price.
+
+With one million rows per day, the lists fit into the memory of one process, and the comparison takes a few seconds. The job can be repeated at any time, since it changes nothing. Its results are stored in a separate table.
+
+The two sides do not use the same end of the day. An operation at 23:59 may appear in the next report. A row that exists only on our side is therefore regarded as a difference only after three days.

@@ -1,0 +1,32 @@
+export const page = { id: "payment-operations", title: "Payments and operations" };
+
+## Step 5: Data model
+
+A payment consists of several operations, each of which can fail independently.
+
+```sql
+CREATE TABLE payments (
+  id         bigint PRIMARY KEY,
+  currency   text NOT NULL,
+  requested  bigint NOT NULL CHECK (requested > 0),
+  authorised bigint NOT NULL DEFAULT 0,
+  captured   bigint NOT NULL DEFAULT 0,
+  refunded   bigint NOT NULL DEFAULT 0
+);
+CREATE TABLE operations (
+  id           bigint PRIMARY KEY,
+  payment_id   bigint NOT NULL REFERENCES payments (id),
+  kind         text NOT NULL,   -- 'capture', 'refund', ...
+  amount       bigint NOT NULL,
+  state        text NOT NULL,   -- 'pending', 'succeeded', 'failed'
+  provider     text NOT NULL,
+  provider_ref text,
+  next_check   timestamptz
+);
+CREATE UNIQUE INDEX one_pending_operation
+  ON operations (payment_id) WHERE state = 'pending';
+```
+
+One operation corresponds to one call to the provider, and its ID is used as the idempotency key of this call. It has only three states, and `pending` includes the case that the result is unknown.
+
+The unique index permits only one unfinished operation for each payment. A payment therefore cannot be cancelled while it is being captured.

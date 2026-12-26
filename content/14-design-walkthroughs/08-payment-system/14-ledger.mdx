@@ -1,0 +1,21 @@
+export const page = { id: "payment-ledger", title: "Double-entry bookkeeping" };
+
+## Step 7: Deep dive into the ledger
+
+The operations state what has been requested from the provider. They do not show to whom the money belongs. For this purpose, accounting has used the same method for centuries, called **double-entry bookkeeping**.
+
+Every movement is recorded as a transfer between accounts. It consists of at least two entries whose sum is zero, because money that arrives in one place must come from another. The collection of all entries is called the **ledger**.
+
+<Figure name="money-ledger">A capture of €100. The provider owes the company the full amount, of which the company owes €90 to the seller.</Figure>
+
+We use positive amounts for what the company possesses or is owed, and negative amounts for what it owes to others or has earned.
+
+| Account | Meaning |
+|---|---|
+| `provider-a` | Money that the provider has collected but not yet transferred |
+| `bank` | Money on the bank account |
+| `seller:12` | Money that belongs to seller 12 |
+| `commission` | Income of the company |
+| `provider-fees` | Costs of the provider |
+
+These accounts are rows in a database and not real bank accounts. The company may have a single bank account, and the ledger states which part belongs to whom.

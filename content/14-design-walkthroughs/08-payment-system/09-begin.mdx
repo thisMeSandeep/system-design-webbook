@@ -1,0 +1,26 @@
+export const page = { id: "payment-begin", title: "Recording the intention first" };
+
+An operation is stored before the provider is called:
+
+```sql
+BEGIN;
+UPDATE payments SET refunded = refunded + 3000
+WHERE id = 731 AND refunded + 3000 <= captured;
+-- One row must have been updated. Otherwise: ROLLBACK, 409.
+
+INSERT INTO operations
+  (id, payment_id, kind, amount, state, provider, next_check)
+VALUES (9004, 731, 'refund', 3000, 'pending', 'provider-a',
+        now() + interval '1 minute');
+COMMIT;
+```
+
+The amount is counted from this moment, even though the refund has not yet been performed. A second refund therefore cannot exceed the limit while the first is in progress. If the provider rejects the operation, the amount is subtracted again. For a capture, the column `captured` is treated in the same way.
+
+After the commit, the service calls the provider with the key `op-9004`. Whatever happens afterwards, the database contains the information that something may have happened. If the service stops, the time in `next_check` ensures that a job examines the operation.
+
+In the reverse order, the provider could have returned €30 to the customer without any record in our system. This error would be discovered only during the comparison with the provider.
+
+<KeyIdea>
+Before an effect outside the database is requested, the intention is stored. After it, the result is stored. Between the two, the operation is pending, and a pending operation is never forgotten.
+</KeyIdea>

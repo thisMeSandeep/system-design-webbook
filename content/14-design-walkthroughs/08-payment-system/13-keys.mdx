@@ -1,0 +1,19 @@
+export const page = { id: "payment-keys", title: "A chain of keys" };
+
+Each connection between two systems can lose an answer, so each needs its own protection against repetition.
+
+| From | To | Key |
+|---|---|---|
+| Browser | Marketplace | Created by the browser for each checkout |
+| Marketplace | Payment system | `order-8812` |
+| Payment system | Provider | `op-9004` |
+| Payment system | Ledger | Operation and kind, with a unique constraint |
+| Payment system | Marketplace | ID of the event |
+
+The keys are different, but each is derived from data that has already been stored. A random key that exists only in memory would be lost together with the process, and the repetition would then receive a new one.
+
+The payment system stores the key of the marketplace with a hash of the request, as described in Section 3.6. If the same key arrives with a different amount, the request is rejected with 422. This usually indicates a defect in the marketplace, and guessing which amount is correct would be dangerous.
+
+A declined payment requires a decision. If the customer enters another card for the same order, this is a new attempt and needs a new key, such as `order-8812-2`. The marketplace may create it only after the first attempt has definitely failed.
+
+The keys are stored without a time limit, unlike in Section 3.6. They belong to the payment, and 100 bytes for each are only 37 GB per year.

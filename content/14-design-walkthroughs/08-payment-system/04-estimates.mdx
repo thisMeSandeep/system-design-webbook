@@ -1,0 +1,25 @@
+export const page = { id: "payment-estimates", title: "Estimates" };
+
+## Step 3: Estimates
+
+We assume one million payments per day with an average amount of €40, and a peak of five times the average.
+
+<WorkedExample>
+**Payments:** 1,000,000 ÷ 86,400 ≈ 11.6 per second on average, and **58 per second** at the peak.
+
+**SQL statements:** about 15 for each payment, from the authorisation to the capture. At the peak, this is 58 × 15 = **870 per second**.
+
+**Movements:** 8 entries of 200 bytes for each payment are 1.6 GB per day, or **584 GB per year**.
+
+**Volume of money:** 1,000,000 × €40 = **€40 million per day**.
+</WorkedExample>
+
+One relational database can process this load, with a utilisation of 58%. As in Section 14.4, this is an advantage, because several related changes can be made in one transaction.
+
+A further estimate is more important for the design.
+
+<WorkedExample>
+If 0.1% of the calls to the provider end without a clear answer, **1,000 payments per day** have an unknown result. They represent €40,000 per day.
+</WorkedExample>
+
+This number is too large for manual work and too important to be ignored. The unknown result is thus not an exception. It is a normal state, for which the system needs a reliable procedure.
