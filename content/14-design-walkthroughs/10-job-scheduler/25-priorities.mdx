@@ -1,0 +1,15 @@
+export const page = { id: "scheduler-priorities", title: "Priorities and expiry" };
+
+A team often wants to give certain jobs priority. The simplest solution is a second queue with its own workers, as recommended in Section 9.1. Urgent runs then never wait for others.
+
+Numbers for the priority within a queue seem more flexible, but have a disadvantage. As long as important runs arrive continuously, the less important ones are never executed. This is called **starvation**. In addition, most teams select the highest priority after some time.
+
+If two priorities must share the same workers, the workers can take 80% of the runs from the first queue and 20% from the second. Both then progress. If one is empty, the other receives the entire capacity.
+
+## Runs that are no longer useful
+
+After an interruption, old runs may have lost their purpose. A reminder of an appointment is useless after the appointment has begun. A run can therefore have an expiry time. If it has not begun by then, it receives the state `expired` and is not executed.
+
+This also shortens the recovery after a failure. The workers do not spend their time on work that nobody needs any more.
+
+The job itself should also examine the current state, as Section 9.10 explained. An order may have been paid after the run for its cancellation was registered. The scheduler cannot know this.

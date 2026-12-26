@@ -1,0 +1,20 @@
+export const page = { id: "scheduler-targets", title: "Non-functional requirements" };
+
+## Step 2: Non-functional requirements
+
+| Quality | Target |
+|---|---|
+| Durability | An accepted job is never lost |
+| Punctuality | 99% of the runs start within 5 seconds of the planned time, if a worker is free |
+| Execution | At least once |
+| Runs for each planned time | At most one |
+| Failure of a worker | Its runs are started again within 90 seconds |
+| Availability | 99.95% for the registration of jobs |
+| Isolation | The jobs of one team do not delay those of another |
+| History | 30 days |
+
+The condition "if a worker is free" is important. The scheduler can offer a run on time, but the number of workers is determined by the team. The two durations are therefore measured separately.
+
+The target for the execution is "at least once" and not "exactly once". The later pages show why no scheduler can promise the second for arbitrary work, and what it can offer instead.
+
+The punctuality of 5 seconds is suitable for reports, reminders and expiry times. It would not be suitable for controlling a machine.

@@ -1,0 +1,28 @@
+export const page = { id: "scheduler-runs-table", title: "The table of the runs" };
+
+```sql
+CREATE TABLE runs (
+  id            bigint PRIMARY KEY,
+  schedule_id   bigint REFERENCES schedules (id),
+  scheduled_for timestamptz NOT NULL,   -- planned time
+  request_key   text UNIQUE,            -- for single jobs
+  queue         text NOT NULL,
+  job           text NOT NULL,
+  parameters    text NOT NULL,
+  state         text NOT NULL,          -- 'waiting', 'running', ...
+  run_at        timestamptz NOT NULL,   -- earliest next attempt
+  attempt       int NOT NULL DEFAULT 0,
+  max_attempts  int NOT NULL,
+  lease_until   timestamptz,
+  error         text,
+  UNIQUE (schedule_id, scheduled_for)
+);
+CREATE INDEX runs_waiting ON runs (queue, run_at)
+  WHERE state = 'waiting';
+CREATE INDEX runs_leased ON runs (lease_until)
+  WHERE state = 'running';
+```
+
+The unique constraint on the schedule and the planned time guarantees that a planned time has at most one run, as in Section 9.10. The planned time never changes, whereas `run_at` moves to a later time after a failed attempt.
+
+The partial indexes contain only the rows that are waiting or running. They remain small, although the table contains millions of completed runs. A run leaves the index as soon as its state changes.

@@ -1,0 +1,15 @@
+export const page = { id: "scheduler-terms", title: "Schedules, runs and attempts" };
+
+Three terms must be distinguished, because many errors arise from confusing them.
+
+| Term | Meaning | Example |
+|---|---|---|
+| Schedule | A rule that describes when work is due | Every day at 02:30 |
+| Run | One particular occurrence of the work | The report for 27 December |
+| Attempt | One execution of a run by a worker | The second attempt, after an error |
+
+A schedule creates many runs, and a run can need several attempts. A job that is executed only once is a run without a schedule.
+
+The distinction answers the question of what "executed twice" means. Two runs for the same planned time are an error of the scheduler, and it can be prevented. Two attempts of the same run are normal, since the first may have failed. The scheduler cannot always determine how far the first one had progressed.
+
+The work itself is performed by programs of the teams, called workers, as in Section 9.1. The scheduler does not know what a job does. It stores a name and some parameters, and passes them on.

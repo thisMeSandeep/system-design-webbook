@@ -1,0 +1,26 @@
+export const page = { id: "scheduler-data-model", title: "The table of the schedules" };
+
+## Step 5: Data model
+
+```sql
+CREATE TABLE schedules (
+  id           bigint PRIMARY KEY,
+  name         text NOT NULL UNIQUE,
+  queue        text NOT NULL,
+  job          text NOT NULL,
+  parameters   text NOT NULL,
+  rule         text NOT NULL,       -- 'daily 02:30'
+  time_zone    text NOT NULL,       -- 'Europe/Berlin'
+  missed       text NOT NULL,       -- 'once', 'all', 'skip'
+  overlap      text NOT NULL,       -- 'allow', 'skip'
+  max_attempts int NOT NULL,
+  next_at      timestamptz          -- NULL while paused
+);
+CREATE INDEX schedules_due ON schedules (next_at);
+```
+
+The column `next_at` contains the time of the next run. It is calculated in advance from the rule and the time zone. Without it, the scheduler would have to evaluate all 100,000 rules every second to find the ones that are due. With the index, it reads only the due rows.
+
+The rule remains the source, and `next_at` is derived from it. If a team changes the rule, the column is calculated again in the same transaction.
+
+The time zone is stored as a name and not as a difference of hours. The difference for Berlin changes twice per year, and governments change such rules at short notice. The name remains correct when the time zone data of the server is updated.

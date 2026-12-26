@@ -1,0 +1,20 @@
+export const page = { id: "scheduler-recovery", title: "Recovering expired runs" };
+
+The extension is an update that names the attempt:
+
+```sql
+UPDATE runs SET lease_until = now() + interval '60 seconds'
+WHERE id = 90417 AND attempt = 2 AND state = 'running';
+```
+
+<WorkedExample>
+A run is recovered at the latest after 60 seconds for the lease, 10 seconds until the next examination, and some seconds until a worker receives it. This satisfies the target of 90 seconds.
+
+**Load:** if all 2,800 runs were longer than 20 seconds, 2,800 ÷ 20 = **140 extensions per second** would be needed.
+</WorkedExample>
+
+A process of the service searches every 10 seconds for runs whose lease has expired. It treats them like failed attempts. The index `runs_leased` contains only the active runs, so the search is fast.
+
+If the update changes no row, the run no longer belongs to the worker. The service returns this answer, and the worker stops the job.
+
+An expired lease does not prove that the worker has failed. The service only knows that it has not received a message for a minute. It must decide without certainty, and the design must remain correct if the decision was wrong. The number of the attempt serves this purpose: after the new assignment, all messages of the earlier attempt are rejected.

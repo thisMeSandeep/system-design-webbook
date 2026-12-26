@@ -1,0 +1,22 @@
+export const page = { id: "scheduler-failures", title: "The effect of failures" };
+
+## Step 8: Bottlenecks and failures
+
+| Failure | Effect | Reaction |
+|---|---|---|
+| One planner | None | The others continue |
+| All planners | No runs from schedules | Alert, then creation according to `missed` |
+| Worker | Its runs wait for up to 90 seconds | Recovery through the lease |
+| All workers of a queue | Runs of this queue wait | Alert to the team |
+| One database | A quarter of the queues stops | Failover, about 30 seconds |
+| Defective job | Repeated failures | Increasing delays, then `dead` |
+
+## Dependence on the scheduler
+
+When many teams use the service, its failure affects the entire company. Two rules limit this risk.
+
+First, nothing that is urgent for a customer should depend on the scheduler alone. The service checks the expiry of a reservation itself, as described in Section 9.10. The run only performs the cleaning.
+
+Second, the scheduler must not depend on its own jobs. If the removal of old runs is a scheduled job, a full disk could stop the scheduler and thereby also the job that would correct the situation. Such tasks are executed by a simple timer in the planner.
+
+New versions of the service are first used for one database with less important queues. If the runs there are created correctly for a day, the others follow.

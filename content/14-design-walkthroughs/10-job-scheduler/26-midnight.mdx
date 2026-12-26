@@ -1,0 +1,26 @@
+export const page = { id: "scheduler-midnight", title: "The peak at midnight" };
+
+The estimate showed that 40,000 runs become due at midnight.
+
+<WorkedExample>
+**Creation:** if a planner needs 50 milliseconds for 500 runs, it creates 10,000 per second. Four planners need **1 second**.
+
+**Execution:** with 4,000 places on the workers and 4 seconds for each run, 1,000 runs per second are completed. This takes **40 seconds**.
+</WorkedExample>
+
+The scheduler itself is thus not the main problem. The jobs call other systems, and these would receive the entire load within a short time.
+
+Most of these jobs do not need to begin exactly at midnight. A schedule can therefore state a window, such as "within 15 minutes after midnight". The service calculates a fixed delay from the name:
+
+```js
+import { createHash } from "node:crypto";
+
+function delayInWindow(name, windowSeconds) {
+  const hash = createHash("sha256").update(name).digest();
+  return hash.readUInt32BE(0) % windowSeconds;
+}
+```
+
+If all 40,000 schedules had a window of 15 minutes, 40,000 ÷ 900 ≈ 44 runs per second would become due.
+
+The delay is derived from the name and is not random. The same schedule therefore begins at the same time every day, which makes the investigation of problems easier. The delay is added to `run_at`, and the planned time remains unchanged.

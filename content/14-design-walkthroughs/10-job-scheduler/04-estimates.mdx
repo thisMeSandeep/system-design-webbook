@@ -1,0 +1,27 @@
+export const page = { id: "scheduler-estimates", title: "Estimates" };
+
+## Step 3: Estimates
+
+We assume 10 million single jobs per day, and 100,000 schedules with an average of 20 runs per day. The average duration is 4 seconds.
+
+<WorkedExample>
+**Runs:** 10,000,000 + 100,000 × 20 = **12 million per day**, or 139 per second on average and **694 per second** at the peak
+
+**SQL statements:** about 6 for each run. At the peak, this is 694 × 6 ≈ **4,200 per second**.
+
+**Runs at the same time:** 694 × 4 ≈ **2,800** according to Little's law
+
+**History:** 12 million × 500 bytes = 6 GB per day, or **180 GB** for 30 days
+</WorkedExample>
+
+The statements exceed the capacity of one database, which we assume to be about 1,500 per second. This is considered later in the design.
+
+The average conceals another problem. People prefer round times:
+
+<WorkedExample>
+If 40% of the schedules contain midnight, 100,000 × 0.4 = **40,000 runs** become due in the same second.
+
+This is 58 times the assumed peak of 694 per second.
+</WorkedExample>
+
+The load of a scheduler is therefore less regular than that of most systems. In contrast to a sale or a popular post, however, this peak is known in advance.

@@ -1,0 +1,18 @@
+export const page = { id: "scheduler-choosing-times", title: "Which clock to use" };
+
+Local times are more complicated than they appear, so they should be used only where people notice the difference.
+
+| Schedule | Definition |
+|---|---|
+| Reminder to customers at 09:00 | Local time |
+| Report for the opening of a shop | Local time |
+| Deletion of old data every night | UTC |
+| Every 15 minutes | Interval, independent of the clock |
+
+An interval needs a further decision. "Every 15 minutes" can refer to the planned time or to the end of the previous run. We calculate it from the planned time, because the times would otherwise move a little with every run.
+
+## The clock of the servers
+
+All comparisons use the clock of the database, which is `now()` in the statements. The clocks of the planners and workers differ by some milliseconds and occasionally by much more. If each used its own, a lease could appear to have expired for one process and to be valid for another.
+
+A failover changes the clock as well, since the new primary is another server. A difference of a few milliseconds has no effect here. The unique constraint does not depend on any clock, and therefore protects the runs in this case too.

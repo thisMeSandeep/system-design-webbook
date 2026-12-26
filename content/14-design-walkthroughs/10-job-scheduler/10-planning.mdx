@@ -1,0 +1,28 @@
+export const page = { id: "scheduler-planning", title: "Creating the runs" };
+
+## Step 7: Deep dive into the planning
+
+The planner executes the following transaction repeatedly:
+
+```sql
+BEGIN;
+SELECT * FROM schedules WHERE next_at <= now()
+ORDER BY next_at LIMIT 500
+FOR UPDATE SKIP LOCKED;
+-- For each schedule, with the values calculated by the planner:
+INSERT INTO runs (id, schedule_id, scheduled_for, queue, job,
+                  parameters, state, run_at, max_attempts)
+VALUES (90418, 7, '2026-12-27 01:30:00+00', 'reports',
+        'create-report', '{}', 'waiting',
+        '2026-12-27 01:30:00+00', 3)
+ON CONFLICT (schedule_id, scheduled_for) DO NOTHING;
+UPDATE schedules SET next_at = '2026-12-28 01:30:00+00'
+WHERE id = 7;
+COMMIT;
+```
+
+The creation of the run and the calculation of the next time belong to one transaction. If the planner stops before the commit, both are missing, and the schedule is still due. After the commit, both exist. There is no moment at which a run could be lost.
+
+If fewer than 500 rows were found, the planner waits for one second. Otherwise, it continues immediately.
+
+A run is therefore created half a second after its planned time on average. If a greater accuracy were needed, the runs could be created one minute in advance, since their column `run_at` prevents an early start.

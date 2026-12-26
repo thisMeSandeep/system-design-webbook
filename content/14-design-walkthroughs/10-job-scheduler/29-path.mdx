@@ -1,0 +1,19 @@
+export const page = { id: "scheduler-path", title: "Following one run" };
+
+The schedule `sales-report` is defined for 02:30 in Berlin, which is 01:30 UTC in winter.
+
+1. At 01:30:00.6 UTC, a planner finds the schedule. It creates run 90418 for the planned time 01:30:00, and sets `next_at` to the following day.
+2. A waiting request of worker 1 receives the run as attempt 1, with a lease until 01:31:01.
+3. The worker begins the report and extends the lease at 01:30:21 to 01:31:21.
+4. At 01:30:35, the machine of worker 1 fails.
+5. At 01:31:25, the recovery process finds the expired lease. The run returns to the state `waiting`.
+6. Worker 2 receives it as attempt 2. It uses the planned time to select the day of the report.
+7. It replaces the row for this day, reports `succeeded` with attempt 2, and the run is complete at 01:32:10.
+
+The failure delayed the report by about a minute, and nobody had to intervene.
+
+## A failure of the scheduler
+
+Suppose that the database is unavailable from 01:29 to 01:34. No run is created at 01:30. When the database is available again, the planner finds that `next_at` is four minutes in the past, and creates the run with its original planned time.
+
+Jobs that were running at 01:29 continue. Their leases expire during the interruption, and some of them may be assigned a second time. The recovery process therefore waits for one minute after a failure of the database, so that active workers can extend their leases first.

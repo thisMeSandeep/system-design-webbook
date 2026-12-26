@@ -1,0 +1,19 @@
+export const page = { id: "scheduler-broker", title: "Why not a message broker?" };
+
+The distribution of work is the usual task of a message broker. For this system, a table is more suitable for several reasons.
+
+| Requirement | Table | Broker |
+|---|---|---|
+| Start in three weeks | `run_at` | Often limited to minutes or days |
+| Cancel a waiting run | Update of one row | Usually not possible |
+| Show the state of each run | Query | A table is needed in addition |
+| Creation together with the schedule | One transaction | Outbox required |
+| Very high rate | Thousands per second for each database | Much higher |
+
+The table has a cost. Every run changes its row several times, and each change creates a new row version. The database must remove the old ones quickly enough, and this should be monitored.
+
+## Removing completed runs
+
+The table `runs` should remain small. The planner regularly moves completed runs that are older than one day to the table `run_history`, which is partitioned by day. After 30 days, a partition is removed as a whole, which is much faster than deleting 12 million rows.
+
+The unique constraint then no longer contains the old runs. This is not a problem for schedules, because `next_at` has already moved forward. For single jobs, the idempotency key is therefore valid for one day, which must be stated in the documentation.

@@ -1,0 +1,16 @@
+export const page = { id: "job-scheduler" };
+export const concept = { title: "Job Scheduler", depth: "D3" };
+
+Section 9.10 described how one service executes a job at a certain time. In a company with many teams, each of them soon builds its own version of this solution. Some of these versions lose jobs when a server fails, and others execute them twice without anybody noticing.
+
+This section designs a common service. The teams register their jobs, and the service ensures that each job is executed at the right time by one of the workers of the team.
+
+## Step 1: Functional requirements
+
+1. A team can register a job that is executed once, as soon as possible or at a certain time.
+2. A team can register a schedule, such as every day at 02:30 in the time zone of Berlin.
+3. A failed run is repeated according to the rules of the job.
+4. A run or a schedule can be cancelled.
+5. The teams can see all runs with their state, duration and errors.
+
+The following are excluded: dependencies between jobs, such as "B after A and C", and the starting and stopping of the machines on which the workers run. The autoscaling from Section 7.1 performs the second task.

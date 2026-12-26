@@ -1,0 +1,20 @@
+export const page = { id: "scheduler-trade-offs", title: "The trade-offs" };
+
+## Step 9: Trade-offs
+
+| Decision | Advantage | Cost |
+|---|---|---|
+| Runs in a database table | Cancelling, long delays, visible states | Lower maximum rate than a broker |
+| Workers ask for work | No overload, simple network | Library for each language |
+| Several active planners | No election | Every step needs protection in the database |
+| Short leases with extension | Fast recovery | Additional messages, possible repetition |
+| At least once | No work is forgotten | Jobs must be idempotent |
+| Division by queue | Simple transactions | A large queue must be divided |
+
+## When less is sufficient
+
+For Pantry, the solution from Section 9.10 is adequate: a table with a unique constraint, or the scheduler of the platform. A few dozen schedules do not justify a separate service.
+
+The next step is usually a library that stores jobs in the existing database of the application. Such libraries exist for most languages and use the same statements as this section. A job can then be created in the same transaction as the business data, which a central service does not permit.
+
+A central service becomes useful when many teams need the same functions, when the history must be visible in one place, or when the jobs overload the databases of the applications. Before it is built, existing products should be examined, including those for workflows with dependencies.

@@ -1,0 +1,14 @@
+export const page = { id: "scheduler-fairness", title: "Separating the teams" };
+
+One team may register a million jobs within a minute. Four measures ensure that the others are not affected.
+
+- **Separate queues.** Each queue has its own workers. A long queue therefore delays only the jobs of its own team.
+- **Limits for the registration.** Each team has a rate limit, as designed in Section 14.2, and a maximum number of waiting runs.
+- **A limit for each queue.** At most a certain number of its runs can be active at the same time.
+- **Limited batches.** A worker receives at most 100 runs per request.
+
+The third measure also protects other systems. If a queue calls an external provider that permits 20 simultaneous requests, its limit is set to 20, independently of the number of workers.
+
+The limit needs the number of active runs. Two requests that count at the same moment could both find 19 and exceed the limit together. The service therefore locks a row for the queue during the assignment. According to our assumption of 5 milliseconds for each lock, 200 assignments per second are possible. With 10 runs in each, these are 2,000 runs per second for one queue.
+
+Only queues with a limit need this lock. For all others, the statement with `SKIP LOCKED` is sufficient.

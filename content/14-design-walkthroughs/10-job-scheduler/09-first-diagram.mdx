@@ -1,0 +1,22 @@
+export const page = { id: "scheduler-first-diagram", title: "The first diagram" };
+
+## Step 6: High-level diagram
+
+<Figure name="jobs-first">The first design. The planner creates runs from the schedules, and the workers request them from the service.</Figure>
+
+The **planner** is a process that examines the schedules every second and creates the runs that are due. The run service answers the requests of the teams and the workers.
+
+| Requirement | Result in this design |
+|---|---|
+| Accepted jobs are not lost | Met by the database |
+| One run for each planned time | Met by the unique constraint |
+| Failure of the planner | No further runs are created |
+| Failure of a worker | Its runs remain in the state `running` |
+| 4,200 statements per second | Too many for one database |
+| 40,000 runs at midnight | All become due in the same second |
+
+Three areas need a detailed design:
+
+1. How are due runs created on time, without gaps and in the correct time zone?
+2. How are the runs distributed among the workers, and recovered after a failure?
+3. How are repeated execution, unfair use and sudden peaks controlled?

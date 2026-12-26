@@ -1,0 +1,18 @@
+export const page = { id: "scheduler-final-diagram", title: "The complete design" };
+
+<Figure name="jobs-design">The complete design. All instances are identical, and every decision is made by a transaction in the database of the queue.</Figure>
+
+| Component | Reason |
+|---|---|
+| Run service | Registration of jobs, assignment, results |
+| Planners, all active | Creation of runs from the schedules |
+| Recovery process | Expired leases |
+| Four databases, divided by queue | 4,200 statements per second |
+| Workers of the teams | Execution, with their own permissions |
+| Table `run_history` | 30 days of history without slowing the current runs |
+
+The planner and the recovery process can be part of the same program as the service.
+
+The workers use the permissions of their team, and the scheduler has no access to the data of the teams. Otherwise, it would be a valuable target for an attacker. The parameters should contain IDs and never passwords, since they are visible in the history.
+
+A team can only register jobs in its own queues, as described in Section 12.4.

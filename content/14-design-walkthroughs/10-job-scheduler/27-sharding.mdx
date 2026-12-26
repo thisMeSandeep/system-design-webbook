@@ -1,0 +1,17 @@
+export const page = { id: "scheduler-sharding", title: "Several databases" };
+
+The estimate gave 4,200 statements per second, which exceeds the capacity of one database. The data must be divided.
+
+<WorkedExample>
+4,200 ÷ 4 = 1,050 statements per second for each of **4 databases**. With a capacity of 1,500, the utilisation is 70%.
+</WorkedExample>
+
+The key for the division is the queue. All operations concern a single queue: the planning, the assignment and the list of runs. A worker therefore communicates with only one database. The schedules are stored with their queue, so the planning remains one transaction.
+
+If the runs were divided by their ID, the load would be more even. However, each worker would have to ask all four databases for work, and a schedule and its runs could be in different places.
+
+The disadvantage is a very large queue, whose load cannot be divided. Such a queue is separated into several with numbers, such as `emails-1` to `emails-8`. The library selects one of them at random for each new run, and the workers serve all of them.
+
+A small table assigns each queue to a database, as in Section 5.4. An important queue can thus be moved to a server of its own.
+
+Before the division, simpler improvements should be considered. If the workers report results in groups of 20, the number of statements decreases considerably. A company with a tenth of the load needs only one database.

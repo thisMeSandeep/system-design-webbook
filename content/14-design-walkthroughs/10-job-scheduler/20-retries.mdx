@@ -1,0 +1,21 @@
+export const page = { id: "scheduler-retries", title: "Completing and repeating" };
+
+<Figure name="jobs-states">The states of a run. A failed attempt leads back to the waiting state until the permitted number is reached.</Figure>
+
+A completed run is recorded with a condition on the attempt:
+
+```sql
+UPDATE runs SET state = 'succeeded', lease_until = NULL
+WHERE id = 90417 AND attempt = 2 AND state = 'running';
+```
+
+After a failure, the state returns to `waiting`, and `run_at` is set to a later time. The delays increase, as in Section 8.6. When the permitted number of attempts has been used, the state becomes `dead`, and the team is informed.
+
+| Cause | Behaviour |
+|---|---|
+| The job reports an error | Repeat with an increasing delay |
+| The job reports that repetition is useless | `dead` immediately |
+| The lease has expired | Repeat immediately, but count the attempt |
+| The worker is being stopped for a deployment | Return the run, and increase `max_attempts` by one |
+
+The third row must count the attempt. A job that uses too much memory stops the worker without an error message, and would otherwise stop one worker after another. An employee can start a run in the state `dead` again after the cause has been corrected.

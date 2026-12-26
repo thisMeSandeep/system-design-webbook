@@ -1,0 +1,22 @@
+export const page = { id: "scheduler-worker-api", title: "The API for the workers" };
+
+The scheduler could call the workers, or the workers could ask for work. The second method is used here.
+
+| | Scheduler calls the worker | Worker asks for work |
+|---|---|---|
+| Amount of work | The scheduler must know the free capacity | The worker takes only what it can process |
+| Addresses | All workers must be known and reachable | Only the scheduler has an address |
+| Long jobs | An open connection for the entire duration | Independent of the duration |
+| Delay | Very short | Short, with a waiting request |
+
+The workers use three operations:
+
+```text
+POST /queues/reports/claim     { "count": 10, "wait": 20 }
+POST /runs/r-90417/extend      { "attempt": 2 }
+POST /runs/r-90417/finish      { "attempt": 2, "result": "succeeded" }
+```
+
+If no run is due, the service keeps the first request open for up to 20 seconds. This is the long polling from Section 11.1. A new run is thus passed on quickly, and an idle worker sends only three requests per minute.
+
+Each message contains the number of the attempt. Its purpose becomes apparent when a worker continues after the scheduler has already given up on it.

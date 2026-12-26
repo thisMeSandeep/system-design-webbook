@@ -1,0 +1,22 @@
+export const page = { id: "scheduler-observing", title: "Observing the runs" };
+
+The two parts of a delay have different causes and different responsible teams.
+
+| Measurement | Meaning | Responsible |
+|---|---|---|
+| Planned time to creation | Delay of the planner | Platform |
+| Creation to assignment | No free worker | Team |
+| Assignment to completion | Duration of the job | Team |
+| Expired leases per hour | Failing or overloaded workers | Team, or platform if all are affected |
+| Runs in the state `dead` | Defective jobs | Team |
+| Oldest due schedule | The planner has stopped | Platform |
+
+## The absence of success
+
+A schedule that was deleted by mistake causes no error. For important schedules, the team can therefore state a time by which a run must have succeeded, for example 06:00. A separate check creates an alert if this has not happened.
+
+This check must not be executed by the same scheduler. If the scheduler stopped, the alert would be missing as well. It is performed by the monitoring system from Chapter 13.
+
+In addition, a test schedule in each database runs every minute and writes the present time. If the value is older than three minutes, the entire path from the planner to the worker is examined.
+
+The teams use a page with the last runs, their durations and errors, and a button for a new start. For many teams, this page is a more important reason to use the service than its reliability.

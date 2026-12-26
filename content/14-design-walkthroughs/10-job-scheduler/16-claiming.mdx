@@ -1,0 +1,24 @@
+export const page = { id: "scheduler-claiming", title: "Assigning runs to workers" };
+
+## Step 7: Deep dive into the execution
+
+When a worker asks for work, the service assigns runs with one statement:
+
+```sql
+WITH due AS (
+  SELECT id FROM runs
+  WHERE queue = 'reports' AND state = 'waiting' AND run_at <= now()
+  ORDER BY run_at LIMIT 10
+  FOR UPDATE SKIP LOCKED
+)
+UPDATE runs SET state = 'running', attempt = attempt + 1,
+       lease_until = now() + interval '60 seconds'
+FROM due WHERE runs.id = due.id
+RETURNING runs.id, job, parameters, scheduled_for, attempt;
+```
+
+The row lock exists only during this statement, which takes a few milliseconds. Afterwards, the column `lease_until` states until when the run belongs to the worker. This is the lease from Section 10.6.
+
+It would be possible to keep the transaction open while the job is executed. The database would then release the run by itself if the connection ended. However, 2,800 runs at the same time would need 2,800 connections, and transactions that last for an hour prevent the removal of old row versions, as described in Section 4.13.
+
+The worker requests only as many runs as it can begin immediately. Runs that it had received in advance would wait there, although another worker might be free.

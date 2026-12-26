@@ -1,0 +1,18 @@
+export const page = { id: "scheduler-duplicates", title: "Why a job can be executed twice" };
+
+## Step 7: Deep dive into control
+
+<Figure name="jobs-lease">Worker 1 is paused, and the run is assigned to worker 2. The late message of worker 1 is rejected, but its work may have been performed.</Figure>
+
+The scheduler rejects the message of worker 1, because it contains attempt 1 and the row contains attempt 2. The state of the run is therefore always correct.
+
+However, the scheduler cannot undo what worker 1 has done. If the job sends an email, two emails may have been sent. The same happens without any pause if a worker completes the work and stops before it reports the result.
+
+The scheduler has only two possibilities in such a case:
+
+- **Start the run again.** The work may be performed twice.
+- **Do not start it again.** The work may not be performed at all.
+
+A third possibility would require the scheduler and the effect of the job to be part of one transaction. This is not possible for an email, a payment or the database of another team.
+
+Therefore, no scheduler can promise "exactly once" for arbitrary jobs. If a product advertises this, the documentation usually restricts it to effects within the product itself.

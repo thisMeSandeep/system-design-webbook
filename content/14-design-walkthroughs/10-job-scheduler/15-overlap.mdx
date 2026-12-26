@@ -1,0 +1,17 @@
+export const page = { id: "scheduler-overlap", title: "Overlapping runs" };
+
+A run that is still active when the next one becomes due was mentioned in Section 9.10. With the rule `skip`, the planner examines whether an earlier run of the same schedule is still in the state `waiting` or `running`.
+
+If so, it creates the new run with the state `skipped`. The planned time is then visible in the history with the reason. If no row were created, the team would see a gap and could not distinguish it from a failure of the scheduler.
+
+The check and the insertion are part of the planning transaction. Since the row of the schedule is locked, two planners cannot both decide that no earlier run exists.
+
+The rule prevents overlapping runs but not overlapping attempts. If a worker was regarded as failed although it is only slow, two attempts of the same run may be active for a short time. This case is considered in the third deep dive.
+
+The rule cannot be combined with `all` for missed runs. After an interruption, 12 runs would be created together, and 11 of them would be skipped immediately. The service rejects such a definition.
+
+## The combination with repetitions
+
+A run that fails several times can wait for its next attempt for an hour. During this time, it is still unfinished, and an hourly schedule omits its next run. This is usually correct, because the next run would probably fail as well.
+
+For each schedule, the total time of all attempts should be shorter than the interval. The service calculates this when the schedule is registered, and warns the team if the condition is not met.

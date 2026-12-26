@@ -1,0 +1,16 @@
+export const page = { id: "scheduler-leases", title: "Extending the lease" };
+
+The duration of a job is not known in advance. A lease of one hour would be sufficient for almost all of them, but the run of a failed worker would then wait for an hour. The lease is therefore short, and the worker extends it while it is active.
+
+<Figure name="jobs-claim">The worker extends its lease every 20 seconds. After a failure, the lease expires, and the run is assigned again.</Figure>
+
+The interval is much shorter than the lease. With a lease of 60 seconds and an extension every 20 seconds, two messages can be lost without any effect.
+
+The two durations must be selected together:
+
+| Choice | Shorter | Longer |
+|---|---|---|
+| Duration of the lease | Fast recovery, but more false alarms | Fewer false alarms, but slow recovery |
+| Interval of the extension | More messages | Fewer lost messages are tolerated |
+
+A false alarm means that a worker is regarded as failed although it is still active. The run is then executed a second time, so the lease should not be shorter than the target requires.

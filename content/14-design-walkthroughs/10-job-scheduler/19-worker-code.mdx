@@ -1,0 +1,30 @@
+export const page = { id: "scheduler-worker-code", title: "The code of the worker" };
+
+```js
+async function execute(run, api, handler) {
+  const { id, attempt } = run;
+  const control = new AbortController();
+  const timer = setInterval(async () => {
+    const owner = await api.extend(id, attempt).catch(() => true);
+    if (!owner) control.abort();
+  }, 20_000);
+
+  let result = "succeeded";
+  let error = null;
+  try {
+    await handler(run, control.signal);
+  } catch (e) {
+    result = "failed";
+    error = String(e);
+  }
+  clearInterval(timer);
+  if (control.signal.aborted) return;
+  await withRetry(() => api.finish(id, attempt, result, error));
+}
+```
+
+If the service answers that the run no longer belongs to this worker, the signal asks the job to stop.
+
+If the service cannot be reached, the work continues. The run may then be assigned a second time, but stopping all jobs because of a short network fault would be worse.
+
+The result is reported outside the `try` block. If the report were inside, a network error during the message "succeeded" would be recorded as a failure of the job. Teams receive this code as a library.

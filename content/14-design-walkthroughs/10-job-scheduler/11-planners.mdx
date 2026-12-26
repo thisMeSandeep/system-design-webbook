@@ -1,0 +1,20 @@
+export const page = { id: "scheduler-planners", title: "Several planners without a leader" };
+
+A single planner would be a single point of failure. The usual proposal is to operate several and to elect a leader, as described in Section 10.7. In this design, an election is not necessary.
+
+All planners are active at the same time. The clause `SKIP LOCKED` has the effect that each of them receives different schedules. If one stops, its transaction is rolled back, and another planner processes the same rows a second later.
+
+| | Leader election | Several active planners |
+|---|---|---|
+| After a failure | A new election, often 10 to 30 seconds | The others continue |
+| Two active planners | Possible for a short time, must be prevented | Normal |
+| Additional system | Often required | None |
+| Work is divided | No | Yes |
+
+The database already ensures that a row is locked by only one transaction, and that a run is unique. These two guarantees are sufficient.
+
+A leader would be useful if the planner kept all schedules in its memory in order to react within milliseconds. Even then, the unique constraint would remain necessary, because an old leader can continue for a moment after it has been replaced.
+
+<KeyIdea>
+If each step is protected by the database, several identical processes can perform it at the same time. An election is needed only when one process must hold a state that others cannot verify.
+</KeyIdea>

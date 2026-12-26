@@ -1,0 +1,23 @@
+export const page = { id: "scheduler-idempotent-jobs", title: "What the service offers instead" };
+
+The platform supports the teams in making their jobs safe to repeat. Each attempt receives three values.
+
+| Value | Remains the same for all attempts | Use |
+|---|---|---|
+| ID of the run | Yes | Idempotency key for external systems |
+| Planned time | Yes | Determines the period of a report |
+| Number of the attempt | No, it increases | Fencing token for the team's own database |
+
+The attempt number is suitable as a fencing token from Section 10.6, because each assignment increases it. A job that writes its result into a database can store it together with the number:
+
+```sql
+INSERT INTO daily_reports (day, revenue, attempt)
+VALUES ('2026-12-26', 412500, 2)
+ON CONFLICT (day) DO UPDATE
+SET revenue = excluded.revenue, attempt = excluded.attempt
+WHERE daily_reports.attempt <= excluded.attempt;
+```
+
+The delayed write of attempt 1 then has no effect. This is valid as long as only one run writes the report for each day.
+
+Some work must not be repeated without a decision by a person, such as a transfer of money through an interface without idempotency keys. For such jobs, `maxAttempts` is set to 1. An expired lease then leads directly to `dead`, and an employee examines what has happened. The job is thus executed at most once, and the price is manual work.

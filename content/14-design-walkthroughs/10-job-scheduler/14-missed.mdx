@@ -1,0 +1,31 @@
+export const page = { id: "scheduler-missed", title: "Missed runs" };
+
+If the scheduler is unavailable for three hours, a schedule with an interval of 15 minutes misses 12 planned times. The team selects what happens to them.
+
+| Rule | Runs after the interruption | Suitable for |
+|---|---|---|
+| `once` | One, for the latest planned time | Updating a copy, deleting old data |
+| `all` | 12, one for each planned time | A report for each period |
+| `skip` | None, if the time has passed by more than a minute | A reminder that is useful only at its time |
+
+```js
+// next(time) returns the planned time that follows
+function plan(schedule, now, next) {
+  const due = [];
+  let time = schedule.nextAt;
+  while (time <= now) {
+    due.push(time);
+    time = next(time);
+  }
+  let runs = due;
+  if (schedule.missed !== "all") runs = due.slice(-1);
+  if (schedule.missed === "skip") {
+    runs = runs.filter((t) => now - t <= 60_000);
+  }
+  return { runs, nextAt: time };
+}
+```
+
+In normal operation, only one time is due, and all rules give the same result. The default is `once`.
+
+Each run receives its planned time as a parameter. A report must use this value and not the present time.

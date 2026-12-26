@@ -1,0 +1,31 @@
+export const page = { id: "scheduler-time-zones", title: "Local times" };
+
+A shop in Berlin wants its report at 02:30 local time. When the clocks are changed, this time does not exist or occurs twice.
+
+| Day in Berlin | 02:30 | Rule of the scheduler |
+|---|---|---|
+| 29 March 2026 | Does not exist, the clock moves from 02:00 to 03:00 | Execute at 03:30 |
+| 25 October 2026 | Occurs twice | Execute at the first occurrence |
+
+With these rules, a daily schedule has exactly one planned time on each day.
+
+```js
+// Local time minus UTC at a moment, both in milliseconds
+function offset(moment, zone) {
+  const text = new Date(moment)
+    .toLocaleString("sv-SE", { timeZone: zone });
+  return Date.parse(text.replace(" ", "T") + "Z") - moment;
+}
+
+// local: the desired local time, written as if it were UTC
+function toMoment(local, zone) {
+  const day = 86_400_000;
+  const before = local - offset(local - day, zone);
+  const after = local - offset(local + day, zone);
+  const valid = [before, after]
+    .filter((m) => m + offset(m, zone) === local);
+  return valid.length > 0 ? Math.min(...valid) : before;
+}
+```
+
+The function calculates the moment with the offsets of the previous and the next day. If neither leads back to the desired time, the time does not exist on this day.

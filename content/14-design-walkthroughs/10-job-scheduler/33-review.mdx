@@ -1,0 +1,21 @@
+export const page = { id: "scheduler-review", title: "Reviewing the design" };
+
+The planner converts rules into runs, and a unique constraint permits one run for each planned time. Workers receive the runs for a limited time, and the attempt number distinguishes the present owner from an earlier one. Repeated execution remains possible, and each job must recognise it.
+
+<Interview>
+Distinguish the schedule, the run and the attempt at the beginning. Describe the failure of a worker in the middle of a job, state that the scheduler offers "at least once", and show how a job can use the ID of the run.
+</Interview>
+
+<CommonMistakes>
+- Keeping timers only in the memory of a process.
+- Not counting attempts that ended with the failure of a worker.
+- Using the present time instead of the planned time in a job.
+- Forgetting that a local time may occur twice or not at all.
+</CommonMistakes>
+
+<TryIt>
+1. A service executes 3 million runs per day with an average duration of 10 seconds. Calculate the number of simultaneous runs at five times the average. The result should be about 1,740.
+2. A schedule runs every 10 minutes and is interrupted for 2 hours. State the number of runs afterwards for the rules `once` and `all`. The results should be 1 and 12.
+3. Determine the moment in UTC for 02:30 in Berlin on 29 March 2026. The result should be 01:30 UTC.
+4. Explain what happens in one of your own jobs if two attempts are active at once.
+</TryIt>

@@ -980,4 +980,83 @@ export const walkthroughs: Record<string, Figure> = {
       </>
     ),
   },
+  "jobs-first": {
+    height: 124,
+    alt: "Teams register jobs with the run service, which stores them in the database. The planner reads schedules from the database and creates runs. Workers request runs from the run service.",
+    draw: () => (
+      <>
+        <Box at={[4, 6]} size={[96, 42]} label="Teams" sub="register jobs" />
+        <Arrow path={[[102, 27], [159, 46]]} />
+        <Box at={[4, 76]} size={[96, 42]} label="Workers" sub="of the teams" />
+        <TwoWay path={[[102, 97], [159, 76]]} />
+        <Box at={[162, 38]} size={[108, 46]} label="Run service" filled />
+        <TwoWay path={[[272, 61], [325, 61]]} />
+        <Store at={[328, 36]} size={[108, 52]} label="Database" sub="schedules, runs" />
+        <Box at={[162, 92]} size={[108, 30]} label="Planner" filled />
+        <TwoWay path={[[272, 107], [382, 107], [382, 90]]} />
+      </>
+    ),
+  },
+  "jobs-claim": sequence(
+    "Worker 1 claims a run and extends its lease after 20 seconds. Then it fails. The lease expires, and worker 2 receives the run as attempt 2.",
+    ["Worker 1", "Service", "Worker 2"],
+    [
+      [0, 1, "claim"],
+      [1, 0, "run, attempt 1", true],
+      [0, 1, "extend"],
+      [2, 1, "claim, after the expiry"],
+      [1, 2, "run, attempt 2", true],
+    ],
+  ),
+  "jobs-states": {
+    height: 116,
+    alt: "A waiting run becomes running and then succeeded. After a failed attempt it returns to waiting. After the last permitted attempt it becomes dead.",
+    draw: () => (
+      <>
+        <Box at={[4, 14]} size={[104, 40]} label="waiting" />
+        <Arrow path={[[110, 26], [165, 26]]} />
+        <Label at={[138, 17]} size={12}>claim</Label>
+        <Arrow path={[[166, 44], [111, 44]]} dashed />
+        <Label at={[138, 60]} size={12} soft>retry</Label>
+        <Box at={[168, 14]} size={[104, 40]} label="running" filled />
+        <Arrow path={[[274, 34], [329, 34]]} />
+        <Box at={[332, 14]} size={[104, 40]} label="succeeded" />
+        <Arrow path={[[220, 56], [220, 75]]} />
+        <Box at={[168, 78]} size={[104, 34]} label="dead" dashed />
+        <Label at={[284, 100]} anchor="start" size={12} soft>last attempt failed</Label>
+      </>
+    ),
+  },
+  "jobs-lease": sequence(
+    "Worker 1 receives attempt 1 and is paused. The lease expires, and worker 2 receives attempt 2. Worker 1 continues and reports success for attempt 1, which is rejected. Worker 2 reports success for attempt 2.",
+    ["Worker 1", "Service", "Worker 2"],
+    [
+      [1, 0, "attempt 1"],
+      [1, 2, "attempt 2"],
+      [0, 1, "finish, attempt 1"],
+      [1, 0, "rejected", true],
+      [2, 1, "finish, attempt 2"],
+    ],
+  ),
+  "jobs-design": {
+    height: 180,
+    alt: "Teams register jobs with the run service, and workers claim and finish runs through it. The service, the planners and the recovery process use four databases that are divided by queue. Completed runs are moved to the history.",
+    draw: () => (
+      <>
+        <Box at={[4, 8]} size={[96, 44]} label="Teams" sub="jobs, schedules" />
+        <Arrow path={[[102, 30], [157, 30]]} />
+        <Box at={[4, 72]} size={[96, 44]} label="Workers" sub="of each team" />
+        <TwoWay path={[[102, 88], [157, 48]]} />
+        <Box at={[160, 8]} size={[108, 44]} label="Run service" sub="claim, finish" filled />
+        <TwoWay path={[[270, 30], [325, 60]]} />
+        <Box at={[160, 68]} size={[108, 44]} label="Planners" sub="all active" filled />
+        <TwoWay path={[[270, 90], [325, 82]]} />
+        <Box at={[160, 128]} size={[108, 44]} label="Recovery" sub="expired leases" filled />
+        <TwoWay path={[[270, 150], [325, 102]]} />
+        <Store at={[328, 44]} size={[108, 68]} label="4 databases" sub="by queue" />
+        <Arrow path={[[382, 114], [382, 131]]} />
+        <Store at={[328, 132]} size={[108, 46]} label="History" />
+      </>
+    ),
+  },
 };

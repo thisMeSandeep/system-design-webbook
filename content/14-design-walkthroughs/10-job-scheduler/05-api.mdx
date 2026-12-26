@@ -1,0 +1,29 @@
+export const page = { id: "scheduler-api", title: "The API for the teams" };
+
+## Step 4: APIs
+
+```http
+POST /runs
+Idempotency-Key: "order-8812-expire"
+
+{ "queue": "orders", "job": "expire-order",
+  "parameters": { "orderId": 8812 },
+  "runAt": "2026-12-27T18:15:00Z", "maxAttempts": 5 }
+
+201 Created
+{ "id": "r-90417", "state": "waiting" }
+```
+
+```http
+PUT /schedules/sales-report
+
+{ "queue": "reports", "job": "create-report",
+  "daily": "02:30", "timeZone": "Europe/Berlin",
+  "missed": "once", "overlap": "skip", "maxAttempts": 3 }
+```
+
+The schedule is created with `PUT` and a name chosen by the team. A deployment can therefore send the same definition each time, without creating a second schedule. The definitions are stored with the code of the team and are reviewed in the same way.
+
+A single job needs an idempotency key for the same reason. If the response is lost, the service of the team repeats the request.
+
+The team can also cancel a run, start one manually, and list the runs of a schedule. A schedule can be paused, which is often needed during an incident.
