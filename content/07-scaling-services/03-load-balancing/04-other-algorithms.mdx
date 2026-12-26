@@ -1,0 +1,17 @@
+export const page = { id: "other-balancing-algorithms", title: "Several load balancers and hashing" };
+
+If several load balancers operate at once, each knows only about the requests that it has forwarded itself. They could all select the same instance because it appears to be idle, and together send it more work than it can process.
+
+A common solution is to choose two instances at random and use the one with fewer requests in progress. This is called the **power of two choices**. The random selection prevents all the load balancers from choosing the same instance, while the comparison still avoids instances that are heavily loaded.
+
+Another group of methods selects the instance by applying a hash to a value such as the customer ID or the URL, so that the same value always reaches the same instance. This is useful when each instance has a local cache, because a product is then cached by one instance instead of all of them. The disadvantages are that a popular value can overload its instance, and that changing the number of instances assigns many values to a different one. Consistent hashing, described in Section 5.6, limits the second effect.
+
+| Algorithm | Suitable when | Limitation |
+|---|---|---|
+| Round-robin | Instances and requests are similar | Ignores slow instances |
+| Weighted round-robin | Instances have different sizes | The weights must be maintained |
+| Least connections | The duration of requests varies | Prefers instances that fail quickly |
+| Two random choices | Several load balancers operate at once | Slightly less even than complete information |
+| Hash of a value | Local caches should be reused | Popular values overload one instance |
+
+Pantry uses least connections, because product pages answered from the cache and checkout requests differ greatly in duration. The next page examines the limitation of this method.

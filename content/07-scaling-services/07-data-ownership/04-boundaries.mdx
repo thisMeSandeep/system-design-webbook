@@ -1,0 +1,14 @@
+export const page = { id: "ownership-boundaries", title: "Transactions across services" };
+
+Dividing the data also divides the transactions. In the monolith, Pantry reserves the stock and stores the order in one transaction. If stock and orders were separate services, the reservation could succeed and the orders service could stop before storing the order. No rollback would release the stock.
+
+The services would have to manage this state themselves. The stock service could give each reservation a time limit and release it automatically if the order is not confirmed. The call must also be idempotent, because the orders service may repeat it after a timeout. Section 10.5 describes this approach for longer processes. It works, but it replaces two statements in a transaction with several states, messages and recovery procedures.
+
+The possible failures show the additional work. Each row below would be handled by a rollback if both tables were in one database.
+
+| Failure | Resulting state | Recovery |
+|---|---|---|
+| The stock service does not respond | The reservation may or may not exist | Repeat the call with the same order ID |
+| The orders service stops after the reservation | Stock is held without an order | The reservation expires |
+| The payment is declined | Stock is held for an unpaid order | Release it with another call |
+| The release call fails | Stock remains unavailable | Repeat the call, or wait for the expiry |

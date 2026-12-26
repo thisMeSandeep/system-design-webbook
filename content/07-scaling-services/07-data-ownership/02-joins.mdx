@@ -1,0 +1,17 @@
+export const page = { id: "cross-service-joins", title: "Queries across services" };
+
+In one database, a list of orders with the current product names requires a single query with a join. If the orders and products belong to different services, the database can no longer perform this operation, and the application must combine the data.
+
+<WorkedExample>
+The warehouse displays 50 orders with 3 items each, and a call to the catalogue takes 5 ms.
+
+If the orders service requests the product of each item separately, it sends 150 calls, which take 150 × 5 = **750 ms** one after another.
+
+If it collects the product IDs and requests them together, it sends **one call**, which may take about 10 ms.
+</WorkedExample>
+
+This is the N+1 problem from Section 2.2, with service calls in place of database queries. A service that owns data should therefore provide an operation that returns many items at once.
+
+Combining results works well when one service determines which rows are needed. It becomes inefficient when a filter or a sort depends on the other service. Consider a list of the 20 oldest paid orders that contain a product from the category "glass". The orders service does not store the category, and the catalogue does not store the orders. One of them would have to transfer a large number of IDs to the other before the first 20 results could be determined.
+
+Such queries require the relevant data to be present in one place, which is the subject of the next page.

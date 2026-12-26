@@ -1,0 +1,15 @@
+export const page = { id: "hidden-local-state", title: "Local state that is easily overlooked" };
+
+Carts and sessions are the most familiar examples. Other forms of local state are less obvious, and usually cause no problem while only one instance is running.
+
+**Files on the local disk.** An instance that creates an invoice as a PDF file and returns a link to it works correctly until the download request reaches another instance. The file should be stored in object storage.
+
+**Work that continues after the response.** If an instance returns a response and then sends an email from memory, the email is lost when the instance stops. Such work belongs in a queue, which Chapter 9 describes.
+
+**Scheduled jobs.** Pantry releases expired stock reservations every minute. If the timer runs inside the service, 31 instances perform the job at the same time. Either one instance must be selected for each run, or the job must be safe to execute several times. The conditional update from Section 4.9 ensures that each reservation is released only once.
+
+**Local counters.** A rate limit of 10 requests per second that is counted separately in 31 instances can permit up to 310.
+
+**Settings changed at runtime.** If an administrator disables a feature through a request to the service, only the instance that received the request changes its behaviour. The setting must be stored centrally, and the instances must read it again at intervals.
+
+Local caches remain acceptable if the application tolerates different values on different instances for a limited time, as Section 6.2 explained.

@@ -1,0 +1,22 @@
+export const page = { id: "microservice-trade-offs", title: "What microservices provide and cost" };
+
+Microservices offer four main benefits. Teams can deploy without coordinating with one another. Each service can be scaled according to its own load, a fault such as a memory leak can be confined to one service, and a service can use a different language or database when it has unusual requirements.
+
+In return, function calls become network requests, which are slower and can fail or have an unknown result.
+
+<WorkedExample>
+A checkout that passes through 4 services, each with an availability of 99.9%, has a combined availability of at most
+
+0.999⁴ ≈ **99.6%**
+
+In 30 days, this corresponds to about 2.9 hours of downtime, compared with 43 minutes for one service at 99.9%.
+</WorkedExample>
+
+The other costs are operational.
+
+- A change that affects several services requires compatible versions and a planned order of deployment.
+- One transaction can no longer include the data of several services.
+- Finding an error requires combining the logs of all the services involved.
+- Every service needs its own deployment, monitoring, access rules and responsible team.
+
+Independent scaling is often given as the main reason, but it does not always require separate services. The same application can be deployed as two groups of instances, one for customer requests and another for reports. The load balancer sends each path to the appropriate group, so that a long report does not affect checkout.

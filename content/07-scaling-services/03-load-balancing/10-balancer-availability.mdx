@@ -1,0 +1,20 @@
+export const page = { id: "load-balancer-availability", title: "The availability of the load balancer" };
+
+All requests pass through the load balancer, so its failure makes the entire service unavailable. At least two are therefore needed, and customers must be able to reach the second when the first fails.
+
+- **A shared IP address** is held by one load balancer at a time. If the active one stops responding, the other takes over the address, usually within seconds.
+- **Several addresses in DNS** allow both to be active. However, as Section 2.3 explained, cached records continue to direct some clients to a failed address.
+- **A managed load balancer** from a cloud provider includes redundancy and usually adjusts its own capacity. It is the simplest option for most teams.
+
+The remaining capacity must also be sufficient. In Chapter 1, we assumed that one load balancer supports 10,000 requests per second. If two share 4,340 and one fails, the other operates at 43% of its capacity.
+
+<CommonMistakes>
+- Using least connections without excluding instances that return errors quickly.
+- Including shared dependencies in the check that decides whether an instance receives requests.
+- Repeating POST requests automatically on another instance.
+- Operating a single load balancer in front of many redundant instances.
+</CommonMistakes>
+
+<Interview>
+Explain how the load balancer selects an instance, how long it takes to detect a failure, and what happens to the requests sent during that time. Also state how the load balancer itself is made redundant.
+</Interview>

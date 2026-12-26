@@ -1,0 +1,18 @@
+export const page = { id: "asynchronous-messages", title: "Communicating through messages" };
+
+With a broker, the sender depends only on the broker. If the notifications service is unavailable for ten minutes, the messages are kept and processed afterwards, and customers can continue to place orders. A sudden increase in orders also does not overload the receiver, which processes the messages at its own rate.
+
+Messages can express two different intentions.
+
+| | Command | Event |
+|---|---|---|
+| Meaning | An instruction to perform work | A statement that something has happened |
+| Example | `SendOrderEmail` | `OrderPaid` |
+| Receivers | One | Any number, or none |
+| The sender knows the receiver | Yes | No |
+
+Events reduce the dependencies of the sender. When a new sales report needs the paid orders, it can receive the existing `OrderPaid` event, and the orders service does not change. The disadvantage is that no single piece of code shows everything that happens after a payment, so the events and their receivers must be documented.
+
+Asynchronous communication has further costs. The result is not immediately available, a message may be delivered more than once, and messages may be processed in a different order from the one in which they were sent. A failure is also not reported to the customer who caused the message, so it must be detected through monitoring. Chapter 9 explains how to manage these problems.
+
+The format of a message is a contract, like the format of an API response, and the compatibility rules from Section 3.8 apply to it.

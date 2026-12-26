@@ -1,0 +1,10 @@
+export const page = { id: "vertical-horizontal-scaling" };
+export const concept = { title: "Vertical and horizontal scaling", depth: "D2" };
+
+The capacity of a service can be increased in two ways. **Vertical scaling** moves it to a machine with more processor cores and memory. **Horizontal scaling** runs additional instances of the same service on separate machines and distributes the requests between them.
+
+<Figure name="scaling-directions">Vertical scaling replaces the machine with a larger one, whereas horizontal scaling adds machines of the same size.</Figure>
+
+Vertical scaling is the simpler method, because the architecture does not change. The application continues to run in one place, no requests need to be distributed, and data in local memory remains available to every request. For a system with moderate traffic, a larger machine is often less expensive than the engineering work needed to operate several.
+
+The program must be able to use the additional resources. A Node.js process, for example, executes JavaScript on a single thread, so moving it from 2 cores to 16 provides little benefit unless several processes are started. A larger machine also does not help if the requests spend most of their time waiting for a slow database.

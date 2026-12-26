@@ -1,0 +1,22 @@
+export const page = { id: "drawing-service-boundaries", title: "Placing the boundaries" };
+
+The failures on the previous page can be avoided by placing the boundaries according to the transactions. Data that must change together belongs to one service.
+
+| Data in Pantry | Owner after a division | Relationship to orders |
+|---|---|---|
+| Orders, order items, stock | Orders | Changed in one transaction |
+| Products and categories | Catalogue | Copy of a few fields is sufficient |
+| Email templates and delivery state | Notifications | Receives events |
+| Customer accounts and addresses | Customers | Read during checkout |
+
+Stock and orders therefore remain together, even though they are separate modules in the code. The other parts can be separated, because a short delay or an occasional failure between them does not produce an incorrect order.
+
+<KeyIdea>
+Each set of data should have one owner, and data that must remain consistent in one transaction should have the same owner.
+</KeyIdea>
+
+<CommonMistakes>
+- Dividing the services while they continue to use the same tables.
+- Changing a copy instead of asking the owner to change the original.
+- Separating data that is updated together in the most important operation.
+</CommonMistakes>

@@ -1,0 +1,19 @@
+export const page = { id: "health-check-contents", title: "What a health check should verify" };
+
+A check that always returns 200 confirms only that the process is running. It appears better to verify every dependency as well, but this can turn a partial failure into a complete one.
+
+Suppose `/health` executes a database query, and the database becomes slow. The check then fails on all 31 instances at the same time, and the load balancer excludes all of them. Customers receive a 503 response even for product pages that could have been answered from the cache. Replacing the instances would not help either, because the fault is in the database.
+
+The check should therefore answer whether **sending the request to a different instance would help**. A failure of the instance itself, such as a process that no longer responds, should cause exclusion. A failure of a dependency shared by all instances should be handled by the service and reported by monitoring. Section 8.3 distinguishes several types of check in more detail.
+
+## Exclusion under high load
+
+An overloaded instance may also respond too slowly to pass its check, although it is not faulty. Excluding it transfers its requests to the others.
+
+<WorkedExample>
+If 10 of the 31 instances are excluded, the remaining 21 receive 4,340 ÷ 21 ≈ **207 requests per second** each, which is above their capacity of 200.
+
+They become slow as well, fail their checks and are excluded in turn.
+</WorkedExample>
+
+Some load balancers therefore ignore the results when too many instances appear unhealthy, and distribute the requests between all of them. The service should also reject requests that exceed its capacity, so that it can still answer the check promptly.

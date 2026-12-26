@@ -1,0 +1,21 @@
+export const page = { id: "modular-monolith", title: "Boundaries inside one application" };
+
+A monolith becomes difficult to maintain when any part of the code can use any other. If the email code reads the order tables directly, a change to these tables can break the emails, and the developer who makes the change may not know that this dependency exists.
+
+A modular monolith is divided according to business capabilities. Pantry could have modules for the catalogue, stock, orders, payments, customers and notifications. Each module provides a small set of functions to the others, and only the module itself accesses its tables.
+
+```js
+// orders/place-order.js
+import { reserve } from "../stock/index.js"; // the interface of the stock module
+
+await db.transaction(async (tx) => {
+  await reserve(tx, items);
+  await insertOrder(tx, order); // private to the orders module
+});
+```
+
+Both modules take part in one database transaction, so the reservation and the order succeed or fail together. The function call takes less than a microsecond and cannot be lost by a network. Passing the transaction between modules does connect them to the same database, and would have to be redesigned if they were separated later.
+
+The boundaries must be enforced, because nothing in the language prevents a developer from importing a private file. A rule in the build can reject such imports, and separate database schemas with their own permissions can restrict access to the tables.
+
+If a module must later become a separate service, its interface and its data have already been identified.

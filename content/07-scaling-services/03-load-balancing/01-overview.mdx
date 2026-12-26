@@ -1,0 +1,10 @@
+export const page = { id: "load-balancing" };
+export const concept = { title: "Load balancing", depth: "D3" };
+
+A **load balancer** receives the requests for a service and forwards each one to an instance that is able to process it. Clients use only the address of the load balancer, so instances can be added, removed or replaced without informing them.
+
+<Figure name="load-balancer">The load balancer sends requests only to the instances that pass their health checks.</Figure>
+
+It has two separate responsibilities. The first is distribution, which means selecting an instance so that none receives much more work than the others. The second is the detection of failures, which means recognising instances that cannot process requests and excluding them. Pantry's 99.9% availability target depends mainly on the second, because in a group of 31 machines individual failures are to be expected.
+
+Load balancers are used in several places. The one described here is between customers and the service. Others can be placed between two internal services, or in front of a group of read replicas.

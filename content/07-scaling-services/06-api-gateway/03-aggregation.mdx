@@ -1,0 +1,15 @@
+export const page = { id: "gateway-aggregation", title: "Combining several responses" };
+
+A page often needs data from several services. With **aggregation**, the client sends one request, and the gateway or a separate service calls the internal services and combines the results.
+
+<WorkedExample>
+A page shows an order together with its product images and payment state. The orders service needs 30 ms, the catalogue 20 ms and the payments service 40 ms. The product and payment IDs are known only after the order has been loaded. A round trip from the mobile client takes 80 ms.
+
+If the client sends the requests, it needs two steps: (80 + 30) + (80 + 40) = **230 ms**.
+
+With aggregation, it needs one round trip: 80 + 30 + 40 = **150 ms**.
+</WorkedExample>
+
+The aggregating component must define what happens when one of the calls fails. If the catalogue is unavailable, the order can be displayed without images. If the orders service is unavailable, there is nothing useful to display, and the request fails. Each call also needs a timeout that is shorter than the time limit of the entire request.
+
+Simple aggregation can be configured in some gateways. When the combination involves decisions about the content of a page, it is better placed in a service that is owned by the team developing the client. This is called a **backend for frontend**. A web application and a mobile application can each have their own, so that neither receives data intended for the other. GraphQL, described in Section 3.10, is another solution to the same problem.

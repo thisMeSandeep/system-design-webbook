@@ -1,0 +1,19 @@
+export const page = { id: "load-balancer-layers", title: "Balancing connections or requests" };
+
+Load balancers differ in the information that they use. The two types are named after layers of the OSI network model.
+
+A **layer 4** load balancer works with TCP or UDP connections. It selects an instance when the connection is opened and then forwards all of its data to that instance without interpreting it.
+
+A **layer 7** load balancer interprets HTTP. It usually terminates the client's connection, reads each request, and can send two requests from the same connection to different instances.
+
+| | Layer 4 | Layer 7 |
+|---|---|---|
+| Unit of distribution | Connection | Request |
+| Can use the path and headers | No | Yes |
+| Can retry a failed request | No | Yes, within limits |
+| Protocols | Any that uses TCP or UDP | HTTP and protocols based on it |
+| Processing per request | Low | Higher, including TLS |
+
+Pantry uses a layer 7 load balancer, because it terminates TLS there and distributes individual requests.
+
+The difference is particularly important for connections that remain open for a long time. As Section 2.8 explained, an internal client that uses gRPC may send all of its calls through one HTTP/2 connection. A layer 4 load balancer would assign that connection to a single instance, and the other instances would receive nothing from this client. The calls must then be distributed by a layer 7 load balancer or by the client itself.

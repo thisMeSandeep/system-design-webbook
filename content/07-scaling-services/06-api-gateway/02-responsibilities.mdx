@@ -1,0 +1,18 @@
+export const page = { id: "gateway-responsibilities", title: "Dividing the responsibilities" };
+
+A function belongs in the gateway if it is the same for all services and does not require knowledge of the business rules.
+
+| Function | Gateway | Service |
+|---|---|---|
+| TLS termination and routing | Yes | No |
+| Verifying the session or token | Yes | Can verify it again |
+| General limits per client | Yes | Specific limits for expensive operations |
+| Request ID and access logs | Creates the ID | Includes it in its own logs |
+| Whether the customer may view this order | No | Yes |
+| Validating the contents of an order | No | Yes |
+
+Authentication and permission are divided for a specific reason. The gateway can confirm that a request comes from customer 51, but only the orders service knows whether order 8812 belongs to that customer. If the service relied on the gateway for this decision, any authenticated customer could read the orders of others by changing the ID in the URL.
+
+## Passing on the identity
+
+After verifying the client, the gateway sends the identity to the service, for example in the header `X-Customer-Id: 51`. A client could include the same header itself. The gateway must therefore remove any such header from incoming requests, and the services must accept requests only from the gateway. A private network alone provides limited protection, because another compromised service could also send the header. A signed token, which the service verifies, provides stronger protection.

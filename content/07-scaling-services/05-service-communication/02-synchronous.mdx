@@ -1,0 +1,19 @@
+export const page = { id: "synchronous-call-chains", title: "The cost of synchronous calls" };
+
+A synchronous call makes the caller dependent on the speed and availability of the other service. If the stock service does not respond, the orders service cannot respond either. When these calls form a chain, their durations add up.
+
+<WorkedExample>
+To display a checkout page, the orders service needs the customer's address (20 ms), the stock (30 ms) and the current prices (25 ms).
+
+One after another, the calls take 20 + 30 + 25 = **75 ms**.
+
+If they are independent and sent at the same time, they take as long as the slowest one, or **30 ms**.
+</WorkedExample>
+
+Parallel calls reduce the duration, but not the dependency, since all three must still succeed.
+
+Slow responses are more harmful than errors, as Section 1.4 showed with Little's law. If the stock service begins to need 5 seconds, requests accumulate in the orders service and occupy its memory and connections. The orders service then becomes slow for its own callers, and the fault spreads through the system. Every call therefore needs a timeout, and Chapter 8 describes further protection.
+
+## Finding the other service
+
+The caller also needs an address, although instances are frequently replaced. **Service discovery** maintains a current list of healthy instances for each service name. In many platforms, including Kubernetes, the caller uses an internal DNS name such as `stock`, and the platform directs the connection to one of the instances.

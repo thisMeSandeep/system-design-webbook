@@ -1,0 +1,17 @@
+export const page = { id: "horizontal-scaling-limits", title: "What additional instances do not solve" };
+
+Adding instances increases only the capacity of the service. The instances still share the database, the cache and any external systems, and each new instance adds load to them. Horizontal scaling is therefore effective until one of these shared components becomes the bottleneck, as Section 1.6 explained.
+
+Database connections are a common example, because their number grows with the number of instances even when the number of queries does not.
+
+<WorkedExample>
+Section 4.14 suggested a pool of 10 connections per instance.
+
+With 4 instances, the service opens at most 40 connections. With 31 instances, it can open 31 × 10 = **310**, whereas PostgreSQL permits 100 by default.
+
+At 700 queries per second and 5 ms per query, only 700 × 0.005 = **3.5 connections** are in use on average.
+</WorkedExample>
+
+The large number of connections is thus a consequence of dividing the service and not of the work to be done. An external pooler, such as PgBouncer, allows all the instances to share a small number of database connections.
+
+Other limits that apply to the whole system should be examined in the same way. If the payment provider permits 50 requests per second, this limit does not increase when Pantry adds instances. If each instance runs a scheduled job, the job is now executed 31 times.

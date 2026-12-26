@@ -1,0 +1,14 @@
+export const page = { id: "shared-store-failure", title: "When the shared store fails" };
+
+A stateless service depends on its shared stores. If the sessions are in one Redis server and it stops, every instance is affected at the same moment, whereas sessions in local memory would have been lost only for the customers of one instance. The design must therefore state what happens in this case.
+
+| Operation in Pantry | Behaviour without the session store |
+|---|---|
+| Browse products | Continues, because no session is needed |
+| View the cart or an order | Returns 503 with a request to try again |
+| Place an order | Returns 503, and the idempotency key makes the retry safe |
+| Log in | Returns 503 |
+
+The function `loadSession` does not catch errors from Redis for this reason. If an error were treated as an absent session, the service would respond that the customer is not signed in. The browser might then display the login page or delete its cookie, and customers would have to log in again even after a failure of a few seconds. An unknown result must be distinguished from a negative one.
+
+The session store also needs different settings from the product cache. As Section 6.7 explained, they should use separate servers, because an eviction policy that is suitable for products could remove active sessions. A replica allows the store to continue after a failure. Since the replication is asynchronous, the most recent logins may be lost, which is acceptable because those customers can log in again.

@@ -1,0 +1,14 @@
+export const page = { id: "data-ownership" };
+export const concept = { title: "Data ownership", depth: "D2" };
+
+When an application is divided into services, its data must be divided as well. **Data ownership** means that exactly one service is responsible for each set of data. Only this service reads and writes the corresponding tables, and the others use its API or its events.
+
+<Figure name="data-ownership">The orders service obtains product data through the catalogue service and not from its tables.</Figure>
+
+The alternative, in which several services use the same tables, appears simpler but has significant disadvantages.
+
+- **Changes become difficult.** Renaming a column can interrupt every service that reads it, so the tables become a public interface that nobody planned.
+- **Rules can be avoided.** The stock service ensures that the stock never becomes negative. A service that updates the table directly may not.
+- **Load is shared.** A slow query or a long lock in one service delays all the others.
+
+Ownership does not require a separate database server for each service. Several services can use separate schemas on one server, with permissions that prevent access to the tables of the others. This costs less to operate, although a failure of the server still affects all of them.

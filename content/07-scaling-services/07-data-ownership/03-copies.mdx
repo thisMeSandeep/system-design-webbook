@@ -1,0 +1,15 @@
+export const page = { id: "copies-across-services", title: "Keeping a copy of another service's data" };
+
+A service can store a copy of the data that it needs from another. The owner publishes an event whenever the data changes, and the receiving service updates its copy but does not otherwise edit it.
+
+<Figure name="service-data-copy">The orders service keeps the product categories that it needs for its own queries.</Figure>
+
+The orders service can then execute the query from the previous page in its own database, and it continues to work when the catalogue is unavailable. The copy has several limitations.
+
+- It is slightly outdated, because the event arrives after the change.
+- It may become incorrect if an event is lost or processed in the wrong order. A version number in each event allows older changes to be ignored, and a periodic comparison detects the remaining differences.
+- It needs an initial load, because events describe only the changes that occur after the service starts to receive them.
+
+Only the required fields should be copied. The price stored with each order item is a different case, because it records a fact about the purchase and must not change with the product.
+
+Reports that combine the data of many services are normally executed in a separate database, which receives a copy from each owner.

@@ -1,0 +1,14 @@
+export const page = { id: "chapter-7-summary", title: "Chapter summary" };
+
+This chapter increased the capacity of the Pantry service to 4,340 requests per second. The service runs on 31 instances, which use about 70% of their capacity at the peak. They are interchangeable, because sessions, carts and files are kept in shared systems. A redundant load balancer distributes the requests and excludes instances that fail.
+
+Pantry remains a modular monolith, because one team develops it and more instances provide the required capacity. Its modules have separate interfaces and tables, so a part such as notifications could be extracted later. Dividing it into services would add network calls and additional failure cases, and would remove joins and transactions between the parts.
+
+With more components, individual failures occur more often. This chapter referred to timeouts, retries and health checks without examining them in detail. Chapter 8 explains how these mechanisms work together to keep the store available when a part of it fails.
+
+<TryIt>
+1. A service receives 2,000 requests per second at its peak, and one instance supports 150. Calculate the number of instances for a utilisation of at most 70%. The result should be 20.
+2. A load balancer checks every 10 seconds, waits up to 3 seconds and excludes an instance after 2 failures. Calculate the longest detection time, and the number of requests sent to a stopped instance at 100 requests per second. The results should be 23 seconds and 2,300 requests.
+3. Pantry moves customer accounts to a separate service. Decide which data the orders service requests during checkout, which data it copies, and what happens when the new service is unavailable.
+4. For a service that you work on, list everything that would be lost if one instance were stopped now.
+</TryIt>

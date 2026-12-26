@@ -1,0 +1,12 @@
+export const page = { id: "service-communication" };
+export const concept = { title: "Service-to-service communication", depth: "D2" };
+
+When an application consists of several services, one service often needs data or work from another. There are two basic forms of communication.
+
+In a **synchronous** call, the caller sends a request and needs the response before it can continue. HTTP and gRPC, compared in Section 3.9, are normally used in this way. In **asynchronous** communication, the sender passes a message to an intermediary, called a **broker**, and continues without waiting for the receiver to process it.
+
+<Figure name="sync-async-services">The stock reservation must be confirmed before the order continues, whereas the email can be sent later.</Figure>
+
+The distinction concerns the dependency between the services and not the programming language. A call that uses `await` in JavaScript does not block the thread, but it is still synchronous in this sense, because the operation cannot be completed without the response.
+
+The examples in this section and the next two assume that Pantry has been divided into services, in order to show the consequences of doing so.

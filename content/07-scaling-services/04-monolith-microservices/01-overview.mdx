@@ -1,0 +1,12 @@
+export const page = { id: "monolith-microservices" };
+export const concept = { title: "Monoliths and microservices", depth: "D2" };
+
+The previous sections ran several copies of one service. A different question is whether the application should be one service at all.
+
+A **monolith** is an application that is built and deployed as one unit. A **modular monolith** is also deployed as one unit, but its code is divided into modules with defined interfaces. With **microservices**, the application is divided into services that are deployed separately, own their data and communicate over the network.
+
+<Figure name="monolith-shapes">The modular monolith and the microservices have the same boundaries, but only the microservices are separated by a network.</Figure>
+
+The number of instances is independent of this choice. Pantry is a monolith and can run on 31 instances, because each of them contains the complete application.
+
+The structure mainly affects how people work on the system. In a monolith, all changes are released together, and the code can be changed in one place. With microservices, teams can release their parts independently, but they must maintain the interfaces between them and operate more components.

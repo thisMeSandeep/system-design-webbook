@@ -1,0 +1,21 @@
+export const page = { id: "choosing-communication", title: "Choosing the form of communication" };
+
+The main question is whether the caller can give a correct response without the result.
+
+| Interaction in Pantry | Form | Reason |
+|---|---|---|
+| Reserve stock for an order | Synchronous | The order must not be accepted without stock |
+| Charge the card | Synchronous | The customer is waiting for the result |
+| Send the confirmation email | Message | It may arrive several minutes later |
+| Add a paid order to the sales report | Message | A short delay is acceptable |
+| Update the delivery address during checkout | Synchronous | The next step uses the new address |
+
+A useful guideline is to keep the number of synchronous calls in each customer request small. If the orders service needs a product name for every order, it can store the name with the order when it is placed, instead of requesting it each time the order is displayed. Section 7.7 discusses such copies.
+
+If two services call each other synchronously during most operations, the boundary between them is probably in the wrong place, and combining them may be the better solution.
+
+<CommonMistakes>
+- Calling another service once for each item of a list, instead of requesting all the items together.
+- Omitting the timeout for calls to internal services because they are normally fast.
+- Sending a message and then waiting for the reply before responding, which retains the dependency and adds a broker to it.
+</CommonMistakes>

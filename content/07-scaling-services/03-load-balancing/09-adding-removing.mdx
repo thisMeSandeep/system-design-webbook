@@ -1,0 +1,17 @@
+export const page = { id: "adding-removing-instances", title: "Adding and removing instances" };
+
+A new instance is often slower during its first minutes. Its local cache is empty, its connections have not been opened, and some runtimes compile frequently used code only after it has been executed many times. With least connections, the new instance also has no requests in progress, so it can suddenly receive most of the new ones. The **slow start** setting of a load balancer increases its share gradually, for example over 30 seconds.
+
+Before an instance is stopped, the load balancer must stop sending it new requests while allowing the current ones to finish. This is called **connection draining**. The time permitted should be longer than the slowest normal request, and Section 8.12 explains the corresponding behaviour of the service.
+
+A deployment replaces every instance, so an error in this procedure affects customers each time.
+
+<WorkedExample>
+Each instance has 140 × 0.05 = **7 requests** in progress on average.
+
+If all 31 instances are stopped without draining, 31 × 7 = **217 requests** fail during each deployment.
+</WorkedExample>
+
+The number is small, but it includes orders whose result is then unknown to the customer. It also increases considerably when requests are slow.
+
+Connections that remain open for hours require separate treatment, because they stay on the instance that accepted them. New instances then receive little traffic. Limiting the lifetime of each connection, for example to 10 minutes, causes clients to reconnect and distributes them again.

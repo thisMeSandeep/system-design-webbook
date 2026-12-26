@@ -1,0 +1,16 @@
+export const page = { id: "sticky-sessions", title: "Sticky sessions" };
+
+With **sticky sessions**, also called session affinity, the load balancer sends all the requests of one customer to the same instance. It usually sets a cookie that identifies the instance, or calculates a hash of the client's IP address.
+
+<Figure name="sticky-sessions">If instance 2 stops, the carts in its memory are lost, although the other instances are available.</Figure>
+
+This allows an application with state in local memory to run on several instances without being changed. It does not remove the disadvantages of local state.
+
+- **Failures affect customers.** When an instance stops, its customers are sent to another one that does not have their data.
+- **The load is less even.** The load balancer can no longer choose an instance according to its load.
+- **New instances help slowly.** After instances have been added, existing customers remain on the old ones, which may still be overloaded.
+- **Deployments take longer.** An instance can be stopped without losing data only after its last session has ended.
+
+Sticky sessions are reasonable as a temporary measure while state is moved to a shared store. They are also acceptable when they only improve performance. An instance may, for example, have a customer's data in its local cache but be able to load it from the database otherwise.
+
+Pantry's service is stateless, so it does not use sticky sessions.

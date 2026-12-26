@@ -1,0 +1,17 @@
+export const page = { id: "load-balancer-health-checks", title: "Health checks" };
+
+In an **active health check**, the load balancer sends a request to each instance at regular intervals, for example to `/health`, and expects a successful response within a time limit. After several consecutive failures, it stops sending requests to that instance. After several successes, it includes the instance again.
+
+Requiring several failures prevents the exclusion of an instance because of one lost packet, but it delays the detection.
+
+<WorkedExample>
+The load balancer checks every 5 seconds, waits up to 2 seconds for a response, and excludes an instance after 3 failures.
+
+An instance that stops responding just after a successful check fails the checks at 5, 10 and 15 seconds. It is excluded after about **17 seconds**.
+
+At 140 requests per second, about **2,380 requests** are sent to it during this time.
+</WorkedExample>
+
+More frequent checks reduce this number. Passive checks reduce it further, because they detect the failure from the customers' requests instead of waiting for the next interval. The two types complement each other. An excluded instance receives no customer requests, so an active check is a suitable way to determine when it has recovered.
+
+If the connection to an instance is refused, the load balancer can safely send the request to another one, because it has not been processed. If the connection was lost after the request was sent, the result is unknown. The load balancer should then repeat only idempotent requests such as GET, for the reasons given in Section 2.2.

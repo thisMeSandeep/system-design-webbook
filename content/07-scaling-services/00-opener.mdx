@@ -1,0 +1,7 @@
+export const page = { id: "scaling-services" };
+export const chapter = {
+  title: "Scaling services",
+  question: "How do we run more than one server or service?",
+};
+
+With the cache from Chapter 6, Pantry's database can support ten times the original traffic. The service must also process that traffic, which a single instance cannot do. This chapter explains how to run many instances of a service, how to distribute requests between them, and when it is worth dividing the service itself into several parts.

@@ -1,0 +1,19 @@
+export const page = { id: "extracting-a-service", title: "Extracting a service gradually" };
+
+A monolith does not have to be divided in one project. Services can be extracted one at a time, while the remaining application continues to operate.
+
+1. Define the interface of the module, and change all other code to use it.
+2. Move the module's tables to a separate schema that no other module accesses.
+3. Deploy the module as a service, and replace the function calls with network requests or messages.
+4. Direct a small part of the traffic to the new service, compare the results, and then increase the share.
+5. Remove the old code from the monolith.
+
+The load balancer or a gateway can perform the fourth step by sending the requests for certain paths to the new service. This procedure is often called the **strangler fig pattern**. The first two steps are useful even if the service is never extracted, because they produce a clearer module.
+
+Pantry is developed by one team, so it remains a modular monolith. Notifications would be the first candidate for extraction, because they already receive their work through a queue and customers do not wait for them. Stock would be a poor candidate, since every order changes it in the same transaction.
+
+<CommonMistakes>
+- Choosing microservices because of the expected traffic, although more instances would be sufficient.
+- Dividing services by technical layer, so that every feature requires changes to all of them.
+- Creating more services than the teams can operate.
+</CommonMistakes>

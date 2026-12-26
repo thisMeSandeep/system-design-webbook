@@ -4,6 +4,7 @@ import { caching } from "./caching";
 import type { Figure } from "./kit";
 import { requestPath } from "./requestPath";
 import { scalingData } from "./scalingData";
+import { scalingServices } from "./scalingServices";
 import { storingData } from "./storingData";
 
 // Pages refer to these by name: <Figure name="smallest-design">
@@ -14,4 +15,5 @@ export const figures: Record<string, Figure> = {
   ...storingData,
   ...scalingData,
   ...caching,
+  ...scalingServices,
 };

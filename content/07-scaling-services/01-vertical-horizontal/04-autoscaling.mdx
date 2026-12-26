@@ -1,0 +1,23 @@
+export const page = { id: "autoscaling", title: "Adjusting the number of instances" };
+
+Pantry needs 31 instances only during the evening peak. **Autoscaling** changes the number automatically according to a measurement, such as the average processor use or the number of requests per instance.
+
+Autoscaling reacts only after the load has changed. The measurement must first be collected, and a new instance must then start, load its configuration and open its connections.
+
+<WorkedExample>
+31 instances can process 31 × 200 = **6,200 requests per second** at full utilisation.
+
+An advertisement increases the traffic by 50% within two minutes, from 4,340 to **6,510** requests per second.
+
+If new instances are ready after three minutes, the service is overloaded for at least one minute before they can help.
+</WorkedExample>
+
+Spare capacity is therefore still required for sudden increases, and instances should be added in advance of a planned sale. Removing instances should take place more slowly than adding them, so that a brief decrease does not cause the number to change repeatedly.
+
+A maximum number is equally important. If requests are slow because of the database, additional instances would increase the load on it, and an error that causes endless requests could become expensive.
+
+<CommonMistakes>
+- Adding instances without checking whether the service is the bottleneck.
+- Scaling on processor use when requests mostly wait for other systems.
+- Relying on autoscaling to absorb a sudden increase in traffic.
+</CommonMistakes>

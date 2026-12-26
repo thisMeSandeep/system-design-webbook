@@ -1,0 +1,17 @@
+export const page = { id: "fast-failing-instance", title: "An instance that fails quickly" };
+
+Least connections assumes that an instance with few requests in progress has spare capacity. This assumption is incorrect if the instance has a fault and returns errors immediately. Its requests finish sooner than those of the healthy instances, so it always appears to be the least occupied and receives a larger share of the traffic.
+
+<WorkedExample>
+One of the 31 instances has an incorrect database password and returns a 500 response after 2 ms. The others need 50 ms.
+
+With the same number of requests in progress, the faulty instance completes 50 ÷ 2 = 25 times as many requests as each of the others.
+
+It receives 25 ÷ (30 + 25) = **45% of all requests**, and all of them fail.
+
+With round-robin, it would receive 1 ÷ 31, or about **3%**.
+</WorkedExample>
+
+The algorithm must therefore be combined with a check of the results. Many load balancers can observe the responses to normal requests and temporarily exclude an instance that returns an unusual number of server errors. This is called a **passive health check** or outlier detection.
+
+The example also explains why an instance should verify its configuration when it starts. If it cannot connect to the database with its password, it should not report that it is ready to receive requests.

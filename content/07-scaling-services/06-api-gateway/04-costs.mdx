@@ -1,0 +1,17 @@
+export const page = { id: "gateway-costs", title: "Limitations and use" };
+
+A gateway adds a component to the path of every request. It usually contributes only a few milliseconds, but its failure or an incorrect configuration affects all services at the same time. Changes to its configuration should therefore be reviewed, tested and introduced gradually, in the same way as changes to code.
+
+The gateway can also delay the work of several teams. If each new operation requires a change by a central team, the services are no longer independent. This is avoided if each team maintains the routes of its own service, while the central team maintains the shared functions.
+
+Business rules should not be placed in the gateway. A rule such as "orders above 500 require approval" may appear easy to add there, but it would then be separate from the other order rules, and requests that do not pass through the gateway would avoid it.
+
+Internal calls between services do not normally pass through the public gateway, because they would depend on it without needing its functions.
+
+Pantry consists of one service, so its load balancer can terminate TLS and apply the limits for each IP address, while middleware in the service performs authentication. A gateway would become useful if several services had to be offered to clients through one address.
+
+<CommonMistakes>
+- Checking only at the gateway whether a customer may access a specific order.
+- Accepting an identity header without removing the value sent by the client.
+- Adding a gateway to a system with one service and no need for its functions.
+</CommonMistakes>

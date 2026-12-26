@@ -1,0 +1,18 @@
+export const page = { id: "api-gateway" };
+export const concept = { title: "API gateway", depth: "D2" };
+
+If clients communicated directly with every service, they would need to know the address of each one, and each service would have to implement authentication and rate limiting for public traffic. Moving an operation to a different service would also require a change in every client, including mobile applications that customers may not update.
+
+An **API gateway** is a single entry point for client requests. It performs the functions that all services need, and forwards each request to the responsible service.
+
+<Figure name="api-gateway">Clients use one address, and the gateway selects the service from the path.</Figure>
+
+A gateway is a reverse proxy, as described in Section 2.10, with functions intended for APIs. Load balancers, reverse proxies and gateways overlap, because one product can often perform all three roles.
+
+| Component | Main question |
+|---|---|
+| Load balancer | Which instance of the service receives this request? |
+| Reverse proxy | How is the request forwarded to an internal server? |
+| API gateway | May this client call this operation, and which service provides it? |
+
+The gateway itself runs as several stateless instances behind a load balancer.

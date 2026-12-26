@@ -1,0 +1,15 @@
+export const page = { id: "balancing-algorithms", title: "Selecting an instance" };
+
+**Round-robin** assigns requests to the instances in turn. It requires no information about them, and is suitable when the instances are equal and the requests need similar amounts of work. A **weighted** version sends more requests to larger instances.
+
+**Least connections** selects the instance with the fewest requests in progress. It therefore adapts to differences that round-robin does not consider, such as a few slow requests or a machine that has become slower.
+
+<Figure name="balancing-algorithms">Instance 2 is occupied by slow requests. Round-robin sends it the next request in turn, whereas least connections selects another instance.</Figure>
+
+<WorkedExample>
+31 instances receive 4,340 requests per second. One of them needs 500 ms per request instead of 50 ms.
+
+With round-robin, each receives 140 requests per second. The slow instance has 140 × 0.5 = **70 requests** in progress, and the others have 7.
+
+With least connections, the number in progress is about equal, so the slow instance receives a tenth of the requests of the others, or about **14 per second**.
+</WorkedExample>

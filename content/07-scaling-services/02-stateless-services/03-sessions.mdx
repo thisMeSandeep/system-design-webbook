@@ -1,0 +1,29 @@
+export const page = { id: "shared-sessions", title: "Sessions in a shared store" };
+
+After a login, the service stores the session in Redis under a random ID and sends this ID to the browser in a cookie. Any instance can then load the session:
+
+```js
+async function loadSession(req) {
+  const id = req.cookies.session;
+  if (!id) return null; // the customer is not signed in
+
+  const key = `session:${id}`;
+  const stored = await sessions.get(key); // an error is not caught here
+  if (!stored) return null; // the session has expired
+
+  await sessions.expire(key, 1800); // 30 more minutes
+  return JSON.parse(stored);
+}
+```
+
+<WorkedExample>
+Suppose 200,000 sessions are active and each occupies 1 KB.
+
+They require 200,000 × 1 KB = **200 MB** of memory.
+
+If all 4,340 requests per second included a session, Redis would process 4,340 × 2 = **8,680 commands per second**, which one server can normally support.
+</WorkedExample>
+
+The session should contain only small values that many requests need, such as the customer ID.
+
+An alternative is a signed token that contains the customer ID, which each instance can verify without a shared store. This avoids the lookup, but makes it more difficult to end a session before the token expires. Section 12.2 compares the two methods.

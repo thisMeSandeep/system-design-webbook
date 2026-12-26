@@ -1,0 +1,23 @@
+export const page = { id: "vertical-scaling-limits", title: "The limits of a larger machine" };
+
+Every provider has a largest available machine, but availability usually becomes a problem before that size is reached. A single machine is a single point of failure, and the service is interrupted whenever the machine fails or must be restarted.
+
+<WorkedExample>
+Suppose an instance with 2 cores processes 200 requests per second, or 100 per core. Pantry must support 4,340 requests per second with a utilisation of about 70%.
+
+4,340 ÷ (100 × 0.7) = **62 cores**
+
+One machine with 64 cores would be sufficient. To tolerate its failure, Pantry would need a second one, giving **128 cores**, of which half are present only as a reserve.
+
+With small instances, 62 ÷ 2 = **31 instances** are needed. If one fails, the utilisation of the others increases from 70% to about 72%.
+</WorkedExample>
+
+The calculation assumes that capacity grows in proportion to the number of cores, which should be confirmed with a load test. It shows that a large machine could support the traffic, and that the main advantage of many small instances is the limited effect of each failure.
+
+| | Vertical | Horizontal |
+|---|---|---|
+| Change to the application | Usually none | Must not rely on local state |
+| Effect of a machine failure | The service stops | A small part of the capacity is lost |
+| Upper limit | Largest available machine | Usually a shared dependency |
+| Adjusting to traffic | Often requires a restart | Instances are added or removed |
+| Additional components | None | Load balancer, shared storage |

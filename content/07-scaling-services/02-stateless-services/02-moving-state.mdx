@@ -1,0 +1,19 @@
+export const page = { id: "moving-state-out", title: "Choosing a place for each type of state" };
+
+The appropriate location depends on how long the data must exist and on what happens if it is lost.
+
+| State | Location in Pantry | Reason |
+|---|---|---|
+| Cart | Database | Must remain available on later visits |
+| Login session | Redis | Read on most requests, and expires |
+| Uploaded product image | Object storage | Large, and read by many customers |
+| Progress of an order | Database | Must survive a failure at any step |
+| Email to be sent | Queue | Must be sent even if the instance stops |
+| Rate limit counters | Redis | Changed frequently, and small losses are acceptable |
+| Selected filters of a list | URL | Relevant only to the current page |
+
+The last row shows that some state does not need to be stored on the server. The filters and the cursor from Section 3.4 are included in each request, so that any instance can process it. The server must validate such values, because the client can change them.
+
+Moving state to a shared system has a cost. Each access requires a network request of about one millisecond, and the shared system must be available. A value that is needed several times during a request should therefore be loaded once and passed to the functions that use it.
+
+Concurrent changes also need attention. Two requests from the same customer may now run on different instances, so a lock in the memory of one process no longer protects the data. The conditional updates and row locks from Chapter 4 continue to work, because the database applies them for all instances.

@@ -1,0 +1,12 @@
+export const page = { id: "stateless-services" };
+export const concept = { title: "Stateless services", depth: "D3" };
+
+Horizontal scaling requires that any instance can process any request. Section 2.6 described how this fails when carts are kept in the memory of one instance, since a customer's next request may reach an instance that has no record of the cart.
+
+A service is **stateless** if no instance holds data that a later request needs and that cannot be obtained elsewhere. The system as a whole still has state, but it is stored in components designed for that purpose, such as the database, a shared cache or object storage.
+
+<Figure name="shared-state">The instances are interchangeable because the state is kept in shared systems.</Figure>
+
+This property simplifies several operations at once. The load balancer can select any instance, a failed instance can be replaced without recovering its data, and a deployment can stop each instance after its current requests have finished. The number of instances can also be reduced without first moving customers to another one.
+
+An instance may still use its memory. It holds variables during a request, a pool of connections, its configuration, and possibly a local cache. These do not make the service stateful, because losing them affects only performance. A useful test is to consider what a customer would notice if the instance were stopped between two requests.

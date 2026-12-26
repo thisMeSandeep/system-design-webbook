@@ -1,0 +1,13 @@
+export const page = { id: "choosing-service-structure", title: "Selecting a structure" };
+
+For a new product, a modular monolith is usually the most suitable starting point. The appropriate boundaries are not yet well understood, and moving a function between two modules is much easier than moving it between two services with separate data.
+
+| Situation | Suitable structure |
+|---|---|
+| One team, or a new product | Modular monolith |
+| Several teams delay one another's releases | Extract the parts that change most independently |
+| One part has very different resource needs | Separate group of instances, or extract that part |
+| One part has stricter security requirements | Extract that part |
+| The code is difficult to understand | Improve the modules first |
+
+The last row describes a frequent error. If the boundaries in the code are unclear, dividing it into services preserves the unclear dependencies and adds a network to them. The result is called a **distributed monolith**, because its services must still be changed and deployed together.

@@ -1,0 +1,25 @@
+export const page = { id: "verifying-statelessness", title: "Verifying that a service is stateless" };
+
+The absence of local state is best confirmed by a test, since a code review can easily miss a global variable or a temporary file.
+
+1. Start at least two instances in the test environment and distribute the requests evenly, so that consecutive requests reach different instances.
+2. Run the complete flows, including login, changes to the cart and checkout.
+3. Stop one instance during the test and start a new one.
+4. Confirm that no customer data has disappeared, and that only requests in progress on the stopped instance have failed.
+
+Running two instances during development is a simple way to detect most of these errors before the code is deployed.
+
+<KeyIdea>
+An instance should be replaceable at any time. Data that a later request needs must be stored in a shared system or sent with the request.
+</KeyIdea>
+
+<CommonMistakes>
+- Protecting shared data with a lock that exists only in the memory of one process.
+- Treating an error from the session store as an expired session.
+- Storing sessions in a cache that may evict them.
+- Writing files to the local disk and expecting to read them in a later request.
+</CommonMistakes>
+
+<Interview>
+When you add a second instance to a diagram, state where the sessions, uploaded files and scheduled jobs are handled. Then explain which operations continue if the shared session store is unavailable.
+</Interview>
