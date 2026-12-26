@@ -1,0 +1,19 @@
+export const page = { id: "order-sale-batches", title: "Processing the admitted orders" };
+
+The 10,000 admitted orders may arrive within one or two seconds. The service places them in a queue and returns `202 Accepted`. The page then requests the state every two seconds.
+
+A worker takes up to 50 orders from the queue and reserves their units in one transaction. The stock row is updated once, with `reserved = reserved + 50`, and the orders are inserted with a few statements that contain many rows.
+
+<WorkedExample>
+**Individually:** 200 orders per second for one stock row, or 50 seconds for 10,000 units.
+
+**In groups:** if a transaction for 50 orders takes 40 milliseconds, one worker processes 50 ÷ 0.04 = **1,250 orders per second**, and needs **8 seconds**.
+
+**Load on the database:** 25 transactions per second with 10 statements each are only **250 statements per second**.
+</WorkedExample>
+
+If fewer than 50 units remain, the update changes no row. The worker then reads the remaining quantity and accepts only as many orders, in the sequence of their arrival.
+
+The payments follow separately. They are limited to 100 per second, so that the normal orders can still be authorised within the limit of the provider. The last customer therefore receives the result after about 100 seconds.
+
+If a card is declined, the unit is released and the customer is removed from the set in Redis. The next request is then admitted. Until all payments are complete, the page displays "all units are currently reserved" instead of "sold out".

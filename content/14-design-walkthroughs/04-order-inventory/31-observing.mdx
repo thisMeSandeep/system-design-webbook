@@ -1,0 +1,20 @@
+export const page = { id: "order-observing", title: "Observing the system" };
+
+The usual measurements of latency and errors do not show whether the stock and the orders are correct. The following ones refer to the business process.
+
+| Measurement | Indicates |
+|---|---|
+| Orders per minute, compared with the previous week | Any problem that prevents purchases |
+| Age of the oldest pending order | The payment provider or the job has failed |
+| Rejected orders because of missing stock | Outdated availability, or strong demand |
+| Repeated allocations for each order | Competition for the same products |
+| Shipments per order | Quality of the allocation |
+| Lines that could not be packed | Difference between data and reality |
+| Age of the oldest released shipment | A warehouse is delayed or not connected |
+| Differences found by the comparison | Defects in the code |
+
+The number of orders per minute is the most important value. It decreases for almost every serious problem, including those for which no specific measurement exists.
+
+The alerts should distinguish their urgency. A sudden decrease of orders requires an immediate reaction at any time. Ten differences in the nightly comparison need an examination on the next working day.
+
+Before each sale, a load test with 10,000 requests per second is performed in a separate environment. It verifies that exactly the offered quantity is sold, that no customer receives two units, and that the latency of normal orders does not change.

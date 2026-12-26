@@ -1,0 +1,14 @@
+export const page = { id: "order-growth", title: "Growth of the system" };
+
+If the number of orders doubles, the primary database receives 2 × 962 = 1,924 statements per second, which exceeds its limit of 1,500. The possible steps differ considerably in their cost.
+
+1. **Reduce the work.** Several lines can be inserted with one statement, and old orders can be moved to partitions that are rarely read. The history of the states can be written by a worker.
+2. **Use a larger server.** This is often the least expensive solution, since no code has to be changed.
+3. **Separate the inventory from the orders.** Each receives its own database. The transaction that includes both is lost and must be replaced.
+4. **Divide the inventory** by product, and the orders by customer.
+
+After the third step, the inventory service offers the operation "reserve these lines for order 8812". It must be idempotent, using the ID of the order. The order is stored first as `pending`, the reservation follows, and then the payment. The scheduled job for pending orders already continues unfinished processes, and only has to include one more step.
+
+After the fourth step, the products of one order may be stored in different databases. A reservation can then succeed for one product and fail for the next, and must be released again. Section 5.4 describes this difficulty.
+
+The boundary between the two parts should be visible in the code from the beginning, although they share a database. No other part of the code writes to the table `stock` directly. The third step can then be taken without rewriting the order process.

@@ -1,0 +1,18 @@
+export const page = { id: "order-shipment-states", title: "The states of a shipment" };
+
+As soon as an order can consist of several shipments, a single state is no longer sufficient. One part may have been delivered while another is being packed. The progress is therefore recorded for each shipment.
+
+<Figure name="shop-states">The states of a shipment. The units remain reserved in the four shaded states.</Figure>
+
+The order itself has only four states: `pending`, `confirmed`, `completed` and `cancelled`. It is completed when each of its shipments has been delivered or cancelled.
+
+The text that the customer sees is derived from the shipments, for example "1 of 2 parcels delivered". It is not stored, because a stored value would have to be updated with every change and could become incorrect.
+
+Every change of a state is a conditional update:
+
+```sql
+UPDATE shipments SET state = 'packed'
+WHERE id = 5501 AND state IN ('released', 'cancel_requested');
+```
+
+The number of changed rows shows whether the change was permitted. The second state is included because the parcel may have been packed before the request for a cancellation reached the warehouse. Each change is also added to a table with the time and the person or system that caused it. Support staff need this history more often than the current state.

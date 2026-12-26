@@ -1,0 +1,24 @@
+export const page = { id: "order-reservation", title: "Reserving the units" };
+
+The allocation uses quantities that were read before. Another order may have changed them in the meantime, so the reservation checks each quantity again. All statements belong to one transaction:
+
+```sql
+BEGIN;
+INSERT INTO idempotency_keys ...;    -- as in Section 3.6
+INSERT INTO orders ...;              -- state 'pending'
+INSERT INTO order_items ...;
+INSERT INTO shipments ...;           -- state 'reserved'
+INSERT INTO shipment_lines ...;
+
+-- For each line, sorted by product and warehouse:
+UPDATE stock SET reserved = reserved + 2
+WHERE product_id = 'pan-28' AND warehouse_id = 2
+  AND on_hand - reserved >= 2;
+COMMIT;
+```
+
+If an update changes no row, the units are no longer available. The transaction is rolled back, the quantities are read again, and the allocation is repeated. Another warehouse may still have the product. After three attempts, the service returns 409.
+
+Two details follow from Chapter 4. The rows are updated in a fixed order, so that two orders with the same products cannot block each other. The updates are placed at the end of the transaction, so that the locks are held only for a short time.
+
+The quantities for the allocation are read from the primary database. A replica would often be sufficient, but its delay would lead to unnecessary repetitions for exactly those products that are sold quickly.

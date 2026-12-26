@@ -1,0 +1,16 @@
+export const page = { id: "order-inventory" };
+export const concept = { title: "E-commerce Order and Inventory", depth: "D3" };
+
+A retailer sells 500,000 different products from five warehouses. Its orders often contain products that are stored in different places, and popular items are sometimes sold at a reduced price to a very large number of customers at once. The task is to design the part of the system that accepts orders and manages the stock.
+
+The previous chapters developed the order process of Pantry, which has one warehouse. This design uses the same foundations, but the larger retailer needs answers to questions that did not arise there.
+
+## Step 1: Functional requirements
+
+1. Customers place an order for several products. It is accepted completely or not at all.
+2. The system decides which warehouse sends each product. An order can be divided into several shipments.
+3. Warehouses record received, packed, shipped and damaged goods.
+4. Customers can cancel a shipment until it has been packed, and return products after delivery.
+5. The marketing team can offer a limited quantity of a product in a sale that begins at a fixed time.
+
+The product catalogue, the search, the cart and the calculation of prices are excluded. The payment is performed by an external provider. Its internal design is the subject of Section 14.8.

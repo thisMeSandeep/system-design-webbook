@@ -1,0 +1,18 @@
+export const page = { id: "order-missing-goods", title: "Missing and damaged goods" };
+
+An employee is asked to pack two pans and finds only one. The system promised correctly according to its data, but the data did not correspond to reality.
+
+1. The warehouse sends the message "damaged or missing: 1". The central system records a movement and reduces `on_hand`.
+2. The shipment cannot be completed. The allocation is repeated for the missing product, with the other warehouses.
+3. If another warehouse has the product, a new shipment is created. The customer is informed about the second parcel.
+4. If no warehouse has it, the line is cancelled, and the customer is informed. The amount for it is never captured.
+
+The original shipment is reduced to the products that were found. Its reservation for the missing unit is released at the same time.
+
+<WorkedExample>
+If 0.5% of the lines cannot be packed as recorded, 2,500,000 × 0.005 = **12,500 lines per day** are affected.
+
+At 5 minutes of manual work for each, this would be more than **1,000 hours per day**. The process must therefore be automatic.
+</WorkedExample>
+
+A small **safety stock** reduces the number of these cases. For products with frequent differences, the reservation uses the condition `on_hand - reserved >= 2 + 3`, so that the last three units are not promised. They are then not sold either, so the quantity should be chosen for each product according to the measured differences.

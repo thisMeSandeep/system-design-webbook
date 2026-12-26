@@ -1,0 +1,23 @@
+export const page = { id: "order-estimates", title: "Estimating the normal load" };
+
+## Step 3: Estimates
+
+We assume one million orders per day with 2.5 different products each, a peak of five times the average, and five warehouses that work 16 hours per day.
+
+<WorkedExample>
+**Orders:** 1,000,000 ÷ 86,400 ≈ 11.6 per second on average, and **58 per second** at the peak.
+
+**Placing an order:** about 13 SQL statements for each order, or 58 × 13 = **754 per second**.
+
+**Work in the warehouses:** about 12 statements for each order, distributed over 16 hours: 12,000,000 ÷ 57,600 ≈ **208 per second**.
+
+**Total for the primary database:** 754 + 208 = **962 per second**, which is 64% of the 1,500 that we assume for one server.
+
+**Stock records:** 500,000 products × 5 warehouses = **2.5 million rows**.
+
+**Orders:** 3 KB each with all related rows are 3 GB per day, or about **1.1 TB per year**.
+</WorkedExample>
+
+The normal load can be processed by one relational database. This is a valuable result, because an order and its stock can then be changed in the same transaction. A distributed design would have to replace this guarantee with a more complicated process.
+
+Customers view the state of an order about ten times. These 10 million requests per day, or 579 per second at the peak, are answered by two read replicas and do not affect the primary.

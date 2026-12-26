@@ -1,0 +1,26 @@
+export const page = { id: "order-sale-gate", title: "Admitting customers to a sale" };
+
+## Step 7: Deep dive into a sale
+
+A Redis script admits the first 10,000 customers and rejects the rest:
+
+```lua
+-- KEYS[1]: set of admitted customers
+-- ARGV: customer ID, number of places
+if redis.call('SISMEMBER', KEYS[1], ARGV[1]) == 1 then
+  return 1                     -- admitted earlier
+end
+if redis.call('SCARD', KEYS[1]) >= tonumber(ARGV[2]) then
+  return 0                     -- no place left
+end
+redis.call('SADD', KEYS[1], ARGV[1])
+return 1
+```
+
+Redis executes a script without interruption, as explained in Section 14.2. The number of places can therefore not be exceeded.
+
+The set contains the customers and not only their number. A repeated request then does not use a second place, and each customer receives at most one unit.
+
+<Figure name="shop-sale">Most requests are answered by Redis. The database receives only the admitted customers, in groups.</Figure>
+
+The database still makes the final decision. If Redis lost entries during a failover, too many customers might be admitted, but no unit would be sold twice.

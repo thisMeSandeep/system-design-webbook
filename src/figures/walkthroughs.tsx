@@ -291,4 +291,138 @@ export const walkthroughs: Record<string, Figure> = {
       </>
     ),
   },
+  "shop-first": {
+    height: 124,
+    alt: "Customers and five warehouses use the order service. The service stores orders and stock in one database and calls the payment provider.",
+    draw: () => (
+      <>
+        <Box at={[4, 8]} size={[100, 40]} label="Customers" />
+        <Box at={[4, 74]} size={[100, 44]} label="Warehouses" sub="five locations" />
+        <Arrow path={[[106, 28], [165, 54]]} />
+        <Arrow path={[[106, 96], [165, 72]]} />
+        <Box at={[168, 40]} size={[106, 46]} label="Order service" filled />
+        <Arrow path={[[276, 54], [329, 30]]} />
+        <Arrow path={[[276, 72], [329, 94]]} />
+        <Store at={[332, 4]} size={[104, 50]} label="Database" sub="orders, stock" />
+        <Box at={[332, 76]} size={[104, 40]} label="Payments" dashed />
+      </>
+    ),
+  },
+  "shop-quantities": {
+    height: 78,
+    alt: "20 units are on hand. 14 of them are reserved for orders, and 6 are available.",
+    draw: () => (
+      <>
+        <Box at={[20, 6]} size={[280, 36]} label="reserved: 14" filled />
+        <Box at={[300, 6]} size={[120, 36]} label="available: 6" />
+        <path d="M20 50V56H420V50" />
+        <Label at={[220, 73]} size={13}>on hand: 20</Label>
+      </>
+    ),
+  },
+  "shop-allocation": {
+    height: 96,
+    alt: "The order contains a pan and a knife. Warehouse A, the nearest, has only the pan. Warehouse B has the pan and the knife and is selected.",
+    draw: () => (
+      <>
+        <Box at={[4, 24]} size={[110, 46]} label="Order" sub="pan, knife" />
+        <Arrow path={[[116, 38], [225, 22]]} dashed />
+        <Arrow path={[[116, 56], [225, 72]]} />
+        <Box at={[228, 2]} size={[130, 40]} label="Warehouse A" sub="pan" dashed />
+        <Box at={[228, 52]} size={[130, 40]} label="Warehouse B" sub="pan, knife" filled />
+        <Label at={[366, 27]} anchor="start" size={12} soft>nearest</Label>
+        <Label at={[366, 77]} anchor="start" size={12}>selected</Label>
+      </>
+    ),
+  },
+  "shop-sequence": sequence(
+    "The service reserves the units and stores the pending order. It then authorises the payment, confirms the order in the database, and the event is sent to the warehouse from the outbox.",
+    ["Service", "Database", "Payments", "Warehouse"],
+    [
+      [0, 1, "reserve, pending"],
+      [0, 2, "authorise 97.00"],
+      [2, 0, "authorised", true],
+      [0, 1, "confirm, outbox"],
+      [1, 3, "shipment released"],
+    ],
+  ),
+  "shop-states": {
+    height: 146,
+    alt: "A shipment moves from reserved to released, packed, shipped and delivered. A reserved shipment can be cancelled directly. A released one first becomes cancel requested, and then cancelled or packed.",
+    draw: () => (
+      <>
+        {["reserved", "released", "packed", "shipped", "delivered"].map((name, i) => (
+          <g key={name}>
+            <Box at={[4 + i * 89, 12]} size={[74, 36]} label={name} filled={i < 3} />
+            {i < 4 && <Arrow path={[[80 + i * 89, 30], [91 + i * 89, 30]]} />}
+          </g>
+        ))}
+        <Arrow path={[[41, 50], [41, 101]]} />
+        <Arrow path={[[122, 50], [132, 101]]} />
+        <Arrow path={[[184, 101], [212, 51]]} dashed />
+        <Label at={[212, 82]} anchor="start" size={12} soft>already packed</Label>
+        <Arrow path={[[112, 122], [89, 122]]} />
+        <Box at={[4, 104]} size={[82, 36]} label="cancelled" dashed />
+        <Box at={[115, 104]} size={[136, 36]} label="cancel requested" filled />
+      </>
+    ),
+  },
+  "shop-cancel": sequence(
+    "The customer requests a cancellation. The central system records the request and asks the warehouse. The warehouse answers that the shipment is cancelled, and the customer is informed.",
+    ["Customer", "Central system", "Warehouse"],
+    [
+      [0, 1, "cancel 5501"],
+      [1, 0, "202 requested", true],
+      [1, 2, "cancel, if not packed"],
+      [2, 1, "cancelled", true],
+      [1, 0, "cancelled", true],
+    ],
+  ),
+  "shop-sale": {
+    height: 92,
+    alt: "200,000 customers send requests to the sale service, which asks Redis. 190,000 are rejected. 10,000 are placed in a queue, and a worker stores them in the database in groups of 50.",
+    draw: () => (
+      <>
+        <Box at={[2, 6]} size={[80, 42]} label="Customers" sub="200,000" />
+        <Arrow path={[[84, 27], [101, 27]]} />
+        <Box at={[104, 6]} size={[82, 42]} label="Admission" sub="Redis" filled />
+        <Arrow path={[[188, 27], [205, 27]]} />
+        <Box at={[208, 6]} size={[66, 42]} label="Queue" sub="10,000" />
+        <Arrow path={[[276, 27], [293, 27]]} />
+        <Box at={[296, 6]} size={[62, 42]} label="Worker" sub="50 each" filled />
+        <Arrow path={[[360, 27], [373, 27]]} />
+        <Store at={[376, 2]} size={[62, 50]} label="Stock" />
+        <Arrow path={[[145, 50], [145, 70]]} dashed />
+        <Label at={[145, 86]} size={12} soft>190,000 rejected</Label>
+      </>
+    ),
+  },
+  "shop-design": {
+    height: 226,
+    alt: "Customers use the order service, which writes orders and stock to the database, reads availability from the cache and calls the payment provider. Customers of a sale use a separate admission with Redis, a queue and workers that write to the same database. The outbox in the database is sent through queues to the warehouses and to payment workers. The warehouses return messages.",
+    draw: () => (
+      <>
+        <Box at={[4, 60]} size={[78, 40]} label="Customers" />
+        <Arrow path={[[84, 74], [115, 34]]} />
+        <Arrow path={[[84, 88], [115, 122]]} />
+        <Box at={[118, 10]} size={[96, 44]} label="Order service" filled />
+        <Arrow path={[[216, 22], [329, 22]]} />
+        <Box at={[332, 4]} size={[104, 36]} label="Payments" dashed />
+        <Arrow path={[[166, 56], [166, 65]]} />
+        <Box at={[128, 68]} size={[76, 26]} label="Cache" />
+        <Arrow path={[[216, 42], [257, 72]]} />
+        <Store at={[258, 62]} size={[90, 56]} label="Database" sub="with outbox" />
+        <Box at={[118, 104]} size={[96, 44]} label="Sale" sub="Redis, queue" filled />
+        <Arrow path={[[216, 122], [255, 102]]} />
+        <Arrow path={[[303, 120], [303, 165]]} />
+        <Box at={[256, 168]} size={[94, 44]} label="Queues" />
+        <Arrow path={[[254, 180], [217, 180]]} />
+        <Arrow path={[[216, 200], [253, 200]]} />
+        <Box at={[104, 168]} size={[110, 44]} label="Warehouses" sub="local systems" filled />
+        <Arrow path={[[352, 190], [396, 190], [396, 149]]} />
+        <Box at={[356, 104]} size={[80, 42]} label="Workers" sub="capture, refund" filled />
+        <Arrow path={[[396, 102], [396, 43]]} />
+      </>
+    ),
+  },
 };

@@ -1,0 +1,30 @@
+export const page = { id: "order-order-model", title: "Orders and shipments" };
+
+```sql
+CREATE TABLE orders (
+  id          bigint PRIMARY KEY,
+  customer_id bigint NOT NULL,
+  state       text NOT NULL,        -- 'pending', 'confirmed', ...
+  total       numeric(10, 2) NOT NULL,
+  created_at  timestamptz NOT NULL
+);
+CREATE TABLE shipments (
+  id           bigint PRIMARY KEY,
+  order_id     bigint NOT NULL REFERENCES orders (id),
+  warehouse_id integer NOT NULL,
+  state        text NOT NULL        -- 'reserved', 'released', ...
+);
+CREATE TABLE shipment_lines (
+  shipment_id bigint NOT NULL REFERENCES shipments (id),
+  product_id  text NOT NULL,
+  quantity    integer NOT NULL CHECK (quantity > 0),
+  price       numeric(10, 2) NOT NULL,
+  PRIMARY KEY (shipment_id, product_id)
+);
+```
+
+The table `order_items`, which records what the customer ordered, remains as in Section 4.1. The table `shipment_lines` records how the order is fulfilled.
+
+It also describes the reservations. A line reserves its quantity as long as its shipment has not been shipped or cancelled. A separate table for reservations is not needed.
+
+The number `stock.reserved` could therefore be calculated from these lines. It is stored additionally because the check during an order must be fast and must lock only one row. The duplication is deliberate, and a later page shows how the two are compared.

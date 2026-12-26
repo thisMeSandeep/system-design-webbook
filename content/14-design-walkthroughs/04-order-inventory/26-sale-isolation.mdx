@@ -1,0 +1,18 @@
+export const page = { id: "order-sale-isolation", title: "Separating the sale from other orders" };
+
+The sale must not affect the customers who buy other products. Several resources are therefore separated.
+
+- **Stock.** The 10,000 units are placed in a separate warehouse record for the sale. Normal orders cannot use them, and the sale cannot use other units.
+- **Instances.** Requests for the sale have their own path, `POST /sales/{id}/orders`, and are sent to separate service instances.
+- **Database connections.** Only the workers of the sale write to the database, and they use at most two connections.
+- **Payments.** The limit of 100 per second is enforced with a token bucket.
+
+This is the bulkhead from Section 8.10. If the sale fails, the store continues to operate.
+
+## Before the start
+
+The page of the sale is a static file on the CDN, since 200,000 customers may reload it repeatedly. It contains the start time, and the browser calculates the remaining time from the clock of the server.
+
+The additional instances are started an hour before. Automatic scaling, as described in Section 7.1, would react too late to an increase within one second.
+
+The limit of one unit for each customer is only as reliable as the accounts. Automated programs may use thousands of them. Accounts that were created shortly before the sale can be excluded, and the limits from Section 14.2 apply to addresses and devices. Section 14.5 describes a waiting room for cases in which these measures are not sufficient.

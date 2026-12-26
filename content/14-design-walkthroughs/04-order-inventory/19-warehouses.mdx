@@ -1,0 +1,16 @@
+export const page = { id: "order-warehouses", title: "The connection to the warehouses" };
+
+A warehouse must continue to work when its internet connection or the central system is unavailable. In the first design, every scanned parcel required a response from the central service.
+
+Each warehouse therefore operates its own local system. It receives shipments through a queue, stores them, and organises the work of the staff. The results are returned as messages.
+
+| Direction | Messages |
+|---|---|
+| To the warehouse | Shipment released, cancellation requested |
+| From the warehouse | Packed, shipped, received, damaged, counted |
+
+If the connection is interrupted for an hour, the staff continue with the shipments that have already arrived. Their messages wait locally in an outbox and are sent afterwards.
+
+This independence has a price. For a short time, the central system and the warehouse know different things. The central database decides what may be promised to customers. The warehouse decides what has actually been packed and shipped. Each fact thus has exactly one place where it is determined, and the other side receives a copy.
+
+The messages of one shipment must be processed in their order. The ID of the shipment is therefore used as the ordering key, as described in Section 9.7.

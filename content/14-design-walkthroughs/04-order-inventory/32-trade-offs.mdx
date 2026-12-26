@@ -1,0 +1,18 @@
+export const page = { id: "order-trade-offs", title: "The trade-offs" };
+
+## Step 9: Trade-offs
+
+| Decision | Advantage | Cost |
+|---|---|---|
+| Reservation at the order, not in the cart | Stock is not blocked by abandoned carts | A product can be sold out during checkout |
+| Authorisation first, capture later | No refund for missing goods | Authorisations expire |
+| One database for orders and stock | One transaction, simple correction | Limited to about 1.5 times the present load |
+| Local systems in the warehouses | Independent of the connection | Cancellation needs a confirmation |
+| Simple allocation | Easy to understand and to test | Sometimes an additional shipment |
+| Separate path for sales | Other orders are protected | A second process must be maintained |
+
+## Selling more than is available
+
+Some retailers deliberately accept more orders than they have units, because a delivery is expected or because some orders are always cancelled. In this design, it requires only a different condition in the reservation, such as `on_hand - reserved >= 2 - 50`. The permitted excess is then limited to 50 units and is a decision of the business. Without the condition, the same result would occur by accident and without a limit.
+
+For Pantry, the design from the earlier chapters remains appropriate. With one warehouse, neither the allocation nor the separate shipments would have a benefit.

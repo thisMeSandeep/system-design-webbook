@@ -1,0 +1,26 @@
+export const page = { id: "order-reconciliation", title: "Comparing the data" };
+
+The value `stock.reserved` is stored in addition to the shipments. An error in the code, or a manual correction, could cause the two to differ. A nightly job compares them:
+
+```sql
+SELECT s.product_id, s.warehouse_id, s.reserved,
+       coalesce(sum(l.quantity), 0) AS expected
+FROM stock s
+LEFT JOIN (shipment_lines l JOIN shipments h
+           ON h.id = l.shipment_id AND h.state IN
+              ('reserved', 'released', 'cancel_requested', 'packed'))
+  ON l.product_id = s.product_id AND h.warehouse_id = s.warehouse_id
+GROUP BY s.product_id, s.warehouse_id, s.reserved
+HAVING s.reserved <> coalesce(sum(l.quantity), 0);
+```
+
+The query should return no rows. It runs on a replica, so that it does not affect the orders. One query reads one consistent state of the data, and orders that arrive during the comparison do not lead to false results.
+
+| Comparison | A difference indicates |
+|---|---|
+| `reserved` with open shipments | An error in the code |
+| `on_hand` with the sum of the movements | A change that bypassed the movements |
+| `on_hand` with a count of the shelf | Lost, damaged or misplaced goods |
+| Captured amounts with shipped parcels | A missing or additional payment |
+
+The first two differences must be zero. Each occurrence is examined, because the cause is always a defect. The third is expected to a small extent, and is corrected with a movement.

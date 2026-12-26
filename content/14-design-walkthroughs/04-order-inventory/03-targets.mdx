@@ -1,0 +1,18 @@
+export const page = { id: "order-targets", title: "Non-functional requirements" };
+
+## Step 2: Non-functional requirements
+
+| Quality | Target |
+|---|---|
+| Latency | 95% of the orders answered within 2 seconds, including the payment |
+| Availability | 99.95% for placing an order |
+| Correctness of stock | No unit is promised to two customers by the system |
+| Correctness of orders | No order is lost, created twice or charged twice |
+| Freshness | The availability on product pages may be one minute old |
+| Sale | 10,000 units offered to 200,000 customers without affecting other orders |
+
+The third target contains an important restriction. The system can guarantee that it does not promise a unit twice, but not that the unit exists. Products are damaged, stolen or placed on the wrong shelf. The recorded quantity is therefore an estimate of the real one, and the process must be able to handle a difference.
+
+The targets for correctness and freshness are deliberately different. When an order is placed, the current value must be used. A product page is viewed far more often, and an old value there causes only a small inconvenience, because the quantity is checked again during the order.
+
+This distinction follows Section 10.1. Strong consistency is required only for the operations in which an incorrect value would lead to a wrong decision.

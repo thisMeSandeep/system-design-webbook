@@ -1,0 +1,19 @@
+export const page = { id: "order-availability", title: "Availability on product pages" };
+
+A product page shows whether a product is available. We assume 100 page views for each order, which gives 5,800 per second at the peak. This exceeds the capacity of the primary database, and an exact value is not necessary.
+
+The availability is therefore stored in a cache, with one entry for each product and a lifetime of 60 seconds. The entry contains the sum of `on_hand - reserved` for all warehouses.
+
+The page does not show the exact number. It shows one of three statements.
+
+| Available units | Statement |
+|---|---|
+| More than 10 | Available |
+| 1 to 10 | Only a few left |
+| 0 | Not available |
+
+An outdated value then changes the statement only near a boundary. If the last unit was sold 30 seconds ago, a customer may still see "Only a few left" and receive a message during checkout. The cart checks the availability again when it is opened, so that this occurs as early as possible.
+
+<KeyIdea>
+The cache informs the customer, and the database makes the decision. An error in the cache can therefore cause a disappointed customer, but not a product that is sold twice.
+</KeyIdea>

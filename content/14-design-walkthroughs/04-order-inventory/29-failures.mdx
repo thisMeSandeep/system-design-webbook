@@ -1,0 +1,19 @@
+export const page = { id: "order-failures", title: "The effect of failures" };
+
+## Step 8: Bottlenecks and failures
+
+| Failure | Effect | Reaction |
+|---|---|---|
+| Service stops during an order | The order is pending | The job continues it after two minutes |
+| Primary database | No orders for about 30 seconds | Failover to a synchronous replica |
+| Payment provider | No new authorisations | Orders remain pending, up to a limit |
+| Cache | Product pages are slower | Replicas answer, with limited load |
+| Queue | Warehouses receive nothing new | The outbox keeps the events |
+| One warehouse | Its shipments are delayed | It is excluded from the allocation |
+| Redis during a sale | The sale stops | Other orders continue |
+
+The synchronous replica is important for the target that no order is lost. With asynchronous replication, the orders of the last moments could disappear during a failover, although the customers had received a confirmation.
+
+A failure of the payment provider requires a decision. If orders were accepted without any limit, a large part of the stock could be reserved for orders that are later declined. We accept pending orders for at most 10 minutes. The service then rejects new orders with a clear message.
+
+If a warehouse is unavailable for a day, its released shipments must be moved to others. The warehouse might nevertheless have packed some of them. They are therefore moved only after an employee has confirmed that no parcels are leaving the building.

@@ -1,0 +1,19 @@
+export const page = { id: "order-decisions", title: "Two decisions about the business" };
+
+Two questions have a large influence on the design and cannot be answered by engineers alone.
+
+## When is a product reserved?
+
+| Moment | Advantage | Disadvantage |
+|---|---|---|
+| Added to the cart | The customer can be certain to receive it | Abandoned carts block the stock |
+| Order is submitted | Only serious orders reserve stock | A product can be sold out during checkout |
+| Payment is confirmed | No reservation has to be released | A customer can pay for a product that is no longer available |
+
+Most carts are never ordered. If 70% are abandoned, a reservation in the cart would block more than two units for every unit that is sold. We therefore reserve the product when the order is submitted, as Pantry does.
+
+## When is the payment collected?
+
+A shipment may leave the warehouse a day after the order, and some products may turn out to be missing. If the full amount were collected immediately, each missing product would require a refund.
+
+The payment is therefore **authorised** when the order is placed, which reserves the amount on the card. It is **captured**, which means collected, when a shipment leaves the warehouse. In many countries and for many card contracts, this is also the expected procedure. An authorisation expires, and we assume a period of seven days.

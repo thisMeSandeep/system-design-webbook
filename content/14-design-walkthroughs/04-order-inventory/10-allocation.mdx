@@ -1,0 +1,28 @@
+export const page = { id: "order-allocation", title: "Selecting the warehouses" };
+
+## Step 7: Deep dive into placing an order
+
+The selection of the warehouses is called **allocation**. Each additional shipment costs several euros, so an order should be sent from as few warehouses as possible. If several solutions are equal, the nearest warehouse is preferred.
+
+<Figure name="shop-allocation">Warehouse A is nearest but has only one of the products. Warehouse B can send the complete order.</Figure>
+
+```js
+// warehouses: sorted by distance, each with a map of available units
+function allocate(items, warehouses) {
+  let open = items;
+  const shipments = [];
+  while (open.length > 0) {
+    let best = { lines: [] };
+    for (const { id, available } of warehouses) {
+      const has = ({ productId, quantity }) =>
+        (available[productId] ?? 0) >= quantity;
+      const lines = open.filter(has);
+      if (lines.length > best.lines.length) best = { id, lines };
+    }
+    if (best.lines.length === 0) return null; // cannot be fulfilled
+    shipments.push({ warehouseId: best.id, lines: best.lines });
+    open = open.filter((item) => !best.lines.includes(item));
+  }
+  return shipments;
+}
+```

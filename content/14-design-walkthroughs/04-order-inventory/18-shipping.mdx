@@ -1,0 +1,21 @@
+export const page = { id: "order-shipping", title: "Shipping and collecting the payment" };
+
+When a parcel leaves the warehouse, both quantities are reduced. The following statements belong to one transaction:
+
+```sql
+UPDATE shipments SET state = 'shipped'
+WHERE id = 5501 AND state = 'packed';
+
+INSERT INTO stock_movements VALUES
+  ('pan-28', 2, -2, 'shipped', 'shipment-5501', now())
+ON CONFLICT DO NOTHING;
+
+UPDATE stock SET on_hand = on_hand - 2, reserved = reserved - 2
+WHERE product_id = 'pan-28' AND warehouse_id = 2;
+```
+
+The available quantity does not change, since the units had already been promised. If the first statement or the insertion affects no row, the message is a repetition, and the transaction ends without changing the stock.
+
+An event in the outbox then starts the collection of the payment. A worker captures the amount for this shipment with the key `shipment-5501-capture`. An order with two shipments therefore leads to two captures from one authorisation. Not every provider permits this. If it does not, a separate authorisation for each shipment is created when the order is placed.
+
+The goods leave the warehouse before the payment is collected. A capture rarely fails while the authorisation is valid. If a shipment is delayed for more than six days, a new authorisation is requested before it is packed.

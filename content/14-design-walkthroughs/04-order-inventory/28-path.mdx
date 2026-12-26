@@ -1,0 +1,24 @@
+export const page = { id: "order-path", title: "Following one order" };
+
+The design is verified by following an order and then a failure through the diagram.
+
+Order 8812 takes the following path.
+
+1. The service allocates the pan to warehouse 2 and the knife to warehouse 4, and reserves both in one transaction.
+2. The provider authorises €97.00, and the order is confirmed. Two events are stored in the outbox.
+3. Each warehouse receives its shipment, packs it and reports the result.
+4. When shipment 5501 leaves, the stock is reduced and €78.00 are captured. The other €19.00 follow with shipment 5502.
+
+## The same order with a missing product
+
+Suppose that warehouse 4 cannot find the knife.
+
+1. The warehouse sends the message "missing: 1". The movement is recorded, and `on_hand` is reduced.
+2. Shipment 5502 is cancelled, and its reservation is released.
+3. The allocation finds the knife in warehouse 1. A new shipment 5503 is created and released in the same transaction as the second step.
+4. The customer receives a message with the new delivery date.
+5. When shipment 5503 leaves, €19.00 are captured from the original authorisation.
+
+If no warehouse had the knife, the process would end after the second step. The customer would have paid €78.00 for the pans, and no refund would be necessary. This is the benefit of collecting the payment for each shipment.
+
+In both cases, the customer has not been promised anything that the system knew to be wrong. The error was in the data about the shelf, and it is corrected by the first step.

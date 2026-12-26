@@ -1,0 +1,25 @@
+export const page = { id: "order-pending", title: "Orders that remain pending" };
+
+An order can remain in the state `pending` for two reasons. The service stopped after the first transaction, or the result of the authorisation is unknown. In both cases, units are reserved for an order that may never be completed.
+
+A scheduled job searches every minute for orders that have been pending for more than two minutes:
+
+```sql
+SELECT id FROM orders
+WHERE state = 'pending' AND created_at < now() - interval '2 minutes'
+ORDER BY created_at LIMIT 100
+FOR UPDATE SKIP LOCKED;
+```
+
+It repeats the authorisation with the original key `order-8812-authorise`. The provider returns the earlier result, or performs the authorisation now.
+
+| Result | Action |
+|---|---|
+| Authorised | Confirm the order as usual |
+| Declined | Cancel the order and release the units |
+| Unknown | Try again later, and keep the reservation |
+| Unknown for more than one hour | Inform an employee |
+
+The job does not cancel an order only because of its age. An authorisation could still exist, and the customer would see a reserved amount for a cancelled order.
+
+The rows are locked only while the job claims them and sets the time of the next attempt. The calls to the provider take place after the commit.

@@ -1,0 +1,21 @@
+export const page = { id: "order-review", title: "Reviewing the design" };
+
+One database protects the stock and the orders with local transactions. Around it, payments and warehouses are connected through repeated, idempotent steps. The sale is kept away from the database until only the customers who can receive a unit remain.
+
+<Interview>
+Begin with the moment at which a unit is reserved, and show the conditional update. Then follow one order through payment and shipping, and explain what happens if each step fails. Discuss a sale last, because it needs a different path.
+</Interview>
+
+<CommonMistakes>
+- Using the cached availability to accept an order.
+- Assuming that the recorded stock is always equal to the real one.
+- Cancelling a pending order without knowing the result of the payment.
+- Dividing orders and stock into separate databases before the load requires it.
+</CommonMistakes>
+
+<TryIt>
+1. A product has 40 units on hand and 37 reserved. Determine the result of an order for 4 units, and of one for 3. Only the second should be accepted.
+2. A worker reserves 20 orders in one transaction of 25 milliseconds. Calculate the rate. The result should be 800 orders per second.
+3. Describe what happens if the message "shipped" from a warehouse arrives twice.
+4. Change the allocation so that it can divide a line between two warehouses.
+</TryIt>

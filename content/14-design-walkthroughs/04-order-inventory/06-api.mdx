@@ -1,0 +1,29 @@
+export const page = { id: "order-api", title: "The API" };
+
+## Step 4: APIs
+
+```http
+POST /orders
+Idempotency-Key: "8e03978e-40d5-43e8-bc93-6894a57f9324"
+
+{ "items": [ { "productId": "pan-28", "quantity": 2 },
+             { "productId": "knife-7", "quantity": 1 } ],
+  "addressId": 9, "paymentMethodId": "pm_61", "total": 97.00 }
+
+201 Created
+{ "id": 8812, "state": "confirmed",
+  "shipments": [ { "id": 5501, "items": ["pan-28"] },
+                 { "id": 5502, "items": ["knife-7"] } ] }
+```
+
+The client sends the total that the customer has seen. The service calculates the prices itself and returns 409 if the result differs. It never uses the amount of the client for the payment.
+
+| Operation | Request | Special results |
+|---|---|---|
+| Place an order | `POST /orders` | 409 sold out or price changed, 202 payment unresolved |
+| View an order | `GET /orders/{id}` | |
+| Cancel a shipment | `POST /shipments/{id}/cancel` | 202 if the warehouse must confirm |
+| Return products | `POST /shipments/{id}/returns` | 409 if the period has ended |
+| Availability | `GET /products/{id}/availability` | May be one minute old |
+
+A cancellation refers to a shipment and not to the order, since one shipment may already be on its way while another is still waiting.

@@ -1,0 +1,25 @@
+export const page = { id: "order-movements", title: "Recording every movement" };
+
+## Step 7: Deep dive into the stock
+
+If the recorded quantity is 17 and the shelf contains 15 units, the number alone does not explain the difference. Each change of `on_hand` is therefore also stored as a row in a second table:
+
+```sql
+CREATE TABLE stock_movements (
+  product_id   text NOT NULL,
+  warehouse_id integer NOT NULL,
+  change       integer NOT NULL,     -- 40, -2, -1
+  reason       text NOT NULL,        -- 'received', 'shipped', ...
+  reference    text NOT NULL,        -- 'shipment-5501'
+  recorded_at  timestamptz NOT NULL,
+  UNIQUE (reason, reference, product_id, warehouse_id)
+);
+```
+
+The rows are never changed or deleted. An error is corrected with an additional row, as in accounting.
+
+The movement and the new quantity are written in the same transaction. The sum of all movements is then always equal to `on_hand`, and a scheduled job verifies this every night.
+
+The unique constraint has a second function. A message from a warehouse can arrive twice. The second insertion of `shipped` with the reference `shipment-5501` changes no row, and the service then leaves the quantity unchanged. This is the idempotent consumer from Section 9.5.
+
+Reservations are not movements, because no goods are moved. Their history is contained in the states of the shipments.

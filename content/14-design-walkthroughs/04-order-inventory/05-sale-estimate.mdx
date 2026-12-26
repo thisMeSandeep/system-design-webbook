@@ -1,0 +1,19 @@
+export const page = { id: "order-sale-estimate", title: "Estimating a sale" };
+
+The average load says nothing about a sale, in which many customers want the same product at the same second.
+
+<WorkedExample>
+200,000 customers want one of 10,000 units. Half of them submit their order within the first 10 seconds.
+
+**Requests:** 100,000 ÷ 10 = **10,000 per second**, compared with 58 at a normal peak.
+
+**One stock row:** if a transaction holds the lock for 5 milliseconds, at most 1 ÷ 0.005 = **200 orders per second** can be accepted.
+
+**Duration:** at this rate, 10,000 units need at least 50 seconds. During this time, thousands of requests wait for the same lock and occupy the database connections.
+</WorkedExample>
+
+The second limit is more serious than the first. When all connections are occupied by the sale, customers who want to buy any other product cannot be served either.
+
+At least 190,000 of the 200,000 customers cannot receive a unit. Most requests therefore do not need the database at all, provided that the system can recognise them early. This observation is the basis of the later design.
+
+A sale also differs from other peaks because it is planned. The product, the quantity and the time are known in advance, so the system can be prepared for it.

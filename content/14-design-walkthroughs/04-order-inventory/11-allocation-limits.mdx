@@ -1,0 +1,17 @@
+export const page = { id: "order-allocation-limits", title: "Properties of the allocation" };
+
+In each round, the function selects the warehouse that can send the largest number of the remaining products. If one warehouse has everything, it is always selected in the first round.
+
+This is a **greedy** method, since it makes the best choice for the moment and does not reconsider it. With several shipments, the result is not always the best possible one.
+
+<WorkedExample>
+An order contains the products 1 to 6. Warehouse A has 1, 2, 3 and 4. Warehouse B has 1, 2 and 5. Warehouse C has 3, 4 and 6.
+
+The method selects A first, and then needs B and C for the products 5 and 6. The result is **3 shipments**, although B and C alone could send everything in **2**.
+</WorkedExample>
+
+With five warehouses, there are only 2⁵ − 1 = 31 possible combinations. All of them could be examined within a fraction of a millisecond, and the real costs of each could be compared. We begin with the simple method, because most orders fit into one shipment, and measure how often a better solution would have existed.
+
+The function also does not divide a single line. If a customer orders 10 chairs and two warehouses have 6 each, the order is rejected. Whether this case is worth the additional complexity depends on how often it occurs, which should be recorded.
+
+The rule has no side effects and is separate from the reservation. It can therefore be tested and replaced independently.

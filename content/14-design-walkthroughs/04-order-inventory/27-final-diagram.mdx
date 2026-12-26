@@ -1,0 +1,12 @@
+export const page = { id: "order-final-diagram", title: "The complete design" };
+
+<Figure name="shop-design">The complete design. The database remains the only place in which units are promised.</Figure>
+
+| Component | Reason |
+|---|---|
+| One relational database | Orders and stock are changed in one transaction |
+| Cache for the availability | 5,800 page views per second |
+| Outbox and queues | Warehouses and payments receive every event |
+| Local systems in the warehouses | Work continues without a connection |
+| Redis and separate workers for sales | 10,000 requests per second for one product |
+| Scheduled jobs | Pending orders and comparison of the data |

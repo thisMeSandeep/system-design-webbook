@@ -1,0 +1,24 @@
+export const page = { id: "order-stock-model", title: "The data model of the stock" };
+
+## Step 5: Data model
+
+Pantry stores one number for each product, the available quantity. With several warehouses and reservations that last for days, two numbers are necessary.
+
+<Figure name="shop-quantities">The quantities of one product in one warehouse. Only the difference can be promised to new customers.</Figure>
+
+```sql
+CREATE TABLE stock (
+  product_id   text NOT NULL,
+  warehouse_id integer NOT NULL,
+  on_hand      integer NOT NULL CHECK (on_hand >= 0),
+  reserved     integer NOT NULL CHECK (reserved >= 0),
+  PRIMARY KEY (product_id, warehouse_id)
+);
+```
+
+- `on_hand` is the number of units in the building. It changes when goods arrive, leave or are damaged.
+- `reserved` is the number of units promised to orders that have not yet been shipped.
+
+The warehouse staff can count only the first quantity. If the system stored nothing but the available quantity, a count of the shelf could not be compared with it.
+
+A constraint `reserved <= on_hand` appears useful, but would be an error. If 3 of 20 units are damaged while 19 are reserved, the quantity in the building is 17. The constraint would prevent the employee from recording this fact. The condition belongs to the reservation and not to the table.

@@ -1,0 +1,15 @@
+export const page = { id: "order-payment", title: "Authorising the payment" };
+
+The payment follows after the first transaction has been committed, for the reasons given in Section 4.8.
+
+<Figure name="shop-sequence">An order is stored before the payment is authorised. The warehouse is informed only after the confirmation.</Figure>
+
+The second transaction contains three changes:
+
+1. The order changes from `pending` to `confirmed`, on the condition that it is still `pending`.
+2. Its shipments change from `reserved` to `released`.
+3. An event for each shipment is stored in the outbox from Section 9.11.
+
+If the card is declined, the order is cancelled instead, and the quantities are returned with `reserved = reserved - 2`. The same condition on the state ensures that this is performed only once, even if two processes attempt it.
+
+The process is a saga in the sense of Section 10.5. An authorisation can be released without a refund if a later step fails.

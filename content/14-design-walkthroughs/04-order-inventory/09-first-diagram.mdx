@@ -1,0 +1,21 @@
+export const page = { id: "order-first-diagram", title: "The first diagram" };
+
+## Step 6: High-level diagram
+
+The first design is the one that Pantry uses, extended by several warehouses.
+
+<Figure name="shop-first">The first design. All parts use one database, and the warehouses work directly with the service.</Figure>
+
+| Requirement | Result in this design |
+|---|---|
+| Correct stock and orders | Met, since both are changed in one transaction |
+| 2 seconds for an order | Met at 58 orders per second |
+| Orders from several warehouses | A rule for the selection is missing |
+| Sale with 10,000 requests per second | Not met, and other orders are affected |
+| Warehouses can continue to work | Not met, since every step needs a connection to the service |
+
+Three areas need a detailed design:
+
+1. How are the warehouses selected, and how are the units reserved and paid for?
+2. How does the recorded stock remain close to the real one, when goods are shipped, damaged, cancelled or returned?
+3. How is a sale processed without affecting the other customers?

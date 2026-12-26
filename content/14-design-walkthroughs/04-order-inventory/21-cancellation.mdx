@@ -1,0 +1,15 @@
+export const page = { id: "order-cancellation", title: "Cancelling a shipment" };
+
+In Pantry, the warehouse and the customer change the same row, so a conditional update decides whether a cancellation is possible. Here, the parcel may already be packed while the message is still on the way.
+
+<Figure name="shop-cancel">The central system asks the warehouse, because only the warehouse knows whether the parcel has been packed.</Figure>
+
+The decision depends on the state of the shipment.
+
+- **Reserved:** the result of the payment is not known yet. The request is stored, and the shipment is cancelled instead of released when the result arrives.
+- **Released:** the central system sets the state `cancel_requested` and sends a message. The warehouse answers with "cancelled" or "already packed".
+- **Packed or later:** the request is rejected, and the customer can return the parcel after delivery.
+
+The API returns 202 in the second case, and the page displays "cancellation requested". The answer usually arrives within seconds.
+
+The amount for a cancelled shipment is not captured.

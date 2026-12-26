@@ -1,0 +1,16 @@
+export const page = { id: "order-returns", title: "Returns and refunds" };
+
+A return is a new process and not the reversal of the order. The order remains `completed`, and the return has its own record with its own states: `registered`, `received`, `inspected` and `refunded`.
+
+The goods and the money are handled separately. After the inspection, an employee decides whether the product can be sold again. If it can, a movement with the reason `returned` increases `on_hand`. The refund is due in both cases, unless the inspection shows that the customer caused the damage.
+
+A refund must never exceed the amount that was collected, even if two employees process returns for the same shipment at the same time. The table `payments` contains both amounts, and one statement checks and changes them:
+
+```sql
+UPDATE payments SET refunded = refunded + 39.00
+WHERE shipment_id = 5501 AND refunded + 39.00 <= captured;
+```
+
+The refund is then requested from the provider by a worker, with the key `return-301-refund`. The database records the intention first, and the external effect follows. If the worker stops, the request can be repeated safely.
+
+The customer receives the money some days later. The page therefore shows "refund requested" and later "refund sent", with the date of each. This prevents many questions to the support staff.
