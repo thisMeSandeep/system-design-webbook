@@ -1,0 +1,20 @@
+export const page = { id: "non-functional-requirements" };
+export const concept = { title: "Non-functional requirements", depth: "D3" };
+
+Two systems can provide the same feature and still require very different architectures. Consider an application that allows users to upload and view photographs. A version used by ten people in an office can run on a single server, whereas a public service with ten million users requires multiple servers, distributed storage and mechanisms for handling failures.
+
+The difference arises from **non-functional requirements**, which describe how well the system must perform its operations. Functional requirements determine which operations exist, while non-functional requirements strongly influence how many servers, data copies and safeguards are needed to support them.
+
+| Quality | What it describes |
+|---|---|
+| Latency | The time taken to complete a request |
+| Throughput | The number of requests processed per unit of time |
+| Availability | The proportion of time, or of requests, for which the system works |
+| Consistency | Whether readers observe the same, current data |
+| Durability | Whether saved data survives failures |
+| Security | Who can view or change particular data |
+| Cost | The expense of building and operating the system |
+
+These qualities are desirable in almost every system, so a statement such as "the store should be fast and reliable" provides little guidance. A useful requirement specifies the operation, the quality and a measurable target. For example, "95% of product page responses must leave our servers within 200 ms" can be tested and used to compare designs.
+
+The following pages discuss these qualities and then define targets for Pantry.

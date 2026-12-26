@@ -1,0 +1,20 @@
+export const page = { id: "checking-the-data", title: "Checking the data model" };
+
+The data model should be compared with each operation to confirm that the required data is available and to determine how it will be located.
+
+| Operation | Data required | Located by |
+|---|---|---|
+| List products | Products, stock labels | Category |
+| View a product | One product | Product ID |
+| Place an order | Stock, order, order items | Product IDs |
+| View an order | Order, order items | Order ID |
+| List a customer's orders | Orders | Customer, newest first |
+| List orders to be packed | Orders | State, oldest first |
+
+The last two operations were missing from the initial API list, although the requirements state that customers can view their orders and warehouse staff can view paid orders. Comparing the requirements, operations and data model in this way helps to identify such omissions before implementation.
+
+The final column affects the performance of the database. Retrieving one row by its ID is normally fast, but finding the oldest paid orders among millions of rows can be slow unless the database has a suitable index. Chapter 4 explains how indexes work and how to select them.
+
+## Identifying concurrent updates
+
+It is also important to identify operations that modify the same data. Placing and cancelling an order both change the stock, and two customers may order the same product at the same time. Without appropriate control, one update could overwrite the other and leave an incorrect quantity. These operations are therefore suitable subjects for a deep dive.

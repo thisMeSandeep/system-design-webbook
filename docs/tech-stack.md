@@ -1,0 +1,35 @@
+# Tech stack
+
+- **App:** React, TypeScript and Vite. `npm run dev` to write, `npm run build` to publish. The build also makes `dist/notebook.html`, a single file that opens without a server.
+- **Chapters:** MDX (Markdown that can use React components), in `content/`.
+- **Diagrams:** SVG drawn with the shared shapes in `src/figures/kit.tsx`, so they follow the paper theme.
+- **Saved notes:** highlights and pen strokes are stored in the reader's browser, by page id.
+
+## How pages are organised
+
+One file is one page. Folder and file numbers set the order and the numbering.
+
+```
+content/02-request-path/00-opener.mdx            chapter 2 opener
+content/02-request-path/03-dns/01-overview.mdx   2.3, first page
+content/02-request-path/03-dns/02-records.mdx    2.3, second page
+```
+
+Every page exports an id. The opener also exports `chapter`, and the first page of a concept exports `concept`:
+
+```js
+export const page = { id: "dns" };
+export const concept = { title: "DNS", depth: "D1" };
+```
+
+Never change a page id after publishing. Bookmarks, highlights and handwriting depend on it. Files can be renumbered freely.
+
+## What a page can use
+
+- Markdown, including tables and code blocks
+- `<Figure name="dns-lookup">Caption.</Figure>`, with the drawing defined in `src/figures/`
+- `<KeyIdea>`, `<CommonMistakes>`, `<WorkedExample>`, `<Interview>`, `<TryIt>`
+
+Each page should fit without scrolling in a 1440 × 900 window at the default text size. Split it if it does not.
+
+Follow `technical-writing-guidelines.md` for the tone of all chapters.

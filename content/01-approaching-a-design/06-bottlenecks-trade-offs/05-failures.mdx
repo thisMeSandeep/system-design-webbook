@@ -1,0 +1,16 @@
+export const page = { id: "finding-failures", title: "Analysing failures" };
+
+In addition to capacity, we must consider how each component can fail. For every component and connection in the diagram, it is useful to examine three situations: the component is unavailable, it responds slowly, or it processes the same request more than once.
+
+Unavailability is the most obvious of these, but slow responses can be more harmful. When a component is unavailable, requests often fail immediately. When it is slow, requests remain in progress and occupy resources, as we saw when applying Little's law. Duplicate requests occur because a client that receives no response may not know whether the original request was processed, and may therefore send it again.
+
+| Component | Unavailable | Slow | Duplicate request |
+|---|---|---|---|
+| Service instance | The load balancer uses the other instances | It may continue to receive requests | Depends on the operation |
+| Database | The store is unavailable | All operations are delayed | Depends on the operation |
+| Payment provider | Checkout fails, but browsing continues | Checkout requests accumulate without a timeout | The customer may be charged twice |
+| Email queue | Emails are delayed | Emails are delayed | The customer may receive two emails |
+
+The consequences differ in importance. Sending two emails is undesirable but acceptable, whereas charging a customer twice is not. The failure of the database makes the entire store unavailable, so the database is a **single point of failure**.
+
+It is not necessary to eliminate every failure. The team can prevent it, detect it and recover, or accept its consequences, depending on its impact and the cost of prevention.

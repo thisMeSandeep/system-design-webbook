@@ -1,0 +1,21 @@
+export const page = { id: "requirements-to-diagram" };
+export const concept = { title: "From requirements to a diagram", depth: "D3" };
+
+The requirements and estimates provide enough information to begin the design. Before drawing the architecture, we identify the operations that the system must expose and the data needed to support them, since these determine which components are necessary.
+
+## Identifying the operations
+
+Each functional requirement can be converted into one or more API operations. The table below is an initial version, and Chapter 3 discusses API design in detail.
+
+| Requirement | Operation |
+|---|---|
+| List and search products | `GET /products?category=pans` |
+| Open a product page | `GET /products/{id}` |
+| Place an order | `POST /orders` |
+| Follow an order | `GET /orders/{id}` |
+| Cancel an order | `POST /orders/{id}/cancel` |
+| Mark as packed or shipped | `PATCH /orders/{id}` |
+
+These operations define the external interface of the system. Every component in the architecture should support at least one of them, either directly or by meeting a non-functional requirement such as availability.
+
+Comparing the operations with the requirements can also reveal omissions. Pantry's requirements state that a cart remains available on later visits, but none of the listed operations retrieves or updates a cart. Storing the cart only in the browser would make it unavailable when the customer changes devices. We therefore store it on the server, and add `GET /cart` and `PUT /cart`.

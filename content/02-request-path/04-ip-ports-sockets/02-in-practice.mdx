@@ -1,0 +1,20 @@
+export const page = { id: "ip-ports-practice", title: "Private addresses and connection errors" };
+
+Some IP address ranges, including addresses beginning with `10.` or `192.168.`, are reserved for **private networks**. These addresses are not routed on the public internet, and different organisations can use the same ranges internally.
+
+Private addresses help to limit access to internal components. Pantry's load balancer has a public address because customers must be able to reach it. The service instances and database have only private addresses, so a computer on the internet cannot connect to them directly. Access within the private network should still be restricted, because an attacker may compromise another machine on that network.
+
+## Interpreting connection errors
+
+The way in which a connection fails can indicate where the problem is located.
+
+| Result | Likely explanation |
+|---|---|
+| Connection refused immediately | The machine is reachable, but no program is listening on the port |
+| No response before the timeout | A firewall is discarding the traffic, or the machine is unreachable |
+
+A program running in a container can produce the first result if it listens on `127.0.0.1`. This address accepts connections only from within the same container, so requests from other machines are refused even though local tests succeed. Listening on `0.0.0.0` allows the program to accept connections through all of its IPv4 network interfaces.
+
+<KeyIdea>
+When a connection is refused, first check the program and its listening address. When a connection times out, first check the network route and firewall rules.
+</KeyIdea>

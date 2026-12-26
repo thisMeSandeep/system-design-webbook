@@ -1,0 +1,20 @@
+export const page = { id: "http-status-codes", title: "HTTP status codes" };
+
+HTTP status codes are divided into classes, which are identified by the first digit.
+
+| Class | Meaning | Usual client behaviour |
+|---|---|---|
+| 2xx | The request succeeded | Use the response |
+| 3xx | Further action is needed, or a cached copy can be used | Follow the redirect or use the cached copy |
+| 4xx | The request cannot be processed as sent | Correct the request before trying again |
+| 5xx | The server failed to process a request | Possibly retry later |
+
+The distinction between 4xx and 5xx affects monitoring and client behaviour. If Pantry returns 500 for an invalid address, monitoring will report a server failure, and the client may repeat a request that cannot succeed. If it returns 400 during a database outage, the client will incorrectly conclude that the request must be changed.
+
+Some codes are commonly returned by a load balancer or another intermediary:
+
+- **502 Bad Gateway** indicates that the intermediary received an invalid response from the service. It is also commonly returned when the connection to the service fails.
+- **503 Service Unavailable** indicates that the server temporarily cannot process the request, for example because of overload or maintenance.
+- **504 Gateway Timeout** indicates that the service did not respond within the time allowed by the intermediary. It may still be processing the request.
+
+The codes **401 Unauthorized** and **403 Forbidden** also differ. A 401 response indicates that valid credentials are missing, so the client may ask the user to log in. A 403 response normally indicates that the user lacks permission, so logging in again rarely helps.

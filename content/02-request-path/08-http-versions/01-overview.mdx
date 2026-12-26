@@ -1,0 +1,10 @@
+export const page = { id: "http-versions" };
+export const concept = { title: "HTTP/1.1, HTTP/2 and HTTP/3", depth: "D1" };
+
+HTTP/1.1, HTTP/2 and HTTP/3 use the same methods, headers and status codes. They differ mainly in how messages are transferred over the network, which affects how several requests can share a connection.
+
+<Figure name="http-versions">Three responses, A, B and C, sent over one connection. The cross indicates a lost packet.</Figure>
+
+**HTTP/1.1** normally processes one request at a time on each connection. If the server is sending a large image, another request on the same connection must wait. Browsers reduce this problem by opening several connections to each site, commonly up to six, but each connection requires its own setup.
+
+**HTTP/2** divides messages into frames and allows frames from different requests to be interleaved on one connection. Several requests can therefore be in progress at the same time, a feature called **multiplexing**. HTTP/2 also compresses headers.

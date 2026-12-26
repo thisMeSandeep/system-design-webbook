@@ -1,0 +1,13 @@
+export const page = { id: "handler-and-data", title: "Processing the request" };
+
+The handler connects the HTTP interface to the application logic. For a product request, it reads the product ID from the path, calls the product logic, and converts the result into an HTTP response.
+
+<Figure name="read-path">Retrieving a product through a cache and a database.</Figure>
+
+The product logic applies the business rules, such as hiding a withdrawn product from everyone except customers who bought it. It also checks the cache before querying the database. If the product is in the cache, the result is a **cache hit**. Otherwise it is a **cache miss**, and the service queries the database and stores a copy in the cache. Pantry does not have a cache until Chapter 6.
+
+## Separating responsibilities
+
+These operations could be written in one function, which may be acceptable in a small service. Separating them makes changes easier to manage as the service grows. A change to the API format should mainly affect the handler, whereas a change to product visibility belongs in the product logic. Introducing a cache should primarily affect the code that retrieves data.
+
+Separation also makes it easier to measure each operation. If a request takes 900 ms and the database query accounts for 850 ms of that time, the query is a useful starting point for the investigation.

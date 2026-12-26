@@ -1,0 +1,13 @@
+export const page = { id: "http-versions-practice", title: "Selecting an HTTP version" };
+
+Different parts of the request path can use different versions of HTTP, because the load balancer creates a separate connection to the service.
+
+**Between customers and the load balancer or CDN**, it is useful to support all three versions. A browser can then select the most recent version that it and the network support. The older versions must remain available, because some networks block UDP traffic and therefore prevent the use of HTTP/3. The benefits of HTTP/3 are generally greatest on networks with higher packet loss, such as some mobile connections.
+
+**Between the load balancer and the service**, HTTP/1.1 with persistent connections is often sufficient. The distance is short, packet loss is usually low, and a pool of connections allows several requests to be processed concurrently.
+
+**Between internal services**, HTTP/2 is commonly used through gRPC. Since HTTP/2 can send many requests over one long-lived connection, a load balancer that distributes connections rather than requests may send all of them to the same instance. In this case, a load balancer that understands HTTP/2 and distributes individual requests is required.
+
+<KeyIdea>
+Newer HTTP versions change how messages are transferred, while the meaning of methods, headers and status codes remains the same.
+</KeyIdea>

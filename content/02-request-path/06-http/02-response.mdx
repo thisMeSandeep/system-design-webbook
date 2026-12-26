@@ -1,0 +1,24 @@
+export const page = { id: "http-response", title: "HTTP responses" };
+
+An HTTP response has a similar structure to a request, but its first line contains a status code instead of a method and path.
+
+```http
+HTTP/1.1 201 Created
+Content-Type: application/json
+Location: /orders/8812
+Content-Length: 31
+
+{"id":"8812","state":"pending"}
+```
+
+The status code describes the result in a standard form that can be interpreted without examining the body. Browsers, load balancers, monitoring systems and client libraries use it to determine how to handle the response. The body can provide additional details for the application.
+
+The status code should therefore agree with the body. The following response reports success in its status code, although the operation failed:
+
+```http
+HTTP/1.1 200 OK
+
+{"success": false, "error": "out of stock"}
+```
+
+A monitoring system would count this response as successful, and a client library might not run its error-handling code. A cache could also store the response and reuse it for later requests, if the request method and headers permit caching.

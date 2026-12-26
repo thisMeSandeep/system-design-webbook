@@ -1,0 +1,11 @@
+export const page = { id: "request-path" };
+export const chapter = {
+  title: "The request path",
+  question: "What happens between a client and a server?",
+};
+
+In Chapter 1, the connection between the browser and the Pantry service was represented by a single arrow. This chapter examines the operations that take place along that connection.
+
+When a customer opens a product page, the browser resolves the domain name to an IP address, establishes a connection, negotiates encryption and sends an HTTP request. The request passes through a load balancer to one of the service instances, which retrieves the product from the database and returns a response. Under normal conditions, the entire process may take only about a tenth of a second.
+
+Understanding these stages is useful when investigating failures and performance problems, because each stage can fail in different ways and produce different symptoms. By the end of this chapter, you should be able to use those symptoms to identify the stage that is most likely to be responsible.

@@ -1,0 +1,9 @@
+export const page = { id: "request-time-budget", title: "Measuring the parts of a request" };
+
+The total response time is easier to analyse when it is divided into its parts. In the following example, a message takes 40 ms to travel in each direction between the customer and our servers, and the connection has already been established.
+
+<Figure name="request-timeline">The time spent in each part of a product request with a total duration of 130 ms.</Figure>
+
+Network communication accounts for 80 ms of the total, and processing within our system accounts for the remaining 50 ms. The database query takes 28 ms, which is more than half of the processing time.
+
+These measurements help to estimate the benefit of an optimisation. Halving the time spent in middleware would reduce the total by only 1.5 ms, which the customer is unlikely to notice. Serving the product from a cache would remove most of the 28 ms database query. Serving the response from a location closer to the customer could reduce the 80 ms of network time, which is the largest part of the total.

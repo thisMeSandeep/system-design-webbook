@@ -1,0 +1,13 @@
+export const page = { id: "traffic-peaks", title: "Peak traffic" };
+
+An average assumes that traffic is distributed evenly throughout the day. In practice, traffic to a store is low at night and increases when customers are most active, often in the evening. A system sized only for the average rate would be overloaded during these periods.
+
+<Figure name="traffic-day">Estimated traffic during a day, compared with the daily average.</Figure>
+
+When measurements are not available, the peak can be estimated by multiplying the average by a peak factor. Values between 2 and 10 are commonly used, depending on the application. Services with users in many time zones tend to have a more even distribution, while a service that operates in one country usually has a more pronounced peak. Pantry serves one country, so we assume a factor of 5.
+
+<WorkedExample>
+86.8 × 5 ≈ **434 reads per second** at the evening peak.
+</WorkedExample>
+
+Some events produce traffic well above the normal daily peak. For an online store, a major sale is an obvious example. It may not be economical to maintain enough capacity for a sale throughout the year, but such events should be identified in advance so that additional capacity can be provided when required.

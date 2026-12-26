@@ -1,0 +1,18 @@
+export const page = { id: "design-process" };
+export const concept = { title: "The design process", depth: "D3" };
+
+Suppose two engineers are each asked to design an online store. The first begins by drawing a load balancer, several services, a cache and a message queue. The diagram looks complete, but when someone asks how many orders the store must handle each day, there is no answer. Without that information, nobody can determine whether the architecture is appropriate, excessive for the expected traffic, or likely to fail during a busy evening.
+
+The second engineer first establishes who will use the store, which operations are most important, and how much traffic to expect. The resulting diagram appears later and contains fewer components, but the purpose of each component can be explained by referring to a requirement or an estimate.
+
+Both engineers may have the same technical knowledge, but the second design is easier to evaluate because the problem was defined before the solution was chosen.
+
+## Why the order matters
+
+Each component in an architecture addresses a particular requirement. A second application server, for example, allows the system to continue operating when one server fails. If a component is added before its requirement has been identified, it is difficult to judge whether it is necessary or can later be removed.
+
+A defined sequence also reduces the risk of overlooking part of the problem. Engineers naturally spend more time on the areas that they find familiar or interesting, and a fixed set of steps ensures that each area receives some attention.
+
+<KeyIdea>
+Every component in a design should be traceable to a requirement, an estimate or a known risk.
+</KeyIdea>

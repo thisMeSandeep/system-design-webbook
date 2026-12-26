@@ -1,0 +1,11 @@
+export const page = { id: "improving-availability", title: "Improving availability" };
+
+One approach is **redundancy**, in which several copies of a component are available and any one of them can serve the request. With two independent copies, the request fails only when both are unavailable.
+
+<WorkedExample>
+0.001 × 0.001 = 0.000001, which gives a theoretical availability of **99.9999%**.
+</WorkedExample>
+
+In practice, the improvement is smaller because failures are often related. Two copies may run in the same data centre, use the same incorrect configuration or contain the same software defect.
+
+Another approach is to reduce the number of components required to complete a request. If confirmation emails are sent separately, an order can still succeed while the email service is unavailable. This does not make the email service more reliable, but it prevents its failures from affecting checkout.

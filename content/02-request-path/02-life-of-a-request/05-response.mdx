@@ -1,0 +1,15 @@
+export const page = { id: "building-the-response", title: "Constructing the response" };
+
+The product returned by the application logic is an object in the memory of the service. Before it can be sent to the browser, it must be converted into a sequence of bytes. This conversion is called **serialisation**, and many APIs use JSON as the resulting format.
+
+The service should explicitly select the fields included in the response. If it serialises the complete database object, the response may expose internal information such as the purchase price or the supplier. A field added to the database later would also become public automatically.
+
+Response size should be considered as well. A list of 50 products does not usually need the full description of each one. Including the descriptions increases the processing performed by the server and the amount of data that the client must download, even though the page does not display them.
+
+The service then adds a status code and headers, and may compress the response body. JSON often compresses well because its field names and other text patterns are repeated.
+
+## Work performed after the response
+
+Once the response has been produced, middleware can record the operation, status code, duration and request ID. Some services also perform additional tasks after sending the response, such as updating a view counter.
+
+This approach is suitable only when losing the task is acceptable. If the service instance stops after sending the response but before completing the task, the work may be lost without notifying the customer. A small error in a view counter may be tolerable, but Pantry's confirmation emails must be sent reliably, and we therefore place them on a queue.

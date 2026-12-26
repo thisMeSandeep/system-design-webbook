@@ -1,0 +1,11 @@
+export const page = { id: "availability-chain", title: "Dependencies and redundancy" };
+
+When a request requires several components and all of them must work, the availability of the request is lower than that of any individual component. If failures are independent, the combined availability is the product of the individual values.
+
+<Figure name="availability-chain">A checkout request that depends on five components, each with 99.9% availability.</Figure>
+
+<WorkedExample>
+0.999 × 0.999 × 0.999 × 0.999 × 0.999 ≈ **0.995**
+
+The combined availability is about 99.5%, which corresponds to almost 44 hours of downtime per year. Each component alone would be unavailable for less than nine hours.
+</WorkedExample>

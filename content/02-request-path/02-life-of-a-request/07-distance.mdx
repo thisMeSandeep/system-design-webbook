@@ -1,0 +1,13 @@
+export const page = { id: "distance", title: "The effect of distance" };
+
+Light travels through optical fibre at approximately 200,000 km per second, or 200 km per millisecond. A message sent over a distance of 6,000 km therefore requires at least 30 ms in each direction, and the actual time is usually higher because network routes are not perfectly direct.
+
+Increasing the processing speed of the server does not reduce this delay. Instead, the response can be served from a closer location, or the application can reduce the number of **round trips**, where one round trip consists of a message to the server and the corresponding response.
+
+<WorkedExample>
+A page requires five requests. Each has a round-trip time of 80 ms and a processing time of 50 ms.
+
+Sequential requests: 5 × (80 + 50) = **650 ms**.
+
+Concurrent requests: 80 + 50 = **130 ms**, provided that the server can process them at the same time.
+</WorkedExample>

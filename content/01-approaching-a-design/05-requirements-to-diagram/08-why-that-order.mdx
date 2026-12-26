@@ -1,0 +1,18 @@
+export const page = { id: "order-of-steps", title: "Analysing the order of steps" };
+
+The stock is reserved before the customer is charged. If the charge were made first, two customers might both pay for the last available item, and one of them would require a refund. Reserving the stock first avoids this situation. If the payment then fails, the service can release the reservation, although the item is unavailable to other customers in the meantime.
+
+A failure between steps 3 and 4 is more difficult to handle. The payment provider has charged the customer, but the database still contains a pending order. A background job can resolve this inconsistency by finding old pending orders and requesting their payment status from the provider.
+
+## Examining failures after each step
+
+The same analysis can be applied to the entire flow by considering the state of the system if the service stops after each step.
+
+| Last completed step | Resulting state | Recovery |
+|---|---|---|
+| 1. Request received | No order exists | The customer submits the order again |
+| 2. Stock reserved | Items are reserved without a payment | Release the reservation after 15 minutes |
+| 3. Customer charged | Payment exists, but the order is pending | Check the payment status and mark the order as paid |
+| 4. Order marked as paid | The order is complete, but the browser shows an error | The customer finds the order in their order list |
+
+Each case requires a defined recovery procedure, which may be automatic or manual depending on its frequency and impact. This analysis is an important part of the design, because a diagram of the successful flow does not show the incomplete states that failures can produce.

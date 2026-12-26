@@ -1,0 +1,17 @@
+export const page = { id: "http-large-bodies", title: "Handling large request and response bodies" };
+
+Most API requests and responses contain only a few kilobytes and can be held completely in memory. This approach becomes unsuitable for large files. If several clients upload 500 MB files at the same time, reading each file into memory may cause the instance to run out of memory and stop, which also interrupts the other requests that it is processing.
+
+Several techniques can be used to handle large bodies.
+
+**Limit the accepted size.** The service should define a maximum size for each operation and return **413 Content Too Large** when it is exceeded. Applying a limit at the reverse proxy as well allows oversized requests to be rejected before they reach the service.
+
+**Process the body as a stream.** The service can process a small part of the body at a time, and send a large report as its rows are retrieved from the database. Memory use then remains relatively constant as the total size increases.
+
+**Transfer files directly to object storage.** The service can provide the browser with a temporary URL that permits an upload to object storage. The service processes only the request for the URL, and the file does not pass through it.
+
+A slow client can also occupy resources while it receives a large response. A reverse proxy can store the response and send it to the client, which releases the service instance sooner. Section 2.10 discusses this function.
+
+<Interview>
+When describing an API operation, include its main error responses. For example, an order request may return 201 when the order is created, 409 when an item is no longer available, and 422 when the submitted data is invalid.
+</Interview>

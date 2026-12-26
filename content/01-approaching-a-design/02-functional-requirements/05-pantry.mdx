@@ -1,0 +1,24 @@
+export const page = { id: "functional-requirements-pantry", title: "Pantry's functional requirements" };
+
+The rest of the design is based on the following requirements.
+
+1. A customer can list products by category, search for products by name and view a product page.
+2. A customer can maintain a cart that remains available on later visits.
+3. A customer can order the items in the cart and pay by card through an external provider.
+4. An item that is out of stock cannot be ordered.
+5. A customer can view the state of their orders, and cancel an order until it is packed.
+6. Warehouse staff can view paid orders and mark them as packed or shipped.
+7. A customer receives an email when an order is paid and when it is shipped.
+
+**Out of scope:** reviews, recommendations, returns, other sellers and multiple currencies.
+
+**Assumptions:** every customer has an account, and every product belongs to Pantry.
+
+<CommonMistakes>
+- Expressing a design decision as a requirement. "Orders are placed in a queue" describes a solution, whereas "checkout does not wait for the email to be sent" describes the underlying requirement.
+- Giving every feature the same priority. Identify the few flows that matter most, since they receive the most attention in the design.
+</CommonMistakes>
+
+<Interview>
+Before proceeding, summarise the requirements and ask whether anything should be added or removed.
+</Interview>

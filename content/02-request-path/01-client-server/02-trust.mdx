@@ -1,0 +1,24 @@
+export const page = { id: "client-server-trust", title: "Trust and validation" };
+
+Server code runs on infrastructure that we control, whereas client code runs on a device controlled by the user. The user can modify the client or send requests without using it at all. The server must therefore treat all data received from a client as untrusted.
+
+Suppose the Pantry checkout page sends the following request:
+
+```json
+{ "product": "pan-28", "quantity": 1, "price": 39.00 }
+```
+
+The page normally supplies the correct `price`, but a user can create a request with a different value, such as 1.00. If the server uses it, the customer pays the wrong amount. The server must instead retrieve the current price from its own database.
+
+| Responsibility | Client | Server |
+|---|---|---|
+| Display the page | Yes | |
+| Check the format of form fields | Yes, for immediate feedback | Yes, before processing |
+| Determine prices and permissions | No | Yes |
+| Maintain the authoritative data | No | Yes |
+
+Form fields are validated in both places for different reasons. Validation in the browser gives the customer immediate feedback, whereas validation on the server protects the data from invalid requests, including those sent by modified or outdated clients.
+
+<KeyIdea>
+Client-side validation improves the user experience, but the server must enforce every rule that affects security or data correctness.
+</KeyIdea>

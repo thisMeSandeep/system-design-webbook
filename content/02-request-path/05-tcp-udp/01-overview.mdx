@@ -1,0 +1,20 @@
+export const page = { id: "tcp-udp" };
+export const concept = { title: "TCP vs UDP", depth: "D2" };
+
+The internet transfers data in small units called **packets**. The Internet Protocol attempts to deliver each packet to its destination, but it does not guarantee delivery. Packets may be lost, duplicated or received in a different order from the one in which they were sent.
+
+A web page may require hundreds of packets, and the browser needs all of the data in the correct order. An additional protocol is therefore used above IP. The two most widely used options are TCP and UDP.
+
+**TCP** provides a reliable, ordered stream of bytes between two programs. It establishes a connection, detects missing data and retransmits it when necessary. If the connection fails permanently, the application receives an error.
+
+**UDP** sends individual messages without establishing a connection. It does not retransmit lost messages, preserve their order or inform the sender whether they were delivered.
+
+| | TCP | UDP |
+|---|---|---|
+| Before sending data | One round trip to establish a connection | No connection required |
+| Lost data | Retransmitted | Not retransmitted |
+| Order | Preserved | Not guaranteed |
+| Data format | Stream of bytes | Separate messages |
+| Sending rate | Adjusted to network conditions | Controlled by the application |
+
+UDP avoids some of the delays associated with TCP, but this does not make every application that uses it faster. If the application requires reliable delivery, it must implement this itself or use another protocol that provides it.

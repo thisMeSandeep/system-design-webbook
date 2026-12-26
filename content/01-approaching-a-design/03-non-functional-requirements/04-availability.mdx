@@ -1,0 +1,19 @@
+export const page = { id: "availability", title: "Availability" };
+
+**Availability** describes how much of the time a system is able to perform its function. Because it is usually expressed as a percentage close to 100, the practical difference between two targets is easier to understand when converted into downtime.
+
+| Availability | Downtime per year | Downtime per 30 days |
+|---|---|---|
+| 99% | 3.7 days | 7.2 hours |
+| 99.9% | 8.8 hours | 43 minutes |
+| 99.99% | 53 minutes | 4.3 minutes |
+
+At 99%, an engineer may have enough time to notice a failure and correct it manually. At 99.99%, only about four minutes of downtime are permitted each month, so most failures must be detected and handled automatically. Higher targets therefore require additional infrastructure and engineering effort.
+
+## Defining unavailability
+
+An availability target is meaningful only when it is clear what is being measured. If Pantry's product pages work but customers cannot pay, the servers are running even though the store is failing at one of its main purposes.
+
+It is therefore useful to measure the proportion of **successful requests** for each important flow, such as the percentage of checkouts that complete without a server error. This measurement captures partial failures and gives greater weight to outages during busy periods, when more requests are affected.
+
+The definition should also state how slow responses are treated. A page that takes 30 seconds may eventually succeed, but most customers will have left by then. Many teams therefore count responses that exceed a specified time limit as failures. Planned maintenance should also be considered explicitly, because customers are affected whether or not the downtime was scheduled.

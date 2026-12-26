@@ -1,0 +1,18 @@
+export const page = { id: "stating-trade-offs", title: "Documenting trade-offs" };
+
+A **trade-off** is a decision in which improving one aspect of a system reduces or limits another. Most architectural decisions involve trade-offs, so an explanation of a decision should include its disadvantages as well as its benefits.
+
+A complete explanation usually contains four parts, which the following example illustrates.
+
+1. **Decision.** We use one relational database for products, stock and orders.
+2. **Reason.** Reserving stock and creating an order must succeed or fail together, and a transaction in one database provides this guarantee.
+3. **Cost.** The database is a single point of failure and is expected to be the first bottleneck.
+4. **Condition for review.** If the peak exceeds 450 requests per second, we will introduce a cache for product reads.
+
+A shorter statement, such as "we use a relational database because it is reliable", does not identify the requirement that influenced the decision or the limitations that it introduces. Other engineers would therefore find it difficult to evaluate.
+
+The condition for review is frequently omitted, although it is useful when the system changes. Architectural decisions depend on factors such as traffic, team size and infrastructure cost. Recording these factors allows engineers to recognise when the original reasoning no longer applies.
+
+<KeyIdea>
+The best option often depends on the circumstances. A useful explanation states which circumstances matter, and which option they support in the current design.
+</KeyIdea>

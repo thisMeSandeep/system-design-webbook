@@ -1,0 +1,13 @@
+export const page = { id: "design-process-loop", title: "Revisiting earlier steps" };
+
+Although the steps are listed in sequence, information discovered in a later step often requires a change to an earlier decision.
+
+<Figure name="design-loop">The design process, with dashed arrows showing how later findings lead to revisions.</Figure>
+
+The following examples, taken from the design of Pantry, show how this happens in practice.
+
+- **The diagram may reveal a problem in an API.** The order page needs product names as well as order items. Including the names in the order response avoids a separate request for each product.
+- **An estimate may change a requirement.** Suppose we intended to retain every version of every product image. If the storage estimate shows that this is expensive, we may agree to retain only the latest version.
+- **A failure scenario may change the data model.** If a payment succeeds but the service stops before recording it, the system needs a way to represent an unfinished order. We therefore add a "pending" state.
+
+Such changes require little effort while the design exists only on paper. Discovering the third problem after launch would require a schema change and a data correction in a database that is already serving customers.

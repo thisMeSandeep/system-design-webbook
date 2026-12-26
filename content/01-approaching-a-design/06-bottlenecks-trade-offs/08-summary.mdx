@@ -1,0 +1,12 @@
+export const page = { id: "chapter-1-summary", title: "Chapter summary" };
+
+This chapter developed an initial design for an online store. We identified the users and their requirements, defined the scope, and specified measurable targets for the most important flows. The capacity estimates showed that Pantry receives many more reads than orders, that its order volume is modest, and that images account for most of its network traffic. We used these results to extend a minimal architecture with a CDN, object storage, multiple service instances, a load balancer and an email queue. Finally, we identified the database as the first bottleneck, examined several failure scenarios and recorded the trade-offs behind the main decisions.
+
+The diagrams in this chapter represent communication between components as simple arrows. In practice, each request involves name resolution, network connections, encryption and several intermediate systems, any of which can introduce delays or failures. Chapter 2 follows a request through these stages.
+
+<TryIt>
+1. Pantry plans to operate in a second country that uses a different currency. Identify the requirements, estimates and components that would need to change.
+2. A sale is expected to produce twenty times the normal traffic for one hour. Determine which component would reach its limit first, and suggest measures to take before and during the sale.
+3. For a system that you work on, create a table showing the effect of each component being unavailable, being slow or processing a request twice.
+4. Select a past design decision made by your team. Describe the decision, its reason, its cost and the condition under which it should be reviewed.
+</TryIt>

@@ -1,0 +1,21 @@
+export const page = { id: "http-stateless", title: "Stateless communication" };
+
+HTTP is a **stateless** protocol, which means that each request can be interpreted without relying on previous requests. If a customer logs in and then opens the cart, HTTP itself does not associate the second request with the login.
+
+Applications provide this association by including information with each request. The browser may send a session identifier in a cookie, or another client may send credentials in the `Authorization` header. The service verifies this information and retrieves any additional data from shared storage.
+
+This property makes it easier to operate several service instances. If each request contains the necessary identification and all persistent data is held in shared storage, any instance can process it. When one instance fails, the load balancer can direct later requests to another.
+
+## State stored in one instance
+
+An application can lose this advantage if it stores customer data in the memory of a service instance. Suppose Pantry stores carts in this way while operating four instances:
+
+1. A customer adds a pan, and the request is processed by instance 2.
+2. The customer opens the cart, but the request is processed by instance 4, which has no record of the pan.
+3. A later request returns to instance 2, and the pan appears again.
+
+This problem may not occur during development, where only one instance is running. The cart should be kept in a database or shared cache that all instances can access. Chapter 7 discusses this approach in more detail.
+
+<KeyIdea>
+Data that customers expect to persist should not exist only in the memory of one service instance.
+</KeyIdea>

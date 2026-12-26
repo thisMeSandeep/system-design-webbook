@@ -1,0 +1,16 @@
+export const page = { id: "request-failures", title: "Failures along the request path" };
+
+A request can fail at any stage, and the resulting symptoms often provide information about where the failure occurred.
+
+| Location | What the customer observes | What the logs contain |
+|---|---|---|
+| DNS | "Server not found" | No request |
+| Connection | A timeout or "connection refused" | No request |
+| TLS | A certificate warning | No request, or a handshake error |
+| Load balancer has no healthy instance | 502 or 503 | Errors at the load balancer only |
+| Slow service | 504 | A request that may complete after the client has received the error |
+| Application error | 500 | An error with a request ID |
+
+In the first four cases, the service log may contain no useful information because the request never reached the application. The absence of errors in the service log does not therefore confirm that the system is available to customers.
+
+External monitoring helps to detect these failures. A monitoring system in another location sends requests to the public address at regular intervals and verifies the responses. Because these requests use the same path as customer traffic, they can reveal problems with DNS, certificates and load balancers that internal monitoring may not detect.

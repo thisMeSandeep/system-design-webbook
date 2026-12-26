@@ -1,0 +1,11 @@
+export const page = { id: "how-tcp-works", title: "Reliable delivery in TCP" };
+
+TCP establishes a connection using a **three-way handshake**. The client and server exchange messages to confirm that both are ready to communicate and to agree on the initial sequence numbers. These numbers identify the position of each byte in the stream.
+
+As data arrives, the receiver sends acknowledgements that indicate how much of the stream it has received without gaps.
+
+<Figure name="tcp-exchange">Establishing a TCP connection, sending data and retransmitting a lost segment.</Figure>
+
+TCP divides the stream into units called **segments**. If a segment is lost, the sender detects this either because an acknowledgement does not arrive within the expected time, or because repeated acknowledgements indicate a gap. It then sends the missing segment again.
+
+Segments that arrive after the missing one are held by the receiver until the gap has been filled, because TCP must deliver the data in order. The application observes only a delay while the missing data is recovered.

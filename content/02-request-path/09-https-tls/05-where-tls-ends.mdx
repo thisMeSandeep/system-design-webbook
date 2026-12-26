@@ -1,0 +1,17 @@
+export const page = { id: "where-tls-ends", title: "TLS termination" };
+
+In Pantry, the browser establishes its TLS connection with the load balancer. The load balancer holds the certificate, decrypts the request and forwards it to a service instance, a process called **TLS termination**. This allows certificates to be managed in one place, and allows the load balancer to use the path and headers when routing the request.
+
+The communication between the load balancer and the service must be considered separately. There are three common options.
+
+- **Unencrypted HTTP.** This is simple to configure, but anyone who gains access to the internal network may be able to read the traffic.
+- **A second TLS connection.** The load balancer encrypts the request again, which protects internal traffic but requires additional certificates.
+- **Mutual TLS.** Both sides present certificates, so each can verify the identity of the other. This is often used for communication between services in larger systems.
+
+Encryption is recommended for internal traffic that contains personal or payment data. Connection reuse limits its performance cost, because a handshake is required only when a new connection is established.
+
+<CommonMistakes>
+- Disabling certificate verification to resolve a connection error. The traffic remains encrypted, but the identity of the server is no longer verified.
+- Relying only on a redirect from HTTP to HTTPS, which leaves the first request unprotected. The `Strict-Transport-Security` header instructs browsers to use HTTPS directly on later visits.
+- Including secrets in URLs, which may be recorded in server logs and browser history.
+</CommonMistakes>

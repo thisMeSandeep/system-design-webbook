@@ -1,0 +1,21 @@
+export const page = { id: "bandwidth-estimate", title: "Bandwidth" };
+
+**Bandwidth** describes the amount of data transferred per unit of time. It can be estimated by multiplying the number of responses by their average size. We assume that a product page contains 5 KB of product data and 600 KB of images.
+
+<WorkedExample>
+500,000 visitors × 10 product pages = 5 million page views a day.
+
+5,000,000 × 600 KB = 3,000 GB, or **3 TB of images a day**.
+
+3 TB ÷ 86,400 s ≈ 35 MB per second. In bits: 35 × 8 ≈ **280 Mbit/s** on average, and about **1.4 Gbit/s** at the peak.
+
+The page data by itself: 5,000,000 × 5 KB = **25 GB a day**.
+</WorkedExample>
+
+Images account for more than 99% of this traffic. If Pantry's application servers delivered them, most of the servers' network capacity would be used to transfer files that rarely change, leaving less capacity for processing requests.
+
+This estimate supports the use of a content delivery network, or CDN, which stores copies of files on servers in many locations and delivers them to nearby users. Chapter 6 explains how a CDN works and how its cached files are updated.
+
+## Bits and bytes
+
+Network capacity is usually expressed in bits per second, whereas file sizes are expressed in bytes. Since one byte contains eight bits, a transfer rate in bytes per second must be multiplied by eight before it is compared with the capacity of a network connection. Omitting this conversion is a common error, and it underestimates the required capacity by a factor of eight.

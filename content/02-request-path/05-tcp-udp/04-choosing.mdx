@@ -1,0 +1,14 @@
+export const page = { id: "choosing-tcp-udp", title: "Selecting TCP or UDP" };
+
+The choice between TCP and UDP depends mainly on whether the application needs all of the data, and whether delayed data remains useful.
+
+A web page, an order or a database result must be received completely, so a short delay for retransmission is preferable to missing data. TCP is suitable in these cases. In practice, the choice is often made by the protocol or library that the application uses, such as HTTP or a database driver.
+
+Real-time audio has different requirements. If 20 ms of audio arrives half a second late, playing it would interrupt the conversation more than omitting it. TCP would also delay the audio that follows until the missing data had been recovered. UDP allows the application to continue with the most recent data.
+
+| Application | Protocol | Reason |
+|---|---|---|
+| Web pages, APIs, databases | TCP | All data must be received in order |
+| Voice, video calls, real-time games | UDP | Delayed data may no longer be useful |
+| DNS queries | Usually UDP | Messages are small and can be repeated |
+| HTTP/3 | UDP | QUIC provides reliability above UDP |

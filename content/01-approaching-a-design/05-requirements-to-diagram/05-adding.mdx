@@ -1,0 +1,12 @@
+export const page = { id: "adding-components", title: "Extending the design" };
+
+<Figure name="pantry-design">The architecture of Pantry after addressing the limitations of the initial design.</Figure>
+
+| Limitation | Addition | Cost |
+|---|---|---|
+| Images dominate the traffic | Object storage and a CDN | Images are managed separately from product data |
+| One instance cannot handle the peak | Four service instances | Instances cannot rely on data in local memory |
+| Requests must be distributed | A load balancer | An additional component that can fail |
+| Checkout waits for the email | A queue and a worker | Emails may be delayed or sent twice |
+
+Each addition resolves a specific limitation but also introduces a cost. The queue, for example, allows checkout to complete without waiting for the email. However, the worker must now be deployed and monitored separately, and an order may succeed even though its confirmation email is never sent.

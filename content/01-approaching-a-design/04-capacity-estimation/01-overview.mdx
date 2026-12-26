@@ -1,0 +1,23 @@
+export const page = { id: "capacity-estimation" };
+export const concept = { title: "Capacity estimation", depth: "D3" };
+
+Decisions about servers, databases and caches depend on the amount of traffic and data that the system must handle. **Capacity estimation** provides approximate values for these quantities, using a small number of assumptions and simple calculations.
+
+The purpose is to establish the order of magnitude rather than an exact value. It is important to know whether the system needs one server or fifty, but the difference between seven and eight rarely affects the initial architecture. An estimate that is wrong by a factor of two is often still useful, whereas an error by a factor of one hundred may lead to an unsuitable design.
+
+## Converting daily traffic
+
+A day contains 86,400 seconds. Rounding this value to 100,000 makes it possible to estimate average request rates without a calculator.
+
+| Requests per day | Average requests per second |
+|---|---|
+| 100,000 | about 1 |
+| 1 million | about 12 |
+| 100 million | about 1,200 |
+| 1 billion | about 12,000 |
+
+One million requests per day corresponds to an average of only about 12 requests per second. For many applications, a single server can process this load, although traffic during busy periods will be higher.
+
+## Quantities to estimate
+
+We estimate requests per second, storage, bandwidth and the number of servers. The assumptions should be recorded with the results, so that other engineers can review and correct them.

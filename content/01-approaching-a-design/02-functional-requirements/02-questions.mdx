@@ -1,0 +1,18 @@
+export const page = { id: "functional-requirements-questions", title: "Choosing which questions to ask" };
+
+Because the time available for discussion is limited, prioritise questions whose answers would change the design. One way to evaluate a question is to consider its two most likely answers. If both would result in the same architecture, the question can usually be deferred.
+
+| Question | If yes | If no |
+|---|---|---|
+| Can we sell an item that is out of stock? | Accept the order and restock later | Check and reserve stock during checkout |
+| Do we process card payments ourselves? | Our servers must meet strict security standards | We depend on an external provider and must handle its failures |
+| Can customers order without an account? | Orders need another method of identification | Every order belongs to a customer |
+| Can other companies sell products? | The design needs ownership, payouts and dispute handling | There is one catalogue with one owner |
+
+By comparison, the colour of a button has no effect on the architecture, and the choice of programming language rarely affects a high-level design.
+
+## Ask about exceptional situations
+
+Stakeholders usually describe the normal behaviour of a system and may not mention exceptions unless they are asked. For Pantry, useful questions include what should happen when the payment provider takes two minutes to respond, when a customer submits the same order twice, or when an item is damaged after it has been sold.
+
+These situations do not need complete solutions at this stage. However, each may require an additional state, field or operation, so it is important to establish whether the system is expected to handle them.

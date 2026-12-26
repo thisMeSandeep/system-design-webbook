@@ -1,0 +1,20 @@
+export const page = { id: "slow-requests", title: "The effect of slow requests" };
+
+A delay that affects 1% of requests may appear insignificant. However, a page often depends on several requests and cannot be completed until the slowest of them has finished. The following table assumes that each call independently has a 1% chance of being slow.
+
+| Calls needed for one page | Probability that at least one is slow |
+|---|---|
+| 1 | 1% |
+| 5 | 1 − 0.99⁵ ≈ 5% |
+| 20 | 1 − 0.99²⁰ ≈ 18% |
+| 100 | 1 − 0.99¹⁰⁰ ≈ 63% |
+
+As the number of calls increases, a delay that is rare in each service becomes common for the user.
+
+Slow requests may also be concentrated among particular users. For example, customers with long order histories require more data to be processed, so frequent customers may experience slower responses than new ones.
+
+## Choosing a percentile
+
+The p50 value describes a typical request. Targets are commonly based on p95 or p99, because these represent slower requests without being determined by a single extreme measurement. The maximum can be useful when investigating a problem, but it is usually too sensitive to isolated events to serve as a target.
+
+Percentiles from different servers cannot be combined by averaging them. If two servers report p99 values of 100 ms and 900 ms, the combined p99 is not necessarily 500 ms, because it depends on the distribution and number of requests on each server. It must be calculated from the individual measurements, or approximated from histograms that record how many requests fall into each latency range.

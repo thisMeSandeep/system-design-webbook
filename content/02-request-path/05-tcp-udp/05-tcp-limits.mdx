@@ -1,0 +1,8 @@
+export const page = { id: "tcp-limits", title: "The limits of reliable delivery" };
+
+A TCP acknowledgement confirms that data reached the receiving system. It does not confirm that the application read the data or completed the requested operation. The server could receive an order and fail before saving it. The application must therefore send its own response, such as an HTTP response, to confirm the result.
+
+<CommonMistakes>
+- Interpreting a TCP acknowledgement as confirmation that a request was processed.
+- Assuming that one write by the sender corresponds to one read by the receiver. TCP provides a byte stream, so the application protocol must define where each message ends.
+</CommonMistakes>

@@ -1,0 +1,7 @@
+export const page = { id: "middleware", title: "Middleware and routing" };
+
+After reaching a service instance, a request usually passes through several operations that are not specific to products. The service may assign an identifier to the request, record it in a log, authenticate the user and check whether the user has exceeded a request limit.
+
+Because most API operations require the same processing, web frameworks commonly implement it as **middleware**. Middleware functions run in sequence, and each one can either pass the request to the next function or return a response immediately.
+
+<Figure name="pipeline">A request passes through shared middleware before it reaches the handler.</Figure>

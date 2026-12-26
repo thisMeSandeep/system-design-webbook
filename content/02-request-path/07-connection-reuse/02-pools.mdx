@@ -1,0 +1,13 @@
+export const page = { id: "connection-pools", title: "Connection pools" };
+
+Browsers reuse connections automatically, but backend applications may need configuration. A service normally maintains a **connection pool**, which is a set of open connections to one destination. Each request borrows a connection and returns it after use.
+
+<Figure name="connection-pool">Requests share three connections. A fourth request waits until one becomes available.</Figure>
+
+A common error is to create a new HTTP client object for every call. In many libraries, each client has its own pool, so connections cannot be reused between calls. The client should be created once, when the service starts, and shared.
+
+## Selecting the pool size
+
+Little's law, introduced in Chapter 1, provides an initial estimate. If one service instance makes 20 calls per second to the payment provider and each call takes 0.3 seconds, an average of 20 × 0.3 = 6 connections are in use. A maximum of 10 to 15 would allow for variation in the traffic.
+
+The pool should have both a maximum size and a maximum waiting time. If each call begins to take 5 seconds, the service would need an average of 100 connections to maintain the same rate. Without a size limit, it could add load to a provider that is already slow. Without a waiting limit, requests could accumulate and eventually exhaust the resources of the service.

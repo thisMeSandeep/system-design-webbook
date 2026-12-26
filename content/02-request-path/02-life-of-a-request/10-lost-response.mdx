@@ -1,0 +1,13 @@
+export const page = { id: "lost-response", title: "When a response is lost" };
+
+A request can be processed successfully even though the client receives an error. The following figure shows a case in which the service saves an order, but the connection fails before the response reaches the browser.
+
+<Figure name="lost-response">The order has been saved, but the browser does not receive the confirmation.</Figure>
+
+A timeout therefore does not establish whether the operation was performed. The request may have been lost, the service may have failed during processing, or only the response may have been lost. The client cannot distinguish between these cases.
+
+## Handling an unknown result
+
+The client can report an error, although the order may exist. If the operation has an identifier, it can query the server for the result. It can also send the request again, but this may create a second order unless the server recognises the repetition. Chapter 3 explains how to achieve this using idempotency keys.
+
+The same problem affects communication between backend services. If Pantry requests a payment and receives no response from the provider, it cannot assume that the payment failed. It must determine whether the customer was charged before deciding what to do next.

@@ -1,0 +1,19 @@
+export const page = { id: "design-process-pantry", title: "Applying the process to Pantry" };
+
+The following summary applies all nine steps to Pantry. The remaining sections of this chapter develop each step in detail.
+
+1. **Functional requirements.** Customers browse products, maintain a cart, pay for orders and track them. Warehouse staff pack and ship the orders.
+2. **Non-functional requirements.** Product pages must load quickly, and a paid order must never be lost.
+3. **Estimates.** The store receives 500,000 visitors and 10,000 orders per day.
+4. **APIs.** Operations include listing products, retrieving a product, placing an order and retrieving an order.
+5. **Data model.** The main entities are customers, products, stock, orders and order items.
+6. **Diagram.** A browser communicates with one service, which uses one database and an external payment provider.
+7. **Deep dive.** We examine how an order is placed when only one item is left in stock.
+8. **Failures.** We consider what happens when a payment succeeds but the service stops before recording it.
+9. **Trade-offs.** A single database simplifies stock management but limits the capacity of the system.
+
+These steps depend on one another. The failure in step 8 was identified by following an operation from step 4 through the diagram in step 6, and it is important because step 2 states that a paid order must never be lost.
+
+<TryIt>
+Choose an application that you use regularly and write one or two sentences for each of the nine steps. Limit yourself to ten minutes, and note which step was the most difficult to complete.
+</TryIt>

@@ -1,0 +1,20 @@
+export const page = { id: "dns-ttl", title: "Caching and TTL" };
+
+Each DNS record includes a **time to live**, or TTL, which specifies how many seconds a resolver may cache it. A record with a TTL of 300 can be reused for up to five minutes before it must be requested again.
+
+Caching reduces the number of DNS queries, but it also delays the effect of changes. If Pantry's address changes, resolvers that have cached the old address may continue to return it until the TTL expires. Some clients retain addresses for longer than the TTL. Both addresses must therefore continue to work during a migration.
+
+A planned change can be performed as follows.
+
+1. Reduce the TTL, for example to 60 seconds, and wait until the previous TTL has expired.
+2. Change the address in the DNS record.
+3. Keep the old address available until it no longer receives traffic.
+4. Restore the original TTL.
+
+DNS can also direct traffic away from a site that has failed, but caching means that some clients will continue to use the failed site for several minutes. A load balancer can usually stop sending traffic to a failed server within seconds. For this reason, DNS is commonly used to select a site or region, while load balancers select individual servers within it.
+
+<CommonMistakes>
+- Shutting down the old server immediately after changing a DNS record.
+- Allowing the registration of a domain name to expire, which can make every service under that name unavailable.
+- Overlooking DNS during an outage. If names cannot be resolved, the service may appear healthy because it receives no requests.
+</CommonMistakes>

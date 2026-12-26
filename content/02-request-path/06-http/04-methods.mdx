@@ -1,0 +1,21 @@
+export const page = { id: "http-methods", title: "HTTP methods" };
+
+The HTTP method indicates the purpose of a request. It also has defined properties that clients, proxies and other intermediaries use to determine whether a request can be repeated or performed automatically.
+
+| Method | Common purpose | Safe | Idempotent |
+|---|---|---|---|
+| GET | Retrieve a resource | Yes | Yes |
+| PUT | Create or completely replace a resource | No | Yes |
+| DELETE | Remove a resource | No | Yes |
+| PATCH | Modify part of a resource | No | Not guaranteed |
+| POST | Process data, often creating a resource | No | Not guaranteed |
+
+A **safe** method does not request a change to the state of the server. Browsers may load linked pages before the user selects them, and search engines follow links automatically. If a deletion were implemented as a GET request, either of these could delete data unintentionally.
+
+An **idempotent** method has the same intended effect whether the request is processed once or several times. Setting the quantity of an item to 2 is idempotent, because repeating the operation leaves the quantity at 2. Increasing the quantity by one is not, because each repetition changes the result.
+
+## Repeating a failed request
+
+This property is important when a response is lost. A client can usually repeat an idempotent request without causing an additional effect, and some browsers and libraries do so automatically. Repeating a POST request, however, might create a second order.
+
+HTTP defines these properties, but the application must implement them. A framework will not normally prevent a GET handler from modifying data. Chapter 3 explains how to make POST requests safe to repeat.

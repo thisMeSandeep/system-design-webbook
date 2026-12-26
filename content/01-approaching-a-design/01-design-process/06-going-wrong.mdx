@@ -1,0 +1,19 @@
+export const page = { id: "design-process-mistakes", title: "Common problems in the process" };
+
+Several problems occur frequently when engineers apply this process, particularly under time pressure.
+
+**Selecting a technology before identifying the need.** A proposal to use Kafka, for example, should be supported by a requirement that a simpler approach does not satisfy. If the design would work equally well without the technology, it can be omitted from the first version.
+
+**Spending too long on requirements.** A question is useful when different answers would lead to different designs. If the likely answers all lead to the same design, choose a reasonable assumption and continue.
+
+**Designing for an unsupported scale.** A store that receives ten orders per hour does not need the architecture of one that receives ten thousand. The larger architecture takes longer to build and has more components that can fail.
+
+**Describing solutions too generally.** The statement "we will scale the database" does not contain enough detail to evaluate. In contrast, "product reads will use two replicas, while a customer's own orders will be read from the primary" describes a specific decision whose advantages and limitations can be discussed.
+
+## Recording a design at work
+
+In a professional project, the result is normally a design document. It should include the requirements and estimates as well as the diagram, because engineers who revisit a decision later need to know which conditions influenced it.
+
+<Interview>
+Explain your approach as you proceed, for example by saying, "I would like to agree on the scope before estimating the traffic." If the interviewer directs the discussion towards a particular area, follow that direction.
+</Interview>

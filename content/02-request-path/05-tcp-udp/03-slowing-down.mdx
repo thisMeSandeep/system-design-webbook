@@ -1,0 +1,19 @@
+export const page = { id: "tcp-slowing-down", title: "Flow control and congestion control" };
+
+Sending data too quickly can overload the receiver or the network between the two machines. TCP uses separate mechanisms to address these problems.
+
+**Flow control** protects the receiver. Each acknowledgement includes the amount of additional data that the receiver can accept. If the receiving program stops reading data, this amount eventually falls to zero and the sender must wait.
+
+**Congestion control** protects the network. Since the sender does not know the available network capacity, it begins with a small amount of data, often about 14 KB, and increases this amount as acknowledgements arrive. It reduces the rate when it detects signs of congestion, such as packet loss. The initial period of rapid increase is called **slow start**.
+
+As a result, a large response on a new connection may require several round trips, even when the network has sufficient capacity.
+
+<WorkedExample>
+A 100 KB response is sent on a new connection with a round-trip time of 80 ms. We assume that the amount of data starts at 14 KB and doubles after each round trip.
+
+After three round trips: 14 + 28 + 56 = 98 KB, so a fourth is required.
+
+Total: 4 × 80 ms = approximately **320 ms**. A 14 KB response would require only one round trip.
+</WorkedExample>
+
+This simplified calculation shows why increasing bandwidth does not always improve response time. When a response is moderate in size and the customer is far away, the number of round trips may be the main limitation. Reducing the size of the first response or reusing an existing connection can then have a greater effect.

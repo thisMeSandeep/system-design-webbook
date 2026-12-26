@@ -1,0 +1,16 @@
+export const page = { id: "reverse-proxy", title: "Functions of a reverse proxy" };
+
+Load balancers that process HTTP requests, content delivery networks and API gateways can all act as reverse proxies. NGINX, HAProxy and Envoy are widely used implementations.
+
+<Figure name="reverse-proxy">A reverse proxy provides one public address for several internal services.</Figure>
+
+Since all external requests pass through it, the reverse proxy is a suitable place for functions that several services share.
+
+- **TLS termination** allows certificates to be managed centrally.
+- **Routing** directs requests to different services according to the host name or path.
+- **Load balancing** distributes requests between healthy instances.
+- **Request limits** reject oversized bodies or excessive traffic early.
+- **Compression** reduces the size of responses.
+- **Response buffering** protects services from slow clients, because the proxy receives the response quickly and sends it at the speed of the client's connection.
+
+A reverse proxy also hides the internal structure of the system, so instances can be added and paths can be moved to other services without affecting clients.

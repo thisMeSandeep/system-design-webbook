@@ -1,0 +1,18 @@
+export const page = { id: "pantry-trade-offs", title: "Trade-offs in the Pantry design" };
+
+The following table summarises the main decisions made in this chapter.
+
+| Decision | Benefit | Cost |
+|---|---|---|
+| One database | Stock and orders can be updated in one transaction | A database failure affects the entire store |
+| One service | Development, testing and deployment remain simple | Features cannot be scaled independently |
+| Prices may be one minute old | Product pages can be cached later | Some customers temporarily see an old price |
+| Reserve stock before payment | Customers are not charged for unavailable items | Stock is held while payments are pending |
+| Send emails through a queue | Checkout does not wait for email delivery | The worker must be operated and monitored |
+| No cache in the first version | There is no second copy of data to keep updated | The database has limited spare capacity |
+
+These decisions are appropriate for the requirements and estimates that we established for Pantry. A different application could require different choices. For example, a trading system may not be able to display prices that are one minute old, and an organisation with thirty development teams may find a single service difficult to maintain. A design should therefore be evaluated in relation to the problem it is intended to solve.
+
+<Interview>
+Discuss the main weakness of your design before you are asked about it. For Pantry, you could explain that the single database is the principal risk, describe the effect of its failure, and suggest how the design could be improved. This demonstrates that you can evaluate your own decisions.
+</Interview>

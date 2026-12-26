@@ -1,0 +1,15 @@
+export const page = { id: "latency", title: "Latency and percentiles" };
+
+**Latency** is the time taken to complete a request. It is often reported as an average, but an average can conceal large differences between individual requests, as the following example shows.
+
+<WorkedExample>
+We measure 100 requests. 95 of them take 100 ms and 5 take 3 seconds.
+
+Average = (95 × 100 + 5 × 3,000) ÷ 100 = **245 ms**.
+</WorkedExample>
+
+<Figure name="latency-tail">The average of 245 ms does not represent any of the measured requests.</Figure>
+
+Most requests completed much faster than the average suggests, while a small number were considerably slower. For this reason, latency is usually described using **percentiles**. When all measurements are sorted from fastest to slowest, the 50th percentile, or p50, is the value within which half of the requests completed. It is also called the median. Similarly, 95% of requests completed within the p95 value, and 99% within the p99 value.
+
+In this example, p50 is 100 ms and p99 is 3 seconds. Reporting both values shows that a typical request is fast and that some requests experience substantial delays, which the average alone does not reveal.

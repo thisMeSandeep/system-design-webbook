@@ -1,0 +1,9 @@
+export const page = { id: "routing-and-order", title: "Routing and the order of middleware" };
+
+The framework also performs **routing**, which compares the request method and path with the configured routes and selects the function responsible for the operation. This function is called the **handler**. Some frameworks perform routing before certain middleware, which allows different checks to be applied to different routes.
+
+## Choosing the order of middleware
+
+The order affects both the behaviour and the cost of processing a request. In the figure, the request ID is assigned first and logging begins immediately afterwards, so rejected requests are also recorded with an identifier. If logging took place only after authentication, failed login attempts would not appear in these logs.
+
+Authentication runs before rate limiting because this allows the limit to be applied to each customer. The disadvantage is that the service must authenticate requests that it may then reject. When this cost is significant, the system can apply a simple limit by IP address before authentication, followed by a more specific limit for each authenticated customer.

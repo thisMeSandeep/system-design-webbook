@@ -1,0 +1,24 @@
+export const page = { id: "reads-and-writes", title: "Comparing reads and writes" };
+
+We assume that 2% of Pantry's visitors place an order.
+
+<WorkedExample>
+500,000 × 2% = **10,000 orders a day**.
+
+86,400 ÷ 10,000 ≈ one order every **8.6 seconds**.
+</WorkedExample>
+
+At the evening peak, this is approximately one order every two seconds. Even if a sale increased the average rate by a factor of twenty, the store would receive only a little over two orders per second, which one relational database can normally process.
+
+This affects where we direct our effort. The main difficulty is processing each order correctly, particularly when several customers request the same item, and the low rate allows us to prioritise correctness over throughput.
+
+## The ratio of reads to writes
+
+Pantry processes 7.5 million reads and 10,000 orders per day, or approximately 750 reads for every order. This ratio helps to determine which scaling techniques are appropriate.
+
+- In a **read-heavy system**, such as a store or a news website, copies of the data on other servers or in caches can answer read requests.
+- In a **write-heavy system**, such as one that collects logs, full copies do not add write capacity, because every copy must apply every write. The data usually has to be divided between servers.
+
+<KeyIdea>
+Estimate reads and writes separately, because they are scaled using different techniques and a combined total does not show which one limits the system.
+</KeyIdea>

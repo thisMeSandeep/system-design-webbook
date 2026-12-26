@@ -1,0 +1,19 @@
+export const page = { id: "proxy-costs", title: "Limitations of a reverse proxy" };
+
+A reverse proxy establishes its own connection to the service, so the service observes the address of the proxy instead of the address of the client. When the original address is required for logging or rate limiting, the proxy can provide it in a header:
+
+`X-Forwarded-For: 198.51.100.7`
+
+This header must be used carefully, because a client can include its own `X-Forwarded-For` header with a false address. Proxies usually append the address that they observe, so the false address may remain at the beginning of the list. The service should use only the entries added by trusted proxies, counting from the end, and reject requests that bypass them.
+
+## Operational considerations
+
+**Availability.** All external traffic depends on the reverse proxy, so operating only one creates a single point of failure. At least two should be used, or a managed load balancer that provides redundancy.
+
+**Timeouts.** If the proxy stops waiting after 60 seconds and a report requires 90 seconds, the client receives a 504 response even though the service may continue to process the report. Timeouts along the path should therefore be coordinated, with the outer components usually waiting slightly longer than the inner ones.
+
+**Buffering.** Collecting the complete response before forwarding it is suitable for ordinary responses. For a continuous stream of updates, buffering can delay the data until the stream ends, so it should be disabled.
+
+<KeyIdea>
+A reverse proxy centralises shared functions and hides the internal structure of a system, but its availability, timeouts and buffering must be configured to suit the services behind it.
+</KeyIdea>

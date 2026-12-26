@@ -1,0 +1,19 @@
+export const page = { id: "security-cost", title: "Security and cost" };
+
+Security and cost should be considered early, because both can influence the structure of the system and become more difficult to address after implementation.
+
+## Security
+
+At this stage, the main task is to identify sensitive data and determine how it will be protected. The following questions provide a starting point.
+
+- **Which data could cause harm if disclosed?** Pantry stores customer names, addresses and purchase histories.
+- **Who needs access to it?** Customers can view their own orders. Warehouse staff need delivery addresses but not purchase histories. Support staff may need both, and their access should be recorded.
+- **Which data can we avoid storing?** If the payment provider collects card numbers directly, they never pass through Pantry's servers.
+
+The third question is particularly useful, because avoiding the storage of sensitive data reduces both the impact of a breach and the number of controls required.
+
+## Cost
+
+Cost constrains the other requirements. For example, operating Pantry in a second region could improve its availability, but it could also approximately double the infrastructure cost and make data consistency more difficult to maintain. This investment is justified only if the expected cost of an outage is higher.
+
+Exact prices are rarely available during the initial design, but it is still possible to identify the largest expected cost and whether it grows with traffic, stored data or operational effort. The last of these is easily underestimated, because every additional type of component must be monitored, upgraded and repaired by engineers who understand it.

@@ -1,0 +1,23 @@
+export const page = { id: "requests-per-second", title: "Requests per second" };
+
+Request volume can be estimated from the number of users and the actions that each user performs. We assume that Pantry receives 500,000 visitors per day, and that each visitor opens 5 product lists or search results and 10 product pages.
+
+<WorkedExample>
+500,000 visitors × 15 reads = **7.5 million reads a day**.
+
+7,500,000 ÷ 86,400 ≈ **87 reads per second**, on average.
+</WorkedExample>
+
+## Selecting assumptions
+
+The number of visitors and the 15 reads per visitor are both assumptions, so it is worth considering how to choose such values.
+
+- **Use existing measurements when available.** Logs from an existing system are more reliable than an estimate.
+- **Describe a typical visit.** Working through the actions of one customer gives a reasonable estimate of the requests per visit.
+- **Compare the result with similar systems.** This helps to identify values that are unrealistically low or high.
+
+It is also useful to determine which assumptions matter most. Doubling the visitors doubles the total traffic, whereas increasing the lists per visit from 5 to 6 adds only about 7%. More effort should therefore be spent on confirming the number of visitors.
+
+## User actions and requests
+
+One user action may generate several requests. A product page might retrieve the product, the stock label and the number of items in the cart. We count one request per page for simplicity, but an estimate for a real application should include all of them.

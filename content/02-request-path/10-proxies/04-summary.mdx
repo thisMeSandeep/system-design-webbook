@@ -1,0 +1,14 @@
+export const page = { id: "chapter-2-summary", title: "Chapter summary" };
+
+This chapter followed a request from the browser to the Pantry service. DNS resolves the domain name to an IP address, and the port identifies the program that should receive the connection. TCP provides reliable and ordered delivery, while TLS encrypts the communication and authenticates the server. HTTP then defines the structure and meaning of the request and response, and a reverse proxy distributes incoming requests between the service instances.
+
+Several of these concepts are important in the following chapters. Network round trips can account for a large part of the response time, so connections should be reused and unnecessary requests avoided. Services that do not store customer state in local memory can process a request on any instance. Finally, a timeout does not indicate whether an operation succeeded, so repeated requests must be handled carefully.
+
+Chapter 3 discusses the design of the API itself. It explains how to structure resources, report errors, divide long lists into pages and process repeated order requests without creating duplicate orders.
+
+<TryIt>
+1. Run `curl -v` for a website that you use. Identify the IP address, the TLS version and any caching headers.
+2. A customer with a round-trip time of 120 ms opens Pantry for the first time. DNS takes 40 ms and server processing takes 50 ms. Calculate the time to the first response using TLS 1.3 and TLS 1.2. The results should be 450 ms and 570 ms.
+3. Customers receive several 502 responses each day, but the service log contains no corresponding requests. Suggest two possible causes, and explain how to distinguish between them.
+4. Identify every external call made by a service that you work on. Determine whether each call reuses connections and has a timeout.
+</TryIt>

@@ -1,0 +1,22 @@
+export const page = { id: "estimates-decide", title: "Using the estimates" };
+
+The estimates are useful because they support specific design decisions.
+
+| Estimate | Design decision |
+|---|---|
+| 434 reads per second at the peak | Use a small number of service instances |
+| One order every 8.6 seconds | Process all orders in one database, and concentrate on correctness |
+| 750 reads for every order | Use caches or replicas when read traffic grows |
+| 7.3 GB of orders per year | Do not divide the data between database servers |
+| 3 TB of images per day | Deliver images without using the application servers |
+
+<CommonMistakes>
+- Presenting results with more precision than the assumptions support. A value of 86.8 requests per second can be described as "about 90".
+- Using average traffic, rather than peak traffic, to determine the required capacity.
+- Estimating quantities that cannot affect any decision.
+- Omitting the assumptions, which prevents others from checking the result.
+</CommonMistakes>
+
+<TryIt>
+Estimate the load on a messaging application with 10 million daily users. Each user sends 40 messages per day, each message occupies 200 bytes, and messages are retained for 5 years. Calculate the average and peak message rates and the total storage, and then explain whether reads or writes are likely to be more difficult to scale. The average rate should be about 4,600 messages per second, and the total storage about 146 TB.
+</TryIt>

@@ -1,0 +1,22 @@
+export const page = { id: "functional-requirements" };
+export const concept = { title: "Functional requirements", depth: "D3" };
+
+A **functional requirement** describes an operation that a user or an external system can perform. "A customer can cancel an order that has not been packed" is a functional requirement. A statement about how quickly the cancellation must complete describes a quality of the operation, and is therefore a non-functional requirement, which the next concept covers.
+
+A useful way to discover functional requirements is to identify everyone who interacts with the system and determine what each of them needs to accomplish.
+
+| User or system | What they need to do |
+|---|---|
+| Customer | Find and buy products, and track deliveries |
+| Warehouse staff | View orders to be packed, and record shipments |
+| Catalogue manager | Add products, and update prices and stock |
+| Support staff | Look up, cancel and refund orders |
+| Payment provider | Report whether a payment succeeded |
+
+Requirements based only on the customer's perspective are often incomplete. If the needs of warehouse staff are omitted, the design contains no operation for changing an order from paid to shipped, and the customer's order-tracking page has no information to display.
+
+The payment provider is included because external systems also send requests and expect particular responses, so these interactions are part of the design.
+
+<KeyIdea>
+Identify the users and external systems first, and then derive the features from what each of them needs to accomplish.
+</KeyIdea>

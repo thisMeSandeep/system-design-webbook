@@ -1,0 +1,18 @@
+export const page = { id: "connection-reuse" };
+export const concept = { title: "Connection reuse", depth: "D2" };
+
+Before sending an HTTPS request on a new connection, a client must complete the TCP and TLS handshakes. With TLS 1.3, each normally takes one round trip, and a DNS lookup may also be needed.
+
+<Figure name="connection-setup">Two requests from a customer with a round-trip time of 80 ms. The second request reuses the connection.</Figure>
+
+<WorkedExample>
+**First request:** 40 (DNS) + 80 (TCP) + 80 (TLS) + 130 (request and response) = **330 ms**.
+
+**Second request on the same connection: 130 ms**.
+
+If twenty sequential requests each used a new connection, the handshakes alone would take 20 × 160 ms = 3.2 seconds.
+</WorkedExample>
+
+To avoid repeating these steps, both sides can keep the connection open after a response and use it for later requests. This is called a **persistent connection**, or **keep-alive**, and it is the default behaviour in HTTP/1.1.
+
+Reuse can also improve the transfer speed of large responses, because a connection in active use may already have reached a higher sending rate, as explained in Section 2.5.

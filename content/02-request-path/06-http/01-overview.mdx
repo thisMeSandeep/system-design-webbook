@@ -1,0 +1,27 @@
+export const page = { id: "http" };
+export const concept = { title: "HTTP", depth: "D3" };
+
+TCP provides a reliable connection through which two applications can exchange data, but it does not define how that data should be interpreted. **HTTP** defines how clients and servers exchange requests and responses, including the structure and meaning of those messages.
+
+In HTTP/1.1, the request line and headers use a textual format, as the following request to create an order shows.
+
+```http
+POST /orders HTTP/1.1
+Host: pantry.example
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOi...
+Content-Length: 45
+
+{"items":[{"product":"pan-28","quantity":1}]}
+```
+
+The request contains the following parts.
+
+- **Method.** `POST` indicates the type of operation requested.
+- **Path.** `/orders` identifies the target resource on the server.
+- **Headers.** These provide additional information, such as the format and length of the body.
+- **Body.** This contains the data for the operation, after an empty line. It may be text or binary data, and is normally absent from GET requests.
+
+Although the client has already established a connection to the server, the same IP address may serve multiple websites. The `Host` header identifies the requested one, and HTTP/1.1 requires it in every request.
+
+HTTP/2 and HTTP/3 represent these messages in a binary format, but the methods, headers and status codes retain the same meaning.

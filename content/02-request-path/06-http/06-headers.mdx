@@ -1,0 +1,21 @@
+export const page = { id: "http-headers", title: "HTTP headers and caching" };
+
+Headers provide additional information about a request or response. HTTP defines many headers, although only a few are needed regularly in most applications.
+
+| Header | Purpose |
+|---|---|
+| `Content-Type` | Specifies the format of the body, such as `application/json` |
+| `Accept` | Specifies the response formats that the client supports |
+| `Authorization` | Carries credentials that the server must verify |
+| `Cookie`, `Set-Cookie` | Exchange small values that the browser stores |
+| `Cache-Control` | Specifies how a response may be cached |
+| `ETag` | Provides a validator for a representation of a resource |
+| `Retry-After` | Indicates how long to wait before another request |
+
+## Reusing a cached response
+
+Suppose the server returns a product with the header `ETag: "v7"`. To validate its cached copy later, the browser can send a request containing `If-None-Match: "v7"`. If the validator still matches, the server can return **304 Not Modified** without sending the product again. This avoids retransmitting the body, but still requires a network request.
+
+With `Cache-Control: max-age=60`, the browser can generally reuse the response for 60 seconds without contacting the server. This suits Pantry's product pages, where prices may be one minute old.
+
+Personal data requires different settings. For a customer's orders, `Cache-Control: private` prevents shared caches from storing the response but permits storage in the browser, whereas `no-store` instructs all caches not to store it. Without such a directive, a shared cache could return one customer's data to another.

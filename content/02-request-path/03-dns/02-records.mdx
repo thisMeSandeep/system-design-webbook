@@ -1,0 +1,19 @@
+export const page = { id: "dns-records", title: "DNS records" };
+
+The information stored for a name is represented by **records**, and the type of a record determines how its value is interpreted. The following types are commonly used.
+
+| Record | Purpose |
+|---|---|
+| A | Maps a name to an IPv4 address |
+| AAAA | Maps a name to an IPv6 address |
+| CNAME | Defines a name as an alias of another name |
+| MX | Identifies the mail servers for a domain |
+| TXT | Stores text, often used to verify ownership of a domain |
+
+A CNAME record is useful when another organisation manages the address. A cloud load balancer, for example, is often identified by a name whose IP addresses may change. If Pantry copied one of these addresses into an A record, the store could become unavailable when the address changed. A CNAME from `www.pantry.example` to the load balancer's name allows the cloud provider to update the addresses without requiring a change to Pantry's records.
+
+A CNAME cannot be used for the root of the domain, `pantry.example`, because it cannot coexist with the other records that are required there. Many DNS providers offer a separate feature, often called an alias record, that serves a similar purpose.
+
+## Multiple addresses
+
+A name can have several A records, in which case the client receives multiple addresses and selects one. This can distribute traffic between servers, but ordinary DNS records do not indicate whether a server is healthy or how much traffic it is receiving. Multiple records are therefore not a complete replacement for a load balancer.

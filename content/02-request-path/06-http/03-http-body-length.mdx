@@ -1,0 +1,24 @@
+export const page = { id: "http-body-length", title: "Determining the length of a body" };
+
+Since a connection can remain open after a response, the client must be able to identify where the body ends. The `Content-Length` header commonly provides its size in bytes.
+
+If the size is not known in advance, as when a large report is being generated, HTTP/1.1 can use **chunked transfer encoding**. The server sends the body in a series of chunks, each preceded by its length, and a chunk of length zero marks the end of the body.
+
+```http
+HTTP/1.1 200 OK
+Content-Type: text/plain
+Transfer-Encoding: chunked
+
+5
+first
+6
+second
+0
+
+```
+
+In this example, the first chunk contains five bytes and the second contains six. The client removes the lengths and combines the chunks, so the application receives the text `firstsecond`. Chunk lengths are written in hexadecimal, so a chunk of 16 bytes has the length `10`.
+
+Chunked encoding also allows the client to detect an incomplete response. If the connection closes before the final chunk arrives, the client can treat the response as incomplete instead of processing it as though it contained all the data.
+
+HTTP/2 and HTTP/3 do not use chunked encoding, because their framing already indicates where each message ends.

@@ -1,0 +1,16 @@
+export const page = { id: "diagnosing-slow-requests", title: "Diagnosing a slow request" };
+
+When customers report slow responses, the cause may be in the network, the service, the database or another dependency. A systematic investigation measures the complete request first, and then examines progressively smaller parts of it.
+
+1. **Determine who is affected.** A delay limited to one region suggests a network or DNS problem, whereas a delay limited to one customer may be related to the amount or structure of that customer's data.
+2. **Compare browser and server measurements.** If the browser reports 2 seconds and the service reports 50 ms, most of the delay occurred outside the service.
+3. **Divide the service time.** Measure the time spent in database calls, external calls and application code.
+4. **Divide the database time.** Determine how much was spent executing the query and how much was spent waiting for a database connection.
+
+The final distinction is important because application measurements often combine both durations. A database call may appear to take 900 ms even though the query executes in 5 ms and the remaining 895 ms are spent waiting for a connection. Optimising the query would then have little effect.
+
+To compare measurements, we must identify the log entries that belong to the same request. The load balancer or the first middleware function should assign a request ID, which every later component includes in its logs and passes on with its own calls.
+
+<Interview>
+When asked what happens after a user opens a web page, begin with a brief description of the five main steps. You can then ask which stage the interviewer would like to discuss in more detail, rather than spending most of the available time on DNS.
+</Interview>

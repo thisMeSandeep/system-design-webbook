@@ -1,0 +1,21 @@
+export const page = { id: "design-process-steps", title: "The nine steps" };
+
+We will use the same nine steps for every design in this book. Each step produces a specific output, which then serves as an input to the steps that follow.
+
+| Step | Output |
+|---|---|
+| 1. Functional requirements | The operations that users can perform |
+| 2. Non-functional requirements | Targets for qualities such as latency and availability |
+| 3. Estimates | Expected traffic, storage and bandwidth |
+| 4. APIs | The operations exposed by the system, with their inputs and outputs |
+| 5. Data model | The stored entities and their relationships |
+| 6. High-level diagram | The components and the connections between them |
+| 7. Deep dives | A detailed design of one or two difficult areas |
+| 8. Bottlenecks and failures | The components that limit capacity, and the effect of failures |
+| 9. Trade-offs | The advantages and costs of each major decision |
+
+The first three steps establish what the system must do and how much load it must support. The next three use this information to define the system's interfaces, data and components. The final three examine the proposed design in detail, so that weaknesses can be identified before implementation begins.
+
+## When the design is complete
+
+A design is ready for implementation when its most important flow has been worked through from beginning to end, its first bottleneck has been identified, and the remaining questions can be answered only by building or measuring something.

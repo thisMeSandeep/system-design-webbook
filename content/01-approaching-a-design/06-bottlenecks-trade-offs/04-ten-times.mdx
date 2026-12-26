@@ -1,0 +1,20 @@
+export const page = { id: "ten-times-traffic", title: "Planning for growth" };
+
+Considering a tenfold increase in traffic helps to determine which parts of a design can be expanded and which must be changed. For Pantry, this corresponds to approximately 4,340 reads per second at the peak and 100,000 orders per day.
+
+| Component | Load at ten times the traffic | Required change |
+|---|---|---|
+| CDN | More image requests | No change to the design |
+| Load balancer | 4,340 of 10,000 requests per second | None |
+| Service | 4,340 ÷ 200 ≈ 22 instances | Add instances |
+| Database | 13,020 queries per second, compared with a capacity of 1,500 | **Change the design** |
+
+The service can be scaled by adding instances, whereas the database would exceed its estimated capacity by almost nine times. The most significant design work would therefore concern the database.
+
+<WorkedExample>
+If a cache serves 90% of the reads, the database receives the remaining 10% of 13,020 queries, or approximately **1,300 queries per second**. This is slightly below its capacity of 1,500.
+</WorkedExample>
+
+A cache would allow the database to support this traffic, but with little spare capacity. Read replicas, which Chapter 5 explains, could be added to distribute the remaining reads.
+
+These changes are not required immediately. Instead, we define the condition for implementing them, such as adding a cache when the peak exceeds 450 requests per second, so that the team knows when to act.

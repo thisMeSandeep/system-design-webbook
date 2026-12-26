@@ -1,0 +1,16 @@
+export const page = { id: "client-server" };
+export const concept = { title: "Client-server architecture", depth: "D2" };
+
+A **client** is a program that sends requests, and a **server** is a program that receives requests and returns responses. These terms describe the roles that programs perform during a particular interaction, rather than specific types of machine.
+
+A program can therefore act as both. When a customer opens a product page, the browser is the client and the Pantry service is the server. When the service then queries the database to retrieve the product, the service acts as the client of the database.
+
+<Figure name="roles">Arrows point from clients to servers. The Pantry service acts as both.</Figure>
+
+This distinction is important because backend services face many of the same problems as browsers. A browser needs a time limit when it waits for a response, and the Pantry service needs one when it calls the payment provider. Both may also need to repeat a request if the original response is lost.
+
+## Initiating communication
+
+In the basic client-server model, communication is always initiated by the client. If an order is shipped, the server cannot notify a browser that has not made a request or established a suitable connection. Chapter 11 discusses techniques for sending updates from a server to its clients.
+
+This arrangement also simplifies the server, which does not need to maintain a list of all possible clients or know how to reach them. A new device can begin using the service without any change to the server.

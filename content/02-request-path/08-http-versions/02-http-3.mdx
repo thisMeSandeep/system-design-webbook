@@ -1,0 +1,11 @@
+export const page = { id: "http-3", title: "Packet loss and HTTP/3" };
+
+Because HTTP/2 normally uses a single TCP connection, packet loss can affect all of these requests. TCP delivers data in order, so data received after a missing packet must wait for its retransmission, even when that data belongs to another request.
+
+**HTTP/3** addresses this limitation by using **QUIC**, a protocol built on UDP. QUIC manages the order of data separately for each stream, so a lost packet generally delays only the streams whose data it contained. It also combines the transport and TLS handshakes, which allows a new connection to be established in one round trip instead of the two required by TCP and TLS 1.3. The following table compares the effect of packet loss in each version.
+
+| Version | Transport | Effect of a lost packet |
+|---|---|---|
+| HTTP/1.1 | TCP | Delays the response on that connection |
+| HTTP/2 | TCP | Can delay all requests on that connection |
+| HTTP/3 | QUIC over UDP | Generally delays only the affected streams |

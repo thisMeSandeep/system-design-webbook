@@ -1,0 +1,11 @@
+export const page = { id: "tracing-a-flow", title: "Tracing an operation" };
+
+An architecture diagram shows the components and their connections, but it does not show the order in which they interact. Tracing an operation through the diagram helps to verify that the design supports it. We begin with placing an order, because it is the most important operation in Pantry.
+
+<Figure name="checkout-sequence">The sequence for placing an order. Dashed arrows represent responses.</Figure>
+
+1. The browser sends an order request containing the cart and delivery address.
+2. Within one database transaction, the service verifies the stock, reserves the items and stores the order in the **pending** state.
+3. The service requests a charge from the payment provider.
+4. If the charge is approved, the service changes the order to **paid** and places an email job on the queue. The email job is omitted from the figure.
+5. The service returns a response, and the browser displays the confirmation.

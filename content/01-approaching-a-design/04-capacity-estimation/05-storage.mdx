@@ -1,0 +1,20 @@
+export const page = { id: "storage-estimate", title: "Storage" };
+
+Unlike request traffic, stored data accumulates. An order placed today may need to be retained for several years, so storage is estimated by multiplying the amount of data created each day by the retention period.
+
+<WorkedExample>
+**Orders.** One order with its items is about 2 KB.
+10,000 × 2 KB = 20 MB a day, or about **7.3 GB a year**.
+
+**Products.** 100,000 products × 10 KB of text = **1 GB**.
+
+**Images.** 100,000 products × 5 images × 300 KB = **150 GB**.
+</WorkedExample>
+
+The product text and orders are small enough to be stored on a single database server. The images require about twenty times as much space as one year of orders, and they normally do not change after being uploaded.
+
+These differences suggest different storage methods. Orders and products need to be searched and related to one another, so a database is appropriate. Images are retrieved as complete files using a known name and do not need to be queried by their contents. They are better suited to object storage, which Chapter 4 describes.
+
+## Additional storage requirements
+
+The actual requirement will be higher than these figures. Indexes occupy additional space, replicas contain further copies of the data, and backups must also be stored. Multiplying the original estimate by three or four provides a reasonable initial allowance. For Pantry's orders, a factor of four gives approximately 30 GB per year, which a single database server can still accommodate.

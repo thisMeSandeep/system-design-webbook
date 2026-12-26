@@ -1,0 +1,6 @@
+import { approaching } from "./approaching";
+import type { Figure } from "./kit";
+import { requestPath } from "./requestPath";
+
+// Pages refer to these by name: <Figure name="smallest-design">
+export const figures: Record<string, Figure> = { ...approaching, ...requestPath };

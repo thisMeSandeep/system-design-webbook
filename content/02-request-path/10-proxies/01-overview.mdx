@@ -1,0 +1,12 @@
+export const page = { id: "proxies" };
+export const concept = { title: "Forward and reverse proxies", depth: "D2" };
+
+A **proxy** is a program that forwards requests on behalf of another system. There are two types, which differ in whether they act for clients or for servers.
+
+<Figure name="proxy-sides">A forward proxy acts on behalf of clients, whereas a reverse proxy acts on behalf of servers.</Figure>
+
+A **forward proxy** is used by clients to access external servers. For example, a company may direct web traffic from employee laptops through a forward proxy in order to block certain websites or record access. The external website receives requests from the address of the proxy rather than from the individual laptop.
+
+A **reverse proxy** receives requests on behalf of one or more servers. A customer who connects to `pantry.example` communicates with the reverse proxy, which forwards the request to an appropriate service. The customer does not need to know how many services exist or where they are running.
+
+Backend services may also need a forward proxy to reach external systems. If a call to the payment provider succeeds on a developer's laptop but times out in production, a missing proxy configuration is one possible explanation.

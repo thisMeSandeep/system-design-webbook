@@ -1,0 +1,14 @@
+export const page = { id: "ip-ports-sockets" };
+export const concept = { title: "IP, ports and sockets", depth: "D1" };
+
+An **IP address** identifies a network interface on a machine, and allows data to be delivered to that machine. Since one machine can run several network programs, an additional value is required to determine which program should receive the data. This value is the **port**, a number from 0 to 65535.
+
+When a server program starts, it asks the operating system to listen on a particular port. The operating system then delivers incoming connections for that port to the program.
+
+<Figure name="address-port">The IP address identifies the machine, and the port identifies the program.</Figure>
+
+Some ports have conventional uses. HTTPS uses port 443 and HTTP uses port 80, so a browser can select the port from the URL scheme. PostgreSQL normally uses port 5432, and Redis uses port 6379.
+
+The client also uses a port, normally selected by its operating system, such as 51844 in the figure. Programs access the connection through **sockets**, which are operating system interfaces for sending and receiving network data.
+
+A TCP connection is identified by the combination of the client address, client port, server address and server port. Many customers can therefore connect to port 443 on the same server at the same time, because their connections differ in at least one of these values.

@@ -1,0 +1,15 @@
+export const page = { id: "certificates", title: "Certificates" };
+
+A server uses a **certificate** to prove that it is authorised to represent a domain. The certificate contains the domain name and a public key, and it is signed by an organisation called a **certificate authority**, or CA.
+
+The server keeps the corresponding private key secret and uses it to sign part of the handshake. The browser verifies the signature with the public key, which confirms that the server holds the private key.
+
+The certificate itself must also be trustworthy. Browsers and operating systems include a list of trusted root authorities, and a certificate is verified through a chain of signatures that leads to one of them.
+
+<Figure name="certificate-chain">A certificate chain from a trusted root authority to Pantry's certificate.</Figure>
+
+A root authority does not normally sign website certificates directly, because the exposure of its key would affect many certificates. Instead, it signs certificates for intermediate authorities, which sign those of websites. The server should send its own certificate and the intermediate, because some clients reject the connection if the intermediate is missing.
+
+## Certificate expiry
+
+Certificates are valid for a limited period, and clients normally refuse to connect after it ends. Renewal should be automated, with monitoring that warns the team before the expiry date in case the renewal fails.

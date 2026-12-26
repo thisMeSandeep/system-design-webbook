@@ -1,0 +1,9 @@
+export const page = { id: "n-plus-one", title: "Round trips within a data centre" };
+
+Communication within a data centre is much faster, with round trips often taking less than a millisecond. However, a large number of sequential requests can still produce a noticeable delay. Suppose that an order contains 200 items, and the service retrieves the product for each item using a separate database query. At 0.5 ms per round trip, network communication alone takes 100 ms, although one query could have returned all the products.
+
+This pattern is called the **N+1 query problem**, because one query retrieves the list and N additional queries retrieve the related records. It may not be apparent during development, when lists are short, but the response time increases with the number of items.
+
+<KeyIdea>
+Consider the number of sequential round trips as well as the processing time. Over long distances, network delay can account for most of the response time.
+</KeyIdea>

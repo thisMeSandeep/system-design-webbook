@@ -1,0 +1,16 @@
+export const page = { id: "reading-the-bottleneck", title: "Identifying a bottleneck" };
+
+Knowing the location of the bottleneck prevents effort from being spent on other components. If Pantry becomes slow during a busy period, adding service instances may appear to be a reasonable response. However, the additional instances would send more queries to a database that is already close to its limit, and could therefore make the problem worse.
+
+## Investigating a running system
+
+In a running system, the bottleneck can often be identified by comparing the resource usage of each component.
+
+| Observation | Likely location of the bottleneck |
+|---|---|
+| Service processors are fully used | The service |
+| Service processors are idle, but requests are slow | A dependency of the service |
+| Requests wait for a database connection | The database, or an undersized connection pool |
+| A queue grows continuously | The worker that processes the queue |
+
+Low processor usage does not necessarily indicate that a service has spare capacity. Its requests may be waiting for a database or another service, in which case the processor remains idle even though responses are slow.

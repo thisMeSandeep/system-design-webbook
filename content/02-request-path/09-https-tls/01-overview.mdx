@@ -1,0 +1,20 @@
+export const page = { id: "https-tls" };
+export const concept = { title: "HTTPS and TLS", depth: "D2" };
+
+A request to Pantry may pass through networks operated by several organisations, such as a café, an internet provider and other network operators. If the request uses HTTP without encryption, any of them could potentially read or modify it.
+
+**HTTPS** protects HTTP communication using **Transport Layer Security**, or TLS. In HTTP/1.1 and HTTP/2, TLS operates between HTTP and TCP. It provides the following protections.
+
+| Property | Purpose |
+|---|---|
+| **Encryption** | Prevents others from reading passwords, addresses and other content |
+| **Integrity** | Detects changes made to the data during transmission |
+| **Authentication** | Verifies that the server is authorised to represent the requested domain |
+
+Authentication is as important as encryption. If the browser established an encrypted connection without verifying the server, it could send confidential data to an attacker who was impersonating Pantry.
+
+## Limitations of TLS
+
+TLS protects the content of the communication, but it does not conceal all information about it. A network observer can still see the IP addresses, the amount of data transferred and the time of the communication. The domain name is often visible as well, because it is usually included without encryption at the beginning of the TLS handshake.
+
+TLS also protects data only while it is being transmitted. Once an order has been received and stored in Pantry's database, other controls are needed to protect it, such as access restrictions and encryption of stored data.

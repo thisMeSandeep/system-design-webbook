@@ -1,0 +1,23 @@
+export const page = { id: "server-estimate", title: "Number of servers" };
+
+The number of requests that one server can process depends on the application and should be measured with a load test. Until measurements are available, we assume that one instance of the Pantry service can process 200 requests per second.
+
+<WorkedExample>
+434 ÷ 200 = 2.2, so at least **3 instances** are required at the peak.
+
+One additional instance allows the service to tolerate the failure of any single instance, giving a total of **4 instances**. If one fails, the remaining three can process 3 × 200 = 600 requests per second, which is above the estimated peak of 434.
+</WorkedExample>
+
+## Requests in progress
+
+It is also useful to estimate how many requests are being processed at the same time, since each occupies memory and may hold a database connection. For a system in a steady state, **Little's law** relates this number to the average arrival rate and processing time:
+
+`requests in progress = arrivals per second × average time per request`
+
+<WorkedExample>
+At 434 requests per second and 0.05 seconds per request, approximately **22 requests** are in progress.
+
+If a slower database increases the time to 2 seconds, approximately **868 requests** are in progress.
+</WorkedExample>
+
+The arrival rate is the same in both cases, but the number of concurrent requests increases by a factor of 40. A slow dependency can therefore exhaust the memory or connections of a service even when traffic has not increased. This mechanism causes many outages, and later chapters return to it.

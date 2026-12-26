@@ -1,0 +1,13 @@
+export const page = { id: "functional-requirements-scope", title: "Defining the scope" };
+
+An online store can include reviews, wish lists, gift cards, recommendations, returns, loyalty points and third-party sellers. Covering all of them leaves insufficient time to examine any of them properly.
+
+The first version should therefore concentrate on the flows that are essential to the purpose of the system. For Pantry, these are browsing products, placing an order and tracking an order. Warehouse updates are also included, because order tracking depends on them.
+
+<Figure name="scope">The scope of the first version of Pantry. The dashed box represents an external payment provider.</Figure>
+
+Excluded features should be recorded as explicitly as included ones, so that a reader can distinguish a deliberate exclusion from an oversight.
+
+## Consider the effect of each exclusion
+
+For each excluded feature, consider whether the current design would make it difficult to add later. Reviews are easy to add because they are new data associated with existing products. Support for other sellers is harder, because the assumption that every product belongs to Pantry affects pricing, stock and payments. We still exclude it, but we record the assumption.

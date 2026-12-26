@@ -1,0 +1,15 @@
+export const page = { id: "smallest-design", title: "Starting with a minimal design" };
+
+The first diagram should contain only the components needed to satisfy the functional requirements. Scale and failure handling can be considered afterwards.
+
+<Figure name="smallest-design">An initial architecture for Pantry. The payment provider is an external system.</Figure>
+
+In this design, the browser sends requests to the Pantry service, which stores its data in the database and calls the payment provider during checkout. Apart from email delivery, it supports the main operations of the store.
+
+Beginning with a minimal design has several advantages. The flow of each operation is easy to verify because few components are involved. The design also provides a baseline for evaluating additions, since each new component should produce an identifiable improvement. For an internal tool or a new product with few users, this architecture may even be sufficient.
+
+## Comparing it with the requirements
+
+Reviewing the design against the non-functional requirements and estimates reveals several limitations. All images pass through the service, although they account for more than 99% of the traffic. A single service instance cannot process the estimated peak, and its failure would make the entire store unavailable. Finally, if the service sends confirmation emails during checkout, the customer must wait for that operation to finish.
+
+The next page addresses these limitations.

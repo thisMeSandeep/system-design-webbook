@@ -1,0 +1,23 @@
+export const page = { id: "non-functional-requirements-pantry", title: "Pantry's targets" };
+
+Improving one quality often reduces another. A copy of data close to the customer reduces latency, for example, but may become outdated. We therefore set a priority for each flow.
+
+| Flow | Priority | Target |
+|---|---|---|
+| Browse products | Latency | 95% of responses within 200 ms; prices may be one minute old |
+| Place an order | Correctness | Never sell more than the available stock; may take up to 2 seconds |
+| Paid order | Durability | Not lost if a machine is destroyed |
+| Entire store | Availability | 99.9%; browsing continues when payments are unavailable |
+| Emails | Low cost | Sent within 5 minutes |
+
+These targets guide later decisions. Product pages can be cached briefly because prices may be one minute old, whereas a cached stock value must not be used to accept an order.
+
+<CommonMistakes>
+- Using descriptions that cannot be measured, such as "highly available".
+- Choosing a target, such as 99.99%, without explaining why it is needed.
+- Applying the same target to the entire system when only one flow requires it.
+</CommonMistakes>
+
+<Interview>
+If no targets are provided, propose values and ask for confirmation. For example, "I would aim for a p95 of 200 ms for product pages, and accept a slower checkout to keep stock correct."
+</Interview>

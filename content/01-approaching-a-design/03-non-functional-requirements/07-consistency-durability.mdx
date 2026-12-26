@@ -1,0 +1,18 @@
+export const page = { id: "consistency-durability", title: "Consistency and durability" };
+
+**Consistency** and **durability** are often mentioned together, but they describe different properties. In this context, consistency concerns whether readers observe current data, whereas durability concerns whether data remains available after a failure.
+
+Suppose the price of a product changes from 20 to 25, and some customers continue to see the old price for thirty seconds. The new price is stored safely, but some copies have not yet been updated, which is a consistency problem. If the only disk containing a confirmed order fails, however, the order is lost, which is a durability problem.
+
+## Requirements for different data
+
+Applying the strictest guarantee to all data is usually unnecessary. Strong guarantees can increase latency and reduce availability, because servers may need to coordinate before they respond. It is more useful to consider the consequence of an outdated or lost value for each type of data.
+
+| Data | If it is outdated | If it is lost |
+|---|---|---|
+| Stock during checkout | An unavailable item may be sold | Stock must be counted again |
+| Stock label in a list | The customer sees an incorrect label briefly | It can be recalculated |
+| Paid order | The customer sees an old state temporarily | A payment exists without an order record |
+| Cart | Little or no effect | The customer must select the items again |
+
+Stock appears twice because the same information has different requirements in different operations. A product list can tolerate a label that is one minute old, whereas checkout must verify the current quantity. Separating these cases allows the list to use a faster method without affecting checkout.

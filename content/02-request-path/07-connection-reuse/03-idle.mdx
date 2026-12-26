@@ -1,0 +1,20 @@
+export const page = { id: "idle-connections", title: "Idle connection timeouts" };
+
+Open connections consume memory and other resources, so clients and servers close connections that have been idle for a certain period. Problems can occur when the two sides use different periods and the side receiving requests closes the connection first.
+
+Suppose the Pantry service closes idle connections after 5 seconds, while the load balancer keeps them for 60 seconds. The following sequence is possible:
+
+1. A connection remains idle for 5 seconds, and the service closes it.
+2. Before the load balancer receives notice of the closure, it sends a new request on the same connection.
+3. The service cannot accept the request, and the load balancer may return a **502** response to the customer.
+
+The service log contains no record of the request because it was never processed by the application. The error is also difficult to reproduce, since it occurs only when a request is sent at almost the same time as the connection is closed.
+
+The usual solution is to configure the side that sends requests to close idle connections first. In this example, if the load balancer uses an idle timeout of 60 seconds, the service could use 65 seconds. This greatly reduces the likelihood that the load balancer will select a connection that the service is closing.
+
+<CommonMistakes>
+- Creating a new client object for every external call.
+- Using a connection pool without a maximum size or waiting time.
+- Relying on default idle timeouts without comparing the two sides.
+- Failing to read or close response bodies. In many libraries, this prevents connections from being returned to the pool.
+</CommonMistakes>

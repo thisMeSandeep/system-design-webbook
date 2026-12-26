@@ -1,0 +1,12 @@
+export const page = { id: "client-server-work", title: "Dividing work between client and server" };
+
+Some operations, such as authorisation, must be performed on the server. Others can be performed on either side, and the choice depends on the requirements of the application. Rendering a product page is a common example. The server can generate the complete HTML, or it can return data that JavaScript code in the browser uses to construct the page.
+
+| | Rendering on the server | Rendering in the browser |
+|---|---|---|
+| First page view | Content is available without waiting for application code | Application code must be downloaded and executed first |
+| Later page views | Usually transfer a complete page | Can transfer only the new data |
+| Server work | Higher for each request | Lower for each request |
+| Other clients | HTML is not suitable for most mobile applications | The same data can be used by web and mobile clients |
+
+Many applications combine the two approaches by rendering the first page on the server and later updates in the browser. Since this book concentrates on backend systems, we will generally assume that the service returns data and that a web or mobile client presents it.

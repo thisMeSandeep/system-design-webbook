@@ -1,0 +1,11 @@
+export const page = { id: "requirements-to-data", title: "Identifying the data" };
+
+The next step is to determine which data must be stored to support these operations. The nouns in the requirements, such as customer, product, stock and order, provide a useful starting point.
+
+<Figure name="pantry-entities">The main entities in Pantry and their relationships. The cart is omitted for simplicity.</Figure>
+
+Two decisions in this model require explanation.
+
+**Each order item stores the price that was paid.** The product also has a price, so this may appear to be unnecessary duplication. However, the two values represent different facts. The product contains the current price, while the order item records the price at the time of purchase. If orders referred only to the current product price, changing that price would also alter the apparent value of past orders.
+
+**Stock is stored separately from product details.** The name and description of a product change infrequently and are read often, whereas its stock changes with every sale. The two also have different consistency requirements, because a slightly outdated description is acceptable but an outdated stock value must not be used to accept an order. Keeping them separate makes it easier to update, cache and protect each one appropriately.

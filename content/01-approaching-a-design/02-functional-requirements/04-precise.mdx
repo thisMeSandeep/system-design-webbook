@@ -1,0 +1,17 @@
+export const page = { id: "functional-requirements-precise", title: "Writing precise requirements" };
+
+A requirement such as "customers can cancel orders" leaves several questions unanswered. It does not specify whether an order can be cancelled after shipment or whether the payment is refunded. A requirement is sufficiently precise when two engineers reading it would implement the same behaviour.
+
+| Imprecise | Precise |
+|---|---|
+| Customers can cancel orders | A customer can cancel an order until it is packed. The payment is refunded and the items return to stock. |
+| Show stock levels | Show "in stock", "few left" (5 or fewer) or "sold out". The label may be up to one minute old. |
+| Users can search | A customer can search product names, and filter by category and price. |
+
+## Represent states explicitly
+
+Entities such as orders, payments and deliveries pass through several states during their lifetime. A state diagram shows which transitions are permitted.
+
+<Figure name="order-states">The states of a Pantry order. Transitions that are not shown must be rejected.</Figure>
+
+The transitions that are absent from the diagram are also significant. Since there is no transition from Shipped to Cancelled, the system must reject such a request. Recovering a shipped order would require a return process, which we have placed outside the current scope.

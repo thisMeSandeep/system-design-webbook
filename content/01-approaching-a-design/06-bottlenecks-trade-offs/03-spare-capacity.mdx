@@ -1,0 +1,7 @@
+export const page = { id: "spare-capacity", title: "Maintaining spare capacity" };
+
+A component should not normally operate close to its maximum capacity. As utilisation increases, requests begin to wait for one another, and the waiting time can grow much faster than the traffic. A commonly used guideline is to keep utilisation below about 70% at the normal peak. Pantry's database would operate at 434 ÷ 500, or approximately 87%, so this part of the design will require attention soon.
+
+<KeyIdea>
+Increasing the capacity of one component is useful only until another component becomes the bottleneck, so the analysis should be repeated after each change.
+</KeyIdea>

@@ -1,0 +1,12 @@
+export const page = { id: "dns" };
+export const concept = { title: "DNS", depth: "D1" };
+
+Users identify websites by names, whereas network communication requires IP addresses. The **Domain Name System**, or DNS, maps names to addresses and other information. For example, it can map `pantry.example` to the address `203.0.113.10`.
+
+The information is distributed between servers in a hierarchy that follows the name from right to left. Root servers identify the servers for each top-level domain, such as `.com`. These identify the **authoritative name servers** for each domain below it, which hold the records for that domain.
+
+<Figure name="dns-lookup">A complete DNS lookup performed by a resolver.</Figure>
+
+The browser does not normally contact these servers. The query goes to a **resolver**, usually operated by an internet provider or a public DNS service. The resolver performs the lookup and stores the answer temporarily, so that it can answer later queries for the same name without repeating it.
+
+Browsers and operating systems may also store DNS answers, so most requests do not require a complete lookup.

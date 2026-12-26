@@ -1,0 +1,16 @@
+export const page = { id: "life-of-a-request" };
+export const concept = { title: "Life of a request", depth: "D3" };
+
+To understand how the parts of the request path work together, we will follow the request `GET /products/pan-28` from the browser to the Pantry service and back.
+
+<Figure name="whole-trip">The path of one request. Dashed arrows represent the response.</Figure>
+
+1. **Resolve the address.** DNS provides the IP address of `pantry.example`.
+2. **Establish a connection** to the load balancer, and negotiate encryption.
+3. **Select an instance.** The load balancer selects one of four instances.
+4. **Process the request.** The service validates it and retrieves the product.
+5. **Return the response** to the browser through the load balancer.
+
+This path involves two separate connections, one between the browser and the load balancer and another between the load balancer and the service instance. The service does not communicate directly with the browser.
+
+Several of these steps also take place before the application code runs. If customers cannot access the store and the service logs contain no corresponding requests, the problem probably occurred during address resolution, connection establishment or load balancing.

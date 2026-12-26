@@ -1,0 +1,19 @@
+export const page = { id: "drawing-well", title: "Presenting architecture diagrams" };
+
+An architecture diagram should communicate the design to readers who were not present when it was created. The following practices make diagrams easier to read.
+
+- **Name components by their purpose.** The label "Orders database" provides more information than "PostgreSQL", although the product name can be included as additional detail.
+- **Use arrows consistently.** In our system diagrams, an arrow points from the component that sends a request to the one that receives it, and dashed boxes are external systems.
+- **Arrange components in a predictable direction.** Placing users on the left and data stores on the right allows readers to follow requests easily.
+- **Maintain one level of detail.** An external payment provider and a retry function usually belong in separate diagrams.
+- **Use separate diagrams for separate purposes**, such as one for the components and a sequence diagram for each important operation.
+
+<CommonMistakes>
+- Presenting the complete architecture without explaining each addition.
+- Including components without showing how they interact with others.
+- Drawing a generic architecture that does not reflect the requirements.
+</CommonMistakes>
+
+<Interview>
+Begin with the minimal design, and introduce each additional component in response to a requirement or estimate, so that your reasoning is easy to follow.
+</Interview>

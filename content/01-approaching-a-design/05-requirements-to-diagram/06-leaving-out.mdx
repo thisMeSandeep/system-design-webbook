@@ -1,0 +1,18 @@
+export const page = { id: "leaving-out", title: "Components excluded from the design" };
+
+Decisions to exclude components should also be explained, particularly when those components are common in similar systems.
+
+The current design does not include a cache. The estimated peak is 434 reads per second, which we expect the database to support. A cache could reduce latency, but it would also create a second copy of product data that might become outdated. We therefore defer it until measurements indicate that it is needed. Similarly, the store is developed by one team, so dividing it into microservices would add network communication and operational work without a corresponding benefit.
+
+| Component | Reason for excluding it | When to reconsider |
+|---|---|---|
+| Cache | The database can support 434 reads per second | Traffic grows, or responses exceed the 200 ms target |
+| Read replicas | The database can support the current load | A cache does not reduce the load sufficiently |
+| Microservices | One team develops the product | Several teams delay one another's releases |
+| Second region | The 99.9% target does not require it | Outages cost more than operating the region |
+
+The last column records the conditions under which each decision should be reviewed. These conditions must be measured. If peak traffic is not monitored, for example, the team may not realise that a cache has become necessary.
+
+<KeyIdea>
+Add a component when a requirement or measurement justifies it, and consider its operational cost together with its benefits.
+</KeyIdea>
