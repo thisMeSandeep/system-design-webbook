@@ -1,0 +1,18 @@
+export const page = { id: "shortener-growth", title: "Popular links and growth" };
+
+A link in a television programme can receive a large part of all requests within seconds. If a single link is opened 50,000 times per second, the cache on each instance answers almost all of these requests. With 18 instances and a period of 10 seconds, the shared cache receives only about 2 reads per second for this link.
+
+The instances themselves then become the limit. They support 18 × 2,000 = 36,000 requests per second in total. The number of instances must be increased in time, or a CDN must answer such links. With a CDN, a change becomes effective only after its storage period, and the clicks have to be counted from its logs.
+
+The local copy also extends the time until a disabled link stops working by up to 10 seconds, which is still within the target of one minute.
+
+## Ten times the traffic
+
+| Part | At ten times the load | Necessary change |
+|---|---|---|
+| Service | 173,610 redirects per second | About ten times the instances |
+| Cache | 60 GB, 174,000 reads per second | Divide the keys between several servers |
+| Replicas | 11,570 queries per second | More replicas |
+| Primary | 1,740 new links per second, 15 TB | Shards |
+
+Only at this size does the design need shards. The hash of the code is a suitable key, because every redirect requires exactly one shard. The list of a user's links would then have to ask all shards, or use a second table that is organised by user.

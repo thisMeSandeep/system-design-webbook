@@ -1,0 +1,25 @@
+export const page = { id: "shortener-first-diagram", title: "The first diagram" };
+
+## Step 6: High-level diagram
+
+The smallest design that fulfils the functional requirements consists of one service and one database.
+
+<Figure name="shortener-first">The first design. Each redirect reads one row and increases one counter.</Figure>
+
+It should now be compared with the targets.
+
+| Requirement | Result |
+|---|---|
+| 174 new links per second | Sufficient |
+| 1.5 TB of data | Sufficient with a large disk |
+| 17,361 redirects per second | The database supports about 1,500 queries |
+| Counting clicks | Would add 17,361 writes per second |
+| 99.99% for redirects | One instance and one database are not enough |
+
+The last three rows require additions, whereas the first two do not. In particular, there is no reason to divide the links between several databases, although this is often proposed for such a system.
+
+Three areas need a detailed design:
+
+1. How are codes created that are short, unique and difficult to guess?
+2. How are redirects answered without overloading the database, while a disabled link stops working within a minute?
+3. How are clicks counted without delaying the redirects?

@@ -1,0 +1,20 @@
+export const page = { id: "shortener-review", title: "Reviewing the design" };
+
+The estimates showed that nearly all of the difficulty lies in the redirects. The cache, the separate counting and the reliable update of changed links follow from this result.
+
+<Interview>
+State the ratio of 100 redirects for each new link early, and ask whether clicks must be counted, because the answer determines the status code. Then discuss the codes and the cache in detail, and mention the statistics and the misuse briefly.
+</Interview>
+
+<CommonMistakes>
+- Choosing 301 although links can be changed or clicks must be counted.
+- Dividing the database into shards without calculating that one server is sufficient.
+- Increasing a counter in the database during each redirect.
+</CommonMistakes>
+
+<TryIt>
+1. A company needs 100,000 links per day for ten years. Calculate how many exist at the end. The result should be 365 million.
+2. Calculate how many codes of six characters are available for each of these links. The result should be about 156.
+3. 5 million different links are opened on a day, with 50 million redirects. Calculate the hit ratio with a TTL of 24 hours. The result should be 90%.
+4. Change one requirement: clicks are no longer counted, and links can never be changed. Determine which components of the design can be removed.
+</TryIt>

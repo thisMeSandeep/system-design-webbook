@@ -1,0 +1,13 @@
+export const page = { id: "shortener-changes", title: "Changing and disabling links" };
+
+A disabled link may still be in the cache for up to 24 hours, but must stop working within a minute. The cache must therefore be updated when a link changes. As described in Section 9.11, the service stores the change and an outbox entry in one transaction. The relay reads the current row from the primary and writes it to the cache, and repeats this until it succeeds.
+
+The relay writes the new value and does not merely delete the old one. The reason is a race that was described in Section 6.6.
+
+<Figure name="shortener-disable">The slow reader cannot replace the newer value, because it writes only if the key does not exist.</Figure>
+
+If the relay had deleted the key, the reader could have stored the old destination again for 24 hours. With the disabled state in the cache, the later write has no effect. The relay itself writes without `NX`, so that it replaces any older value.
+
+A small gap remains. If the new value were removed because of a lack of memory while the slow reader was still waiting, the old one could be stored. The cache has enough memory for all current links, so this is very unlikely.
+
+A newly created link is written to the cache in the same way, directly after the commit. It then works immediately, even if the replicas are not yet up to date, or if somebody requested the name shortly before and a 404 was stored. If this write fails, the outbox entry repeats it.

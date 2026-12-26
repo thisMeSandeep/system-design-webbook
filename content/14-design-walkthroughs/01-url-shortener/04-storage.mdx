@@ -1,0 +1,23 @@
+export const page = { id: "shortener-storage", title: "Estimating the storage" };
+
+Links are kept permanently unless the user sets an expiry date. We plan for five years.
+
+<WorkedExample>
+**Number of links:** 3,000,000 × 365 × 5 ≈ **5.5 billion**.
+
+**Table:** with an average of 200 bytes for each row, 5.5 billion × 200 bytes ≈ **1.1 TB**.
+
+**Indexes:** two indexes with about 40 bytes for each entry need 5.5 billion × 80 bytes ≈ **440 GB**.
+</WorkedExample>
+
+About 1.5 TB is a large database, but it still fits on one server. The size grows by about 300 GB per year, so there is enough time to react if the estimate is wrong.
+
+## Links in use
+
+For a cache, the total number of links is less important than the number that is used at the same time. Most links are opened frequently for a few days and then hardly at all. We assume that 20 million different links are opened on a given day.
+
+<WorkedExample>
+20,000,000 links × 300 bytes in the cache = **6 GB**
+</WorkedExample>
+
+All links that are used in one day therefore fit into the memory of a single cache server. This is the most useful result of the estimates, because it determines how the redirects can be processed.

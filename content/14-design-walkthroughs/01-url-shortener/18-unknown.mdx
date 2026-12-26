@@ -1,0 +1,15 @@
+export const page = { id: "shortener-unknown-codes", title: "Requests for unknown codes" };
+
+Not every request concerns an existing link. Visitors make mistakes when they copy a printed address, and programs try random codes in order to find links.
+
+If the code does not exist, `loadFromReplica` returns `null`, which is stored for 10 seconds. Repeated requests for the same incorrect code then do not reach the database. This does not help against a program that tries a different code each time. Such a client is limited by its number of 404 responses, for example to 20 per minute for each IP address.
+
+<WorkedExample>
+A program tries 1,000 random codes per second. Only 1 in 643 exists, so nearly **1,000 additional queries** per second reach the replicas.
+
+This almost doubles the 1,157 queries per second expected at the peak.
+</WorkedExample>
+
+An attacker with many addresses can avoid a limit for each one. The number of 404 responses of the entire service should therefore have an alert, and the queries for unknown codes can be limited together, so that they never use more than a part of the capacity of the replicas.
+
+The function `isPossibleCode` rejects values that cannot be a code, for example because they are too long or contain other characters. This requires no query, but does not detect random codes of the correct length.

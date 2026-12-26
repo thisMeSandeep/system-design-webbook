@@ -1,0 +1,20 @@
+export const page = { id: "shortener-code-generation", title: "Comparing methods of generation" };
+
+Several methods can produce the codes.
+
+**A hash of the URL.** The first seven characters of a hash always give the same code for the same URL. Two different URLs can also produce the same code, so a check is still needed. In this design, equal URLs must have separate links as well, so the main property of the method is not useful.
+
+**A counter.** A sequence provides the numbers 1, 2, 3, which are written in base62. Duplicates are impossible, and the codes are short. However, anyone can open all links in order, and the number of links created per day is visible to competitors.
+
+**A counter with a reversible transformation.** The number is encrypted so that consecutive numbers give unrelated codes. This combines uniqueness with an irregular order, but the key can never be changed and must remain secret.
+
+**A random value.** Each instance creates a code independently, and the database rejects duplicates.
+
+| Method | Coordination | Predictable | Duplicates |
+|---|---|---|---|
+| Hash of the URL | None | From the URL | Possible |
+| Counter | One source, or blocks | Yes | Impossible |
+| Transformed counter | One source, or blocks | No, without the key | Impossible |
+| Random value | None | No | Rare, rejected |
+
+We choose the random value, because it needs no additional component and the primary key already ensures uniqueness. The following pages show the implementation and examine how often duplicates occur.

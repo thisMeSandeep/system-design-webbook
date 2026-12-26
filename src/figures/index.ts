@@ -12,6 +12,7 @@ import { scalingData } from "./scalingData";
 import { scalingServices } from "./scalingServices";
 import { security } from "./security";
 import { storingData } from "./storingData";
+import { walkthroughs } from "./walkthroughs";
 
 // Pages refer to these by name: <Figure name="smallest-design">
 export const figures: Record<string, Figure> = {
@@ -28,4 +29,5 @@ export const figures: Record<string, Figure> = {
   ...realTime,
   ...security,
   ...observability,
+  ...walkthroughs,
 };

@@ -1,0 +1,25 @@
+export const page = { id: "shortener-redirect-status", title: "Choosing the redirect status" };
+
+A redirect is a response with a 3xx status and a `Location` header. The browser then requests the address in this header. Several status codes are available, and they differ in how long the result remains valid.
+
+| Status | Meaning | Browser may store it without further instructions |
+|---|---|---|
+| 301, 308 | Moved permanently | Yes |
+| 302, 307 | Moved temporarily | No |
+
+A **301** appears attractive, because a returning visitor would be forwarded by the browser itself. However, this contradicts two requirements. The repeated clicks would not reach our system and would not be counted. The browser could also continue to use the old destination after the link has been changed or disabled, and we have no means of removing this copy.
+
+The design therefore uses **302** and prohibits storage explicitly:
+
+```http
+GET /k3Xp9Qa HTTP/1.1
+Host: sho.example
+
+HTTP/1.1 302 Found
+Location: https://shop.example/pans?ref=mail
+Cache-Control: no-store
+```
+
+The cost of this decision is that all 300 million redirects per day reach our servers. If clicks were not counted, a short storage period of one minute would be a reasonable compromise.
+
+An unknown code returns 404. An expired or disabled link returns 410, which states that it existed but is no longer available.

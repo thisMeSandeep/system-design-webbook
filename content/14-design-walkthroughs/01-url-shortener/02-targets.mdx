@@ -1,0 +1,21 @@
+export const page = { id: "shortener-targets", title: "Targets for each operation" };
+
+## Step 2: Non-functional requirements
+
+The operations differ in their importance. If creating a link fails, one user sees an error and can try again. If redirects fail, every link that has ever been published stops working, including those on printed posters that cannot be corrected.
+
+| Operation | Quality | Target |
+|---|---|---|
+| Redirect | Availability | 99.99% |
+| Redirect | Latency | p95 within 50 ms in our system |
+| Create a link | Availability | 99.9% |
+| Create a link | Consistency | The link works as soon as it has been returned |
+| Existing links | Durability | Not lost if a machine or a zone fails |
+| Disable a link | Freshness | Effective within one minute |
+| Statistics | Accuracy | Up to one hour old; small losses are acceptable |
+
+The latency target is strict because the redirect is an additional step. The visitor must wait for it before the browser can even begin to load the actual page.
+
+The target for disabling links has a specific reason. Shortened links are often misused to conceal dangerous websites. When such a link is reported, it must stop working quickly.
+
+The last row gives the design considerable freedom. The statistics may be delayed and slightly inaccurate, so counting must never slow down or prevent a redirect.

@@ -1,0 +1,13 @@
+export const page = { id: "shortener-misuse", title: "Misuse of the service" };
+
+A short link conceals its destination, which makes the service attractive for fraud. If many links lead to harmful websites, browsers and email providers may block the entire domain `sho.example`, and all other links stop working for many visitors. Protection against misuse is therefore also a matter of availability.
+
+**When a link is created,** the service verifies that the address is valid, that it begins with `http` or `https`, and that it does not refer to `sho.example` itself, which could create an endless loop. The scheme `javascript:` in particular must be rejected, because the address is also displayed as a link in the user interface.
+
+The address is then compared with lists of known harmful websites. The number of new links is limited for each user, with a lower limit for new accounts.
+
+**After a link has been created,** the check must be repeated, because a website can become harmful later. A background job examines the popular links regularly. It must not run in the internal network if it opens the addresses. A user could otherwise submit an internal address and use the job to reach systems that are not public. This attack is called **server-side request forgery**.
+
+**When a link is reported,** support staff can disable it. The visitor then sees a page with an explanation. The action is recorded in the audit log described in Section 12.1.
+
+The owner of a link must be verified for every change. The query contains both `code` and `owner_id`, so a user cannot change the link of another by submitting its code, which is public by nature.

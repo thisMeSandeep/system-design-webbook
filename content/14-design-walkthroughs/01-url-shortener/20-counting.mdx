@@ -1,0 +1,19 @@
+export const page = { id: "shortener-counting", title: "Counting clicks" };
+
+## Step 7: Deep dive into the statistics
+
+If each redirect increased a counter in the database, 17,361 writes per second would be necessary at the peak. A popular link would also cause many writes to the same row, which Section 5.5 identified as a hot row.
+
+The requirements permit a delay and small losses. The redirect therefore only records the event in memory, and the counting takes place later.
+
+<Figure name="shortener-clicks">Clicks are collected in memory, sent in groups and added up before they reach the database.</Figure>
+
+Each instance sends its collected events to a stream once per second. The redirect does not wait for this. If the stream is unavailable, the instance keeps a limited number of events and then discards the oldest, since the memory is needed for redirects.
+
+<WorkedExample>
+An instance that stops unexpectedly loses the events of the last second. With 18 instances at the peak, this is 17,361 ÷ 18 ≈ **965 clicks**, or 0.0003% of a day.
+
+An event with 100 bytes for each of 300 million clicks requires **30 GB per day** in the stream. With a retention of 7 days, this is 210 GB.
+</WorkedExample>
+
+The number describes requests and not people. Programs that create a preview of a link in a chat also open it. The consumer can exclude known programs by their `User-Agent`, but the result remains an approximation.

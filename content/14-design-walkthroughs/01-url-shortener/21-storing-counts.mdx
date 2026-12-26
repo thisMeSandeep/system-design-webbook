@@ -1,0 +1,24 @@
+export const page = { id: "shortener-storing-counts", title: "Storing the counts" };
+
+The consumers read the events, add up the clicks for each link and day in memory, and write the sums at intervals of several minutes:
+
+```sql
+INSERT INTO clicks_per_day (code, day, clicks)
+VALUES ('k3Xp9Qa', '2026-12-26', 412),
+       ('summer-sale', '2026-12-26', 38)
+ON CONFLICT (code, day)
+DO UPDATE SET clicks = clicks_per_day.clicks + excluded.clicks;
+```
+
+This statement is not idempotent. If a consumer repeats a group after a failure, the clicks are counted twice. The consumer therefore stores its position in the stream in the same transaction as the counts, and continues from this position after a restart. As Section 9.4 explained, this works because both are in one database.
+
+<WorkedExample>
+Each day, 20 million links receive at least one click, so 20 million rows are added per day. At 60 bytes each, this is 1.2 GB per day.
+
+- **5 years:** 36.5 billion rows, or about **2.2 TB**
+- **90 days:** 1.8 billion rows, or about **108 GB**
+</WorkedExample>
+
+The statistics would therefore require more space than the links themselves. Daily values are kept for 90 days, and older ones are combined into one row per month. The table is divided into partitions by day, so that old data can be removed without deleting individual rows, as Section 5.3 described.
+
+The counts are stored in a separate database. A slow evaluation or a large import can then not affect the creation of links or the redirects.

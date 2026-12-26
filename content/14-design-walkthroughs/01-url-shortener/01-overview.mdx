@@ -1,0 +1,18 @@
+export const page = { id: "url-shortener" };
+export const concept = { title: "URL Shortener", depth: "D3" };
+
+A URL shortener replaces a long address with a short one, such as `https://sho.example/k3Xp9Qa`. A person who opens the short address is forwarded to the original page. Short addresses are useful in printed material, in text messages and wherever the number of clicks should be measured.
+
+## Step 1: Functional requirements
+
+After a discussion of the scope, we assume the following operations.
+
+1. A registered user submits a long URL and receives a short link.
+2. Anyone who opens the short link is redirected to the long URL.
+3. The user can choose the last part of the link, for example `sho.example/summer-sale`.
+4. The user can change the destination, set an expiry date and disable a link.
+5. The user can see how often a link was opened on each day.
+
+The following are excluded: links created without registration, detailed statistics about the visitors, and separate domains for companies.
+
+Two of these requirements have a large influence on the design. If the destination could never be changed, copies of a link could be stored anywhere without a limit. If clicks were not counted, browsers and other caches could answer most requests without contacting our system. It is therefore worth confirming both before continuing.

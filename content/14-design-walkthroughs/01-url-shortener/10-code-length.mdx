@@ -1,0 +1,19 @@
+export const page = { id: "shortener-code-length", title: "The length of the code" };
+
+## Step 7: Deep dive into the codes
+
+A code can consist of the 26 lower-case letters, the 26 upper-case letters and the 10 digits. This gives 62 characters, which need no special treatment in a URL. The notation is called **base62**.
+
+<WorkedExample>
+| Length | Possible codes | Codes for each existing link after five years |
+|---|---|---|
+| 6 | 62⁶ ≈ 57 billion | 10 |
+| 7 | 62⁷ ≈ 3.5 trillion | 643 |
+| 8 | 62⁸ ≈ 218 trillion | 39,879 |
+</WorkedExample>
+
+Six characters would be sufficient to give every link a different code. However, one in ten randomly chosen codes would then lead to an existing link. With seven characters, it is one in 643.
+
+This matters because users often treat a short link as private, although it is not. A program that tries 100 random codes per second would still find 100 ÷ 643 ≈ 0.16 links per second, or about 13,000 per day.
+
+Seven characters are a compromise between a convenient length and this risk. The system must additionally limit the number of unsuccessful requests, and it should inform users that a short link does not protect the page to which it leads. For documents that must remain confidential, the destination itself has to verify the visitor.

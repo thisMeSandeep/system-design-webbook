@@ -1,0 +1,18 @@
+export const page = { id: "shortener-data-access", title: "Checking the data model" };
+
+The following table compares the model with the operations.
+
+| Operation | Located by |
+|---|---|
+| Redirect | Primary key of `links` |
+| List own links | Index `links_owner`, one page at a time |
+| Change or disable | Primary key, with a check of the owner |
+| Clicks of one link | Primary key of `clicks_per_day` |
+
+The code itself is the primary key, since the most frequent operation searches for it. A separate numeric ID would require an additional index without any benefit. The collation `"C"` compares the characters by their byte values, which is sufficient for codes and faster than the rules of a language.
+
+The number of clicks is not a column of `links`. It changes much more often than the rest of the row, and would turn every redirect into a write to the most important table.
+
+## Changes to the same data
+
+Section 1.5 recommended identifying operations that modify the same row. Two users can request the same name at the same moment, which the primary key resolves. The owner and the support staff can change a link at the same time, which is rare and can be handled by the last change. Many visitors can open the same link at the same time, which is very common. The counting of clicks is therefore the only operation for which concurrent changes influence the design.

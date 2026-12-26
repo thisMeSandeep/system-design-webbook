@@ -1,0 +1,19 @@
+export const page = { id: "shortener-hit-ratio", title: "The remaining load on the database" };
+
+The number of cache misses follows directly from the number of different links that are opened on a day.
+
+<WorkedExample>
+With a TTL of 24 hours, each of the 20 million links is loaded about once per day.
+
+**Hit ratio:** 1 − 20,000,000 ÷ 300,000,000 ≈ **93%**.
+
+**Database queries:** 20,000,000 ÷ 86,400 ≈ 231 per second on average, and 231 × 5 ≈ **1,157 per second** at the peak.
+</WorkedExample>
+
+One database could support this load, but with little reserve. The queries are therefore sent to two read replicas. Each receives about 580 per second, and if one fails, the other can process all of them. The primary remains available for creating and changing links.
+
+A hit ratio of 93% may appear low compared with other systems. It results from the large number of links that are opened only once or twice on a day. A longer TTL would improve it only slightly and require more memory.
+
+The calculation assumes that the misses are distributed over the day in the same way as the redirects. After a restart with an empty cache, this is not the case, and the number of misses is much higher for a while. The page on failures returns to this situation.
+
+The expiry times should vary by some minutes, as Section 6.5 recommended, so that links that were loaded together are not all loaded again at the same moment on the following day.

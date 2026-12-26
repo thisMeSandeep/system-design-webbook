@@ -1,0 +1,15 @@
+export const page = { id: "shortener-duplicate-codes", title: "How often duplicates occur" };
+
+A duplicate becomes more likely as the number of links grows, so the calculation should use the end of the planned period.
+
+<WorkedExample>
+After five years, a new code already exists with a probability of 1 ÷ 643 ≈ **0.16%**. At 174 new links per second, this causes about one repetition every 4 seconds.
+
+Five duplicates in succession have a probability of 0.0016⁵ ≈ **10⁻¹⁴**.
+</WorkedExample>
+
+Random keys are inserted throughout the index, as Section 4.5 described. At 174 insertions per second, this is acceptable for a server with fast disks, but it would become a limit at a much higher rate.
+
+The limit of five attempts is practically never reached in normal operation. If the error occurs nevertheless, the cause is probably a defect, such as a generator that always returns the same value. An error that is reported is preferable to a loop that never ends.
+
+The number of repeated attempts should be recorded as a metric. It increases slowly with the number of links, and would show in good time that the codes should become longer. New links could then receive eight characters, while the existing ones remain valid, because the length is not fixed anywhere in the table.

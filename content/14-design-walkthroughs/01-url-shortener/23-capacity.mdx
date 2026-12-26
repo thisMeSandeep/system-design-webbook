@@ -1,0 +1,22 @@
+export const page = { id: "shortener-capacity", title: "The number of instances" };
+
+The number of service instances is determined by the redirects, because all other operations are rare in comparison.
+
+<WorkedExample>
+We assume that one instance can process 2,000 redirects per second, because each needs only one access to the cache. This must be confirmed with a load test.
+
+The service runs in three zones. If one fails, the others must process the peak at 85% utilisation: 17,361 ÷ (2,000 × 0.85) = 10.2, or 11 instances in two zones. This requires 6 in each zone, or **18 instances** in total.
+</WorkedExample>
+
+At the normal peak, the 18 instances have a utilisation of 17,361 ÷ 36,000 ≈ 48%. This reserve is the cost of tolerating the failure of a zone.
+
+## The path of a new link
+
+Section 1.5 recommended following each operation through the finished diagram. A new link takes the following path.
+
+1. The management service inserts the row and the outbox entry into the primary.
+2. After the commit, it writes the link to the cache and returns the code.
+3. The replicas receive the row, usually within less than a second.
+4. The first visitor is redirected with the value from the cache.
+
+The link works as soon as it has been returned, as required, and no step depends on the statistics.

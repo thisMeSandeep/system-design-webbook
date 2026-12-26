@@ -1,0 +1,20 @@
+export const page = { id: "shortener-trade-offs", title: "The trade-offs" };
+
+## Step 9: Trade-offs
+
+| Decision | Advantage | Cost |
+|---|---|---|
+| 302 without storage | Links can be changed, clicks are counted | Every click reaches our servers |
+| Random codes | No coordination, difficult to guess | Occasional repetition, random insertion into the index |
+| Seven characters | Convenient length | One in 643 random codes exists after five years |
+| TTL of 24 hours | 93% of the redirects without a query | Changes need a reliable update of the cache |
+| Clicks counted later | Redirects do not depend on the statistics | Values are delayed and approximate |
+| One primary | Simple transactions and queries | Limits new links to one server |
+
+## A relational or a key-value database
+
+The most important operation is a search by a single key, for which the key-value databases from Section 4.16 are well suited. They distribute the data over several servers automatically, so growth by a factor of ten would require less work.
+
+The relational database was chosen because one server is sufficient for the expected load, and because the other operations benefit from it. The list of a user's links, the outbox and the idempotency keys need an index or a transaction over several rows.
+
+If the estimate had been 30 million new links per day, the key-value database would be the better starting point. The decision therefore depends on the numbers in step 3 and not on a general preference.

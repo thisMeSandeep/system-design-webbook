@@ -1,0 +1,24 @@
+export const page = { id: "shortener-failures", title: "The effect of failures" };
+
+## Step 8: Bottlenecks and failures
+
+The target of 99.99% permits about 53 minutes of failed redirects per year. Each component on the path of a redirect must therefore be examined.
+
+| Failure | Redirects | Other operations |
+|---|---|---|
+| One instance or one zone | Continue on the others | Continue |
+| Primary database | Continue from the cache and the replicas | No new links until a replica is promoted |
+| One replica | Continue with the other | Continue |
+| Stream | Continue, some clicks are lost | Statistics are incomplete |
+| Relay | Continue | Disabling is delayed, an alert is needed |
+| Cache | See below | Continue |
+
+The cache is the critical component. Without it, 17,361 queries per second would reach two replicas that can process about 3,000 together. Only one in six redirects could be answered.
+
+Three measures reduce this risk.
+
+- The cache has a replica in another zone, and changes to it automatically.
+- Each instance keeps the most popular links in its own memory for 10 seconds. 100,000 links require only 30 MB.
+- The number of simultaneous queries for each instance is limited. During a failure, the excess requests receive a 503 immediately, and the replicas continue to work for the others.
+
+The last measure is important for the recovery as well. Each successful query fills the new cache, so the hit ratio increases steadily. Overloaded replicas would answer no requests at all, and the cache would remain empty.

@@ -1,0 +1,15 @@
+export const page = { id: "shortener-final-diagram", title: "The complete design" };
+
+The following diagram contains the results of the three deep dives. Each addition can be traced to a requirement or an estimate.
+
+<Figure name="shortener-design">The complete design. The upper path answers redirects, and the lower path counts clicks afterwards.</Figure>
+
+| Component | Reason |
+|---|---|
+| Cache | 17,361 redirects per second |
+| Two replicas | Cache misses, and the failure of the primary |
+| Outbox and relay | Disabling within a minute |
+| Stream and consumer | Counting must not delay redirects |
+| Separate clicks database | More data and writes than for the links |
+
+The redirects and the management of links run in separate groups of instances. A defect in the management then does not affect the redirects, which have the higher target.

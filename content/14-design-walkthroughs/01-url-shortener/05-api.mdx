@@ -1,0 +1,29 @@
+export const page = { id: "shortener-api", title: "The API" };
+
+## Step 4: APIs
+
+The operations for registered users are provided at `api.sho.example`, whereas the short links use the separate domain `sho.example`. A chosen name such as `login` can then never conflict with a path of the API.
+
+| Operation | Request |
+|---|---|
+| Create a link | `POST /links` |
+| List own links | `GET /links?cursor=...` |
+| Change or disable a link | `PATCH /links/{code}` |
+| Clicks per day | `GET /links/{code}/clicks?from=...&to=...` |
+| Redirect | `GET https://sho.example/{code}` |
+
+```http
+POST /links
+Idempotency-Key: 5b0c...
+
+{ "url": "https://shop.example/pans?ref=mail",
+  "alias": "summer-sale", "expiresAt": "2027-09-01T00:00:00Z" }
+
+201 Created
+{ "code": "summer-sale",
+  "shortUrl": "https://sho.example/summer-sale" }
+```
+
+The fields `alias` and `expiresAt` are optional. If the name is already in use, the response is 409. The idempotency key from Section 3.6 prevents a repeated request from creating a second link.
+
+If two users submit the same URL, each receives a separate link, because each may change or disable it and has separate statistics.

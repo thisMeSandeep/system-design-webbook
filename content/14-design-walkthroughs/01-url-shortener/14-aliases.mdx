@@ -1,0 +1,13 @@
+export const page = { id: "shortener-aliases", title: "Chosen names and repeated requests" };
+
+A chosen name is stored in the same column as a generated code. The primary key therefore prevents duplicates between the two types as well. If the insertion adds no row, the service returns 409 and does not try another value, because the user has asked for this particular name.
+
+The permitted characters should be restricted to lower-case letters, digits and hyphens. If `Summer-Sale` and `summer-sale` were two different links, one of them could be used to imitate the other. Names of well-known companies may need a separate review.
+
+A name must not become available again after its link has been disabled or has expired. Otherwise, another user could register it and receive the visitors of all the places where the old link is still published. The row is therefore kept, and only its state changes. The same applies to generated codes.
+
+## Repeated requests
+
+If the response to `POST /links` is lost, the client sends the request again with the same idempotency key. The key is stored in the same transaction as the link, so that the second request returns the first link.
+
+Without this protection, a generated link would exist twice, and the user might see an unused one in the list. With a chosen name, the consequence would be more confusing. The second request would return 409, and the user would conclude that somebody else owns the name that was just registered.

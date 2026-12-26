@@ -1,0 +1,24 @@
+export const page = { id: "shortener-data-model", title: "The data model" };
+
+## Step 5: Data model
+
+```sql
+CREATE TABLE links (
+  code        text COLLATE "C" PRIMARY KEY,
+  url         text NOT NULL CHECK (length(url) <= 2048),
+  owner_id    bigint NOT NULL REFERENCES users (id),
+  created_at  timestamptz NOT NULL DEFAULT now(),
+  expires_at  timestamptz,
+  disabled_at timestamptz
+);
+CREATE INDEX links_owner ON links (owner_id, created_at DESC, code);
+
+CREATE TABLE clicks_per_day (
+  code    text COLLATE "C" NOT NULL,
+  day     date NOT NULL,
+  clicks  bigint NOT NULL,
+  PRIMARY KEY (code, day)
+);
+```
+
+A link has one owner and any number of daily counts. The columns `expires_at` and `disabled_at` are empty for most links. The time at which a link was disabled is more informative than a simple yes or no, and requires hardly any additional space.

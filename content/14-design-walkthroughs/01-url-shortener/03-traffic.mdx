@@ -1,0 +1,19 @@
+export const page = { id: "shortener-traffic", title: "Estimating the traffic" };
+
+## Step 3: Estimates
+
+We assume 3 million new links and 300 million redirects per day. As in Chapter 1, the peak is assumed to be five times the average.
+
+<WorkedExample>
+**New links:** 3,000,000 ÷ 86,400 ≈ 35 per second on average, and 35 × 5 ≈ **174 per second** at the peak (calculated with the exact average of 34.7).
+
+**Redirects:** 300,000,000 ÷ 86,400 ≈ 3,472 per second on average, and **17,361 per second** at the peak.
+
+**Ratio:** 100 redirects for each new link.
+</WorkedExample>
+
+The two operations lead to different conclusions. A single relational database can process 174 inserts per second without difficulty, so the writes do not require several primaries. The redirects, in contrast, exceed the 1,500 queries per second that we have assumed for one database since Chapter 1 by a factor of almost twelve.
+
+The network traffic is small. A response consists mainly of headers with a total of about 500 bytes, so the peak requires 17,361 × 500 bytes ≈ 8.7 MB per second, or about 70 Mbit/s.
+
+The main task is therefore to answer a very large number of small, simple reads quickly and reliably.

@@ -1,0 +1,31 @@
+export const page = { id: "shortener-redirect-code", title: "The code of a redirect" };
+
+```js
+app.get("/:code", async (req, res) => {
+  const { code } = req.params;
+  if (!isPossibleCode(code)) return res.sendStatus(404);
+
+  const link = await findLink(code);
+  if (!link) return res.sendStatus(404);
+  if (link.disabled || hasExpired(link)) return res.sendStatus(410);
+
+  res.set("Cache-Control", "no-store");
+  res.redirect(302, link.url);
+  clicks.add({ code, at: Date.now() }); // in memory, sent later
+});
+
+async function findLink(code) {
+  const key = `link:${code}`;
+  const cached = await readCache(key); // null after an error or 50 ms
+  if (cached) return JSON.parse(cached);
+
+  const link = await loadOnce(code, () => loadFromReplica(code));
+  const options = { NX: true, EX: link ? 86_400 : 10 };
+  redis.set(key, JSON.stringify(link), options).catch(logWarning);
+  return link;
+}
+```
+
+The function `loadOnce` is the single flight from Section 6.8. The expiry date is compared at every request, because a link can expire while in the cache.
+
+The option `NX` stores the value only if the key does not exist, for a reason that a later page explains. An error of the cache is treated as a miss, so that the redirect is still answered from a replica. An error of the replica, in contrast, leads to a 503 response and not to a 404.

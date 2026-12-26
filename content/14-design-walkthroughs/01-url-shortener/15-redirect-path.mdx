@@ -1,0 +1,16 @@
+export const page = { id: "shortener-redirect-path", title: "Answering redirects from a cache" };
+
+## Step 7: Deep dive into the redirects
+
+The estimates showed that all links used within a day require 6 GB of memory. The service therefore uses cache-aside from Section 6.3, with a TTL of 24 hours.
+
+<Figure name="shortener-redirect">A redirect whose link is not yet in the cache. For most requests, the second and third steps are omitted.</Figure>
+
+The steps are the following:
+
+1. The service searches for the code in the cache. In most cases, it finds the link and responds immediately.
+2. If the link is absent, the service reads it from a replica using the primary key.
+3. The service sends the redirect to the browser.
+4. It stores the link in the cache. The visitor does not have to wait for this step.
+
+The cached value contains the destination, the expiry date and the state of the link. The state is necessary, because a disabled link must be distinguished from one that does not exist.

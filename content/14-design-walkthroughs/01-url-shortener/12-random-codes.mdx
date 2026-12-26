@@ -1,0 +1,27 @@
+export const page = { id: "shortener-random-codes", title: "Creating a random code" };
+
+```js
+const alphabet =
+  "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
+
+function newCode() {
+  let code = "";
+  for (let i = 0; i < 7; i++) code += alphabet[randomInt(62)];
+  return code;
+}
+
+async function insertLink({ url, ownerId, expiresAt }) {
+  for (let attempt = 0; attempt < 5; attempt++) {
+    const code = newCode();
+    const { rowCount } = await db.query(
+      `INSERT INTO links (code, url, owner_id, expires_at)
+       VALUES ($1, $2, $3, $4) ON CONFLICT (code) DO NOTHING`,
+      [code, url, ownerId, expiresAt],
+    );
+    if (rowCount === 1) return code;
+  }
+  throw new Error("no unused code found");
+}
+```
+
+The function `randomInt` from the Node.js module `crypto` is used instead of `Math.random`, whose values can be predicted. The insertion itself detects a duplicate. A separate query beforehand would allow two instances to find the same code unused, as Section 4.9 explained.
