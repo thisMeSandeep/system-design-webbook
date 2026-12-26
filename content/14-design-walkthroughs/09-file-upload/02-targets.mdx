@@ -1,0 +1,17 @@
+export const page = { id: "file-targets", title: "Non-functional requirements" };
+
+## Step 2: Non-functional requirements
+
+| Quality | Target |
+|---|---|
+| Durability | A file shown as stored is not lost |
+| Interrupted uploads | At most 10 seconds of the transfer are repeated |
+| Processing | 95% of the images are available in all sizes within 10 seconds |
+| Latency of images | 95% begin within 200 milliseconds |
+| Confidentiality | Private files are never accessible without permission |
+| Withdrawal of access | Effective within 5 minutes |
+| Cost | Storage and traffic are known for each application |
+
+The target for the withdrawal of access is a compromise. If access had to end immediately, each download would have to be checked by our service, and a CDN could hardly be used. Five minutes permit a much simpler and faster delivery. The value should be agreed with the stakeholders, because it is a decision about risk and not about technology.
+
+The costs are part of the requirements, because the stored data grows every day and is paid for every month, even if nobody uses it.

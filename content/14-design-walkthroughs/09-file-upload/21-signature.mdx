@@ -1,0 +1,29 @@
+export const page = { id: "file-signature", title: "Signing the addresses" };
+
+```js
+import { createHmac, timingSafeEqual } from "node:crypto";
+
+function sign(path, expires, key) {
+  return createHmac("sha256", key)
+    .update(`${path}\n${expires}`)
+    .digest("base64url");
+}
+
+function isValid(path, expires, signature, key, now) {
+  if (!(now < Number(expires))) return false;
+  const expected = Buffer.from(sign(path, expires, key));
+  const received = Buffer.from(signature);
+  return (
+    expected.length === received.length &&
+    timingSafeEqual(expected, received)
+  );
+}
+```
+
+The path and the expiry time are both part of the signed text. If only the path were signed, a user could change the time. The comparison takes the same time for every incorrect value, so that the signature cannot be determined step by step.
+
+CDN providers offer this function ready-made, usually with a pair of keys. The CDN then has only the public key and cannot create addresses itself.
+
+The CDN must store the file under its path without the signature. Otherwise, every user would have a different address, and no file would be found in the cache. The signature is verified first, for every request, and only then is the cache used.
+
+The key is changed regularly, as described in Section 12.6. During the change, the CDN accepts both the old and the new key.

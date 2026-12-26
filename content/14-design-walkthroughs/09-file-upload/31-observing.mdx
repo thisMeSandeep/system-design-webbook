@@ -1,0 +1,20 @@
+export const page = { id: "file-observing", title: "Observing the system" };
+
+The transfers do not pass through our service, so its logs and metrics do not show them. The information must be collected from other sources.
+
+| Measurement | Source | Indicates |
+|---|---|---|
+| Share of started uploads that are completed | Database | Problems of the clients or networks |
+| Duration and repeated parts | Reports of the clients | Unsuitable size of the parts |
+| Time from `complete` to `ready` | Database | Backlog of the workers |
+| Share of rejected files for each reason | Database | Attacks, or a defective rule |
+| Hit ratio and errors | CDN | Incorrect cache keys or signatures |
+| Rejected signatures | CDN | Expired addresses, or attempts to guess |
+| Storage for each application and class | Storage | Development of the costs |
+| Objects without a row | Weekly comparison | Defects in the deletion |
+
+The first measurement should be examined separately for each version of the applications and each type of network. A decrease from 97% to 90% for one version usually indicates a defect in that version.
+
+The costs are assigned to each application by means of the first part of the object key, or with labels. A team that sees its own costs has a reason to delete unnecessary data.
+
+A test uploads a small image every minute, waits for its versions and opens it through the CDN. A second test tries to open a private file without a signature and with an expired one. It must always fail.

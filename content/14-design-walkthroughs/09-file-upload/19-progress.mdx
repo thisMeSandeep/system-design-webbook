@@ -1,0 +1,14 @@
+export const page = { id: "file-progress", title: "What the user sees" };
+
+An upload has several phases of very different duration, and the user should always know which of them is in progress.
+
+<Figure name="file-states">The states of a file. The client can display the image from its own copy before the file is ready.</Figure>
+
+- **Uploading.** The client knows how many bytes have been sent and displays the progress. If the connection is interrupted, it states that the upload will continue.
+- **Processing.** The client displays the local copy of the image, so that the user sees the result immediately.
+- **Ready.** The addresses of the versions are available.
+- **Rejected.** The page explains the reason in plain language, for example that the type of the file is not supported.
+
+A post or a message can be published while the file is still being processed. It refers to the ID of the file and not to an address. Other users see a placeholder until the state is `ready`. The application receives the event of the file service and informs the clients through its existing connection. Without such a connection, the client requests the state every 2 seconds, with increasing intervals.
+
+The placeholder should already have the correct proportions, so that the page does not move when the image appears. The dimensions are determined by the client before the upload and are verified by the worker. A very small, blurred version of about 30 bytes can be stored in the database and displayed at once.

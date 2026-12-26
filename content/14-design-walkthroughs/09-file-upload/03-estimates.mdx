@@ -1,0 +1,23 @@
+export const page = { id: "file-estimates", title: "Estimating the amount of data" };
+
+## Step 3: Estimates
+
+We assume 2 million uploads per day. Of these, 1.9 million are images with 3 MB on average, and 100,000 are larger files with 100 MB on average. Images are displayed 200 million times per day with 200 KB on average.
+
+<WorkedExample>
+**Uploads:** 1,900,000 × 3 MB + 100,000 × 100 MB = 5.7 TB + 10 TB = **15.7 TB per day**
+
+**Bandwidth for uploads:** 1.5 Gbit/s on average, and **7.3 Gbit/s** at five times the average
+
+**Bandwidth for images:** 200 million × 200 KB = 40 TB per day, or **18.5 Gbit/s** at the peak
+
+**Requests:** 2,000,000 ÷ 86,400 × 5 ≈ **116 uploads per second** at the peak
+
+**Storage:** 15.7 TB × 365 ≈ **5.7 PB** after one year
+</WorkedExample>
+
+The number of requests is small, and the amount of data is very large. This is the reverse of the systems in the previous sections.
+
+The larger files are only 5% of the uploads, but account for almost two thirds of the data. A solution that works only for images would therefore ignore the greater part of the problem.
+
+The database is hardly affected. With 8 statements for each upload, it receives 116 × 8 ≈ 930 per second, which one server can process.

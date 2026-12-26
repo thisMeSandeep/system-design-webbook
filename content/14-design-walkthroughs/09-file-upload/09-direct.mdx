@@ -1,0 +1,15 @@
+export const page = { id: "file-direct", title: "Uploading directly" };
+
+## Step 7: Deep dive into the upload
+
+Section 4.19 introduced the presigned URL. It permits one particular operation on one object for a short time, and is verified by the storage itself.
+
+<Figure name="file-upload">The service decides and records, and the content is sent directly to the storage.</Figure>
+
+Before the service creates the address, it performs all checks that do not require the content:
+
+1. Is the user permitted to upload files, and is the rate limit respected?
+2. Is the stated size below 5 GB?
+3. Does the account have enough free storage?
+
+It then stores the row with the state `uploading`. The object is created afterwards. If the client never sends the file, a row without an object remains, which can be found easily. In the reverse order, there would be an object that nobody knows.

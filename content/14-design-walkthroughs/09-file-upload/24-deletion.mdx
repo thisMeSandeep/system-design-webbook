@@ -1,0 +1,18 @@
+export const page = { id: "file-deletion", title: "Deleting a file" };
+
+A deleted file exists in several places: in the database, as an original, in three versions, in the CDN, in browsers and possibly in a backup.
+
+1. The service sets `deleted_at`. From this moment, no further addresses are created.
+2. The file can be restored by its owner for 30 days.
+3. After this period, a job deletes the objects in the storage and requests a purge from the CDN.
+4. When the storage has confirmed the deletion, the row is removed and the storage of the account is released.
+
+The objects are deleted before the row. If the job stops in between, the row still exists, and the job is repeated. In the reverse order, objects would remain that nobody knows.
+
+For a public file, the first step is not sufficient, because its address is permanent. The purge is therefore performed immediately, and the objects are moved so that the address no longer works. Copies in browsers remain until they are displaced.
+
+## Legal requests
+
+A person can demand the deletion of personal data. The period of 30 days is then omitted. The storage may also have been configured to retain previous versions, or to copy objects to another region. These copies must be included, and the maximum duration until the deletion is complete must be documented.
+
+Some data must be retained in spite of a deletion, for example during a legal dispute. A mark on the file prevents the job from removing it.

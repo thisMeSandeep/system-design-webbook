@@ -1,0 +1,18 @@
+export const page = { id: "file-failures", title: "The effect of failures" };
+
+## Step 8: Bottlenecks and failures
+
+| Failure | Effect | Reaction |
+|---|---|---|
+| File service | No new uploads and private addresses | Public files and running transfers continue |
+| Database | The same | Failover to a replica |
+| Object storage | No uploads, only cached files are delivered | The client repeats later |
+| Workers or scanner | Files remain in `processing` | Jobs wait, and the user sees the state |
+| CDN | No files are delivered | Second CDN, if the costs are justified |
+| Event of the storage is missing | The file remains in `uploading` | `complete` of the client, or a job |
+
+The user interface of the applications must tolerate missing images. A feed without pictures is still useful, whereas a page that waits for all of them is not.
+
+If the workers stop for one hour at the peak, 116 × 3,600 ≈ 418,000 files are waiting. With 50% additional capacity, the backlog is processed within two hours. Unlike in the previous designs, further workers can be added almost without a limit, because the storage supports them and the database is hardly involved.
+
+The object storage of large providers is designed for a very low probability of loss. The most probable causes of a loss are therefore our own errors, such as a defective job that deletes files. Versioning keeps deleted objects for some days, and the permission to delete old versions is not given to any service. This is the protection against the mistakes that replication would copy.

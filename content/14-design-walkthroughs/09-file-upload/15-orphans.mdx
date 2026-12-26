@@ -1,0 +1,24 @@
+export const page = { id: "file-orphans", title: "Removing incomplete uploads" };
+
+Users close the page, lose the connection or change their mind. Such uploads must be removed on both sides.
+
+| Remaining data | Removal |
+|---|---|
+| Row with the state `uploading`, older than 7 days | Job: change the state to `abandoned` and release the storage of the account |
+| Parts of a multipart upload | Rule of the storage: delete after 7 days |
+| Object without a row | Weekly comparison |
+| Row without an object | Weekly comparison, with an alert |
+
+The parts of an incomplete multipart upload are easily forgotten. They do not appear in the normal list of objects, but are paid for.
+
+<WorkedExample>
+Suppose that 10% of the large uploads are abandoned after half of the file: 10,000 × 50 MB = **500 GB per day**.
+
+After one year, these are 183 TB, or **€3,650 per month** for data that nobody can use.
+</WorkedExample>
+
+The weekly comparison uses a list of all objects, which the storage provides as a file. Objects without a row are deleted only if they are older than two weeks. A younger one may belong to an upload that is still in progress.
+
+The last row of the table is different. A file that is marked as `ready` but has no object is a lost file. This must not be corrected silently, and an employee is informed.
+
+The database and the storage cannot be changed in one transaction. The comparison is therefore not a sign of a poor design. It is the necessary counterpart, as in Section 14.8.

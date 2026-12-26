@@ -1,0 +1,34 @@
+export const page = { id: "file-client", title: "The code of the client" };
+
+```js
+const PART = 6_000_000;
+
+function planParts(size) {
+  const count = Math.ceil(size / PART);
+  return Array.from({ length: count }, (_, i) => ({
+    number: i + 1,
+    start: i * PART,
+    end: Math.min(size, (i + 1) * PART),
+  }));
+}
+
+// done: Map of part number to ETag, also stored on the device
+async function uploadParts(file, done, send) {
+  const parts = planParts(file.size);
+  const open = parts.filter((p) => !done.has(p.number));
+  async function worker() {
+    while (open.length > 0) {
+      const part = open.shift();
+      const data = file.slice(part.start, part.end);
+      done.set(part.number, await withRetry(() => send(part, data)));
+    }
+  }
+  await Promise.all([worker(), worker()]);
+}
+```
+
+The function `send` sends the part to its address and returns the `ETag`. The function `withRetry` is from Section 8.6. Repeating a part is safe, since a part with the same number replaces the earlier one.
+
+After a restart, the client asks the service which parts have already arrived.
+
+The method `slice` does not load the entire file. At most 12 MB are in memory.

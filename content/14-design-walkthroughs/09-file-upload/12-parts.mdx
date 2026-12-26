@@ -1,0 +1,20 @@
+export const page = { id: "file-parts", title: "Large files in parts" };
+
+If a connection is interrupted after 1.9 of 2 GB, everything must be sent again. Object storage therefore offers the **multipart upload**. The file is divided into parts, which are sent independently and are combined by the storage at the end.
+
+<Figure name="file-parts">Each part is confirmed separately. After an interruption, only the missing parts are sent.</Figure>
+
+1. The service begins a multipart upload with the storage and stores its ID.
+2. The client requests addresses for several parts at a time.
+3. It sends two parts at once. The storage answers each with a checksum value, the `ETag`.
+4. After the last part, the service instructs the storage to combine them, and supplies the list of the numbers and values.
+
+<WorkedExample>
+**Size of the parts:** the target permits a repetition of 10 seconds. At 10 Mbit/s, this corresponds to 12.5 MB. An interruption can affect both parts that are in progress, so each may have at most 6.25 MB. We select **6 MB**.
+
+**Number:** a file of 5 GB has 5,000 ÷ 6 ≈ **834 parts**.
+</WorkedExample>
+
+Providers have limits that must be observed. Amazon S3, for example, permits at most 10,000 parts, each of which except the last must have at least 5 MB.
+
+Files below 12 MB are sent with a single request, because the additional requests would not be worthwhile. This includes nearly all images.

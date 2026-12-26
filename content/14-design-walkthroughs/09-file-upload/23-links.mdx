@@ -1,0 +1,21 @@
+export const page = { id: "file-links", title: "Access through a link" };
+
+A user wants to send a document to somebody who has no account. The service creates a link with a secret token:
+
+```text
+https://app.example/s/Vq3kT9xw...   (128 random bits)
+```
+
+The link does not refer to the storage but to our service. Each use passes through the following steps:
+
+1. The service calculates the hash of the token and searches for it in `file_links`.
+2. It verifies that the link has not expired or been withdrawn.
+3. It answers with a redirect to a signed address that is valid for a few minutes.
+
+The link can therefore be valid for months, and can still be withdrawn at any time. Only the last address has a short lifetime.
+
+The database contains only the hash. If a copy of the table were stolen, the links could not be used. This is the same protection as for the tokens in Section 12.2. A slow method such as the one for passwords is not needed, because a random value of 128 bits cannot be guessed.
+
+Anyone who has the link can open the file. The owner should be able to see this, and to add an expiry date or a password. Search engines must not include such pages, so the response contains the header `X-Robots-Tag: noindex`.
+
+Every use is recorded with its time. The owner can then recognise that a link has been passed on. Without this information, the decision to withdraw it would be based on guesses.

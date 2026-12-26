@@ -1,0 +1,17 @@
+export const page = { id: "file-access", title: "Public and private files" };
+
+## Step 7: Deep dive into the delivery
+
+Files should be delivered by the CDN, since it is close to the users and protects the storage from 18.5 Gbit/s. A CDN stores responses and does not know our permissions. The solution depends on the type of access.
+
+| Access | Address | Verification |
+|---|---|---|
+| Public | Permanent, with a random ID | None |
+| Private | Signed, valid for a short time | Our service for the address, the CDN for the signature |
+| Through a link | Address of our service with a secret token | Our service for each use, then a signed address |
+
+**Public files** are images in public posts. Their address contains the random ID and the version, and the content never changes. They can be stored by the CDN and the browser for one year, as described in Section 6.13.
+
+**Private files** need a decision for each user. The service makes this decision when it creates the address. The CDN verifies only that the address was signed by us and has not expired.
+
+The random ID alone is not sufficient for private files. Nobody can guess it, but an address is easily passed on. It appears in the history of the browser, in logs and in copied messages. An address without an expiry would then permit access forever, even after the owner has withdrawn it.

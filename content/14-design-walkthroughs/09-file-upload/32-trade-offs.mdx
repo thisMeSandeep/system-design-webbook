@@ -1,0 +1,18 @@
+export const page = { id: "file-trade-offs", title: "The trade-offs" };
+
+## Step 9: Trade-offs
+
+| Decision | Advantage | Cost |
+|---|---|---|
+| Direct upload | The service transfers no content | Three steps, and verification afterwards |
+| Upload in parts | Interruptions are inexpensive | More complicated client |
+| Examination before the release | Other users are protected | Files are available some seconds later |
+| Signed addresses | The CDN can deliver private files | Withdrawal takes up to five minutes |
+| Versions created in advance | Fast first view | 6% additional storage |
+| No common storage of duplicates | Simple deletion, confidentiality | Higher costs |
+
+## When less is sufficient
+
+For small files with a low volume, an upload through the service is acceptable. If a company receives 1,000 documents of 1 MB per day, the traffic has no significance. The checks can then be performed during the request, and the client sends an ordinary form. The file should nevertheless be stored in object storage and not on the disk of an instance.
+
+Services exist that perform the upload, the versions and the delivery of images completely. They are charged according to the number of images and the traffic. For Pantry, whose employees upload some product images per day, such a service or a simple form is more appropriate than this design.

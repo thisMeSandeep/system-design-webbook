@@ -1,0 +1,22 @@
+export const page = { id: "file-review", title: "Reviewing the design" };
+
+The service decides who may transfer which file, and the storage and the CDN transfer it. The database and the storage cannot be changed together, so each step has an order that leaves only recognisable remains, and jobs remove them.
+
+<Interview>
+Calculate the bandwidth first, since it shows why the files should not pass through the service. Describe the three steps of an upload and what happens if the client disappears after each of them. Then explain how a private file can be delivered by a CDN, and how quickly the access can be withdrawn.
+</Interview>
+
+<CommonMistakes>
+- Trusting the name, the size or the type that the client states.
+- Making files accessible before they have been examined.
+- Regarding an address that cannot be guessed as a permission.
+- Forgetting the parts of incomplete uploads.
+- Including the signature in the cache key of the CDN.
+</CommonMistakes>
+
+<TryIt>
+1. 500,000 files of 4 MB are uploaded per day. Calculate the storage after 30 days. The result should be 60 TB.
+2. A file of 1 GB is divided into parts of 6 MB. Calculate their number. The result should be 167.
+3. Describe what remains in the database and in the storage if the client stops after 3 of 10 parts.
+4. An address was created at 12:01:00 with the rounding from this section. Determine its end. The result should be 12:05:00.
+</TryIt>

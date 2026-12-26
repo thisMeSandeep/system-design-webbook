@@ -1,0 +1,16 @@
+export const page = { id: "file-final-diagram", title: "The complete design" };
+
+<Figure name="file-design">The complete design. The contents pass from the client to the storage and through the CDN, and the service handles only permissions and states.</Figure>
+
+| Component | Reason |
+|---|---|
+| File service with a database | Permissions, states and the storage of each account |
+| Bucket `incoming` | Unverified files, separated from the others |
+| Workers | Examination and versions, isolated from the service |
+| Bucket `files` | Verified contents, only readable by the CDN |
+| CDN with signatures | 18.5 Gbit/s, close to the users |
+| Scheduled jobs | Incomplete uploads, deletion, comparison |
+
+The service itself transfers only small amounts of data. It can be deployed at any time without interrupting an upload.
+
+The buckets are not accessible from the internet without a signature. An error in the configuration of a bucket is a frequent cause of published data. The setting that blocks public access for the entire account should therefore be enabled, and an automatic check should verify it.

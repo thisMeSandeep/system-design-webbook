@@ -1,0 +1,20 @@
+export const page = { id: "file-costs", title: "Estimating the costs" };
+
+The prices of the providers differ and change. We calculate with simple assumptions: €0.02 per month for each gigabyte of storage, and €0.02 for each gigabyte that is delivered by the CDN.
+
+<WorkedExample>
+**Storage after one year:** 5,730,000 GB × €0.02 ≈ **€115,000 per month**
+
+**Delivery:** 40,000 GB per day × 30 × €0.02 = **€24,000 per month**
+</WorkedExample>
+
+The storage costs increase by about €9,600 with every month, because the files of all previous months must still be paid for. After three years, they would be about €344,000 per month without any increase in the number of users.
+
+This leads to several questions that would be unimportant for a small system:
+
+- Must the original be retained after the smaller images have been created?
+- How often are files viewed that are older than three months?
+- What happens to files whose upload was never completed?
+- Are deleted files really removed?
+
+The last two questions concern data that nobody can use but that is still paid for. Such data is not visible in any application and is usually discovered only in the invoice. The design therefore includes its removal from the beginning.

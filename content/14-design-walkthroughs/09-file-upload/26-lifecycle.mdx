@@ -1,0 +1,23 @@
+export const page = { id: "file-lifecycle", title: "Less expensive storage" };
+
+Most files are viewed frequently for a few days and rarely afterwards. Providers offer several storage classes for this purpose.
+
+| Class | Storage per GB and month | Reading |
+|---|---|---|
+| Standard | €0.02 | No additional price |
+| Infrequent access | €0.01 | Price for each GB |
+| Archive | €0.004 | Higher price, in some cases after hours |
+
+We assume the following rules. The original is moved to infrequent access after 30 days, and to an archive with immediate access after 180 days. The three versions remain in the standard class, since they are small and are the ones that are displayed.
+
+<WorkedExample>
+After one year, about 8% of the originals are younger than 30 days, 41% are between 30 and 180 days old, and 51% are older.
+
+Average price: 0.08 × 0.02 + 0.41 × 0.01 + 0.51 × 0.004 ≈ **€0.0077** per GB
+
+5.73 million GB × €0.0077 ≈ **€44,000 per month**, instead of €115,000.
+</WorkedExample>
+
+The rules are configured in the storage and need no code. Three details can nevertheless increase the costs. Reading from the inexpensive classes has a price, most classes have a minimum period, and very small objects are charged as if they were larger. For this reason, the previews with 15 KB are not moved.
+
+The access pattern should be measured before the rules are introduced. An application that regularly reads all originals, for example to create a new version, could pay more than before.

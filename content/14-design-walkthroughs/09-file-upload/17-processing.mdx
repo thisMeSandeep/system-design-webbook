@@ -1,0 +1,18 @@
+export const page = { id: "file-processing", title: "The process of the examination" };
+
+<Figure name="file-processing">A file reaches the bucket for delivery only after the examination.</Figure>
+
+1. A worker receives the job and loads the file from `incoming` to a temporary disk.
+2. It determines the type and starts the scanner.
+3. For an image, it creates the smaller versions.
+4. It writes the results to the bucket `files`.
+5. It changes the state to `ready`, and an event informs the application.
+6. The object in `incoming` is deleted.
+
+If the worker stops after the fourth step, the job is repeated. As the keys of the results are derived from the ID of the file, the same objects are written again. The worker always writes the copy that it has examined, and never reads `incoming` a second time for this purpose.
+
+A rejected file receives the state `rejected` with a reason, and is not copied. A technical failure is different from a rejection. If the scanner is unavailable, the job is repeated, as in Section 9.6. The file must not be released without an examination.
+
+Some files cause the worker to stop each time, for example because of a defect in a library. Such a job must not be repeated without end. After three attempts, it moves to the dead-letter queue, and the user sees that the file could not be processed.
+
+Large files need more time. They are placed in a queue of their own, so that a video does not delay the images. The scanner reads 100 MB in about 5 seconds.

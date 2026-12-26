@@ -1,0 +1,18 @@
+export const page = { id: "file-path", title: "Following one file" };
+
+Asha sends a video of 200 MB to Ben in the chat from Section 14.6.
+
+1. The phone requests an upload. The service reserves 200 MB, stores file `7c19e2` and begins a multipart upload with 34 parts.
+2. The phone sends two parts at a time. After 14 parts, the train enters a tunnel.
+3. Ten minutes later, the connection returns. The phone asks which parts exist, and sends the remaining 20.
+4. The phone calls `complete`. The service combines the parts, verifies the size and creates a job.
+5. A worker finds that the type is a video, starts the scanner and copies the file to the bucket `files`. The state changes to `ready`.
+6. The chat had already sent a message with the ID of the file. Ben's device now receives the event and displays the video.
+7. Ben opens it. The chat service confirms the membership in the conversation, and the file service returns a signed address.
+8. The CDN verifies the signature and delivers the first section of the video.
+
+## The access is withdrawn
+
+Asha deletes the message at 18:00. The file service creates no further addresses. An address that Ben received at 17:59 remains valid until 18:04 at the latest. If Ben has already saved the video, this copy cannot be removed.
+
+The application should not promise more than this. A sentence such as "deleted for everyone" is correct for our systems, but not for copies that others have made.

@@ -1,0 +1,18 @@
+export const page = { id: "file-untrusted", title: "Files from unknown sources" };
+
+## Step 7: Deep dive into the processing
+
+A file with the name `holiday.jpg` and the type `image/jpeg` may contain anything. Two groups must be protected: our own systems and the other users.
+
+| Danger | Measure |
+|---|---|
+| The content does not correspond to the type | Determine the type from the first bytes, and reject a contradiction |
+| An HTML file is executed in the browser with the session of the user | Deliver files from a separate domain |
+| Malicious software | Examine with a scanner before the release |
+| An image of 50 KB that needs 10 GB when it is opened | Read the dimensions first, and limit memory and time |
+| A defect in the program that reads the image | Process in an isolated environment without network access |
+| The location in the data of a photo | Remove it from the images that others receive |
+
+The second row deserves an explanation. If a file were delivered from `app.example`, a script in it could act with the cookies of this domain. A separate domain such as `files-example.net` has no cookies. The header `Content-Disposition: attachment` additionally instructs the browser to save documents instead of displaying them, and `X-Content-Type-Options: nosniff` prevents it from guessing another type.
+
+Until the examination is complete, a new file is not delivered to anybody. Its owner sees the copy on the device. Uploads are therefore stored in a bucket of their own, called `incoming`. Only the workers can read it, and it is not connected to the CDN.

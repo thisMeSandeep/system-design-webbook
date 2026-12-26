@@ -1,0 +1,24 @@
+export const page = { id: "file-completion", title: "Completing an upload" };
+
+After the transfer, the client calls `complete`. The service must not accept this statement without verification. It asks the storage whether the object exists, and compares its size and checksum with the values in the database.
+
+The state then changes, and the job for the processing is stored in the outbox in the same transaction:
+
+```sql
+UPDATE files SET state = 'processing'
+WHERE id = '7c19e2' AND state = 'uploading';
+```
+
+If the request is repeated, no row is changed, and the service returns the present state.
+
+## If the client does not respond
+
+A phone may be switched off directly after the last byte. The object is then complete, but nobody calls `complete`. Most storage systems can send an event for each new object. A worker receives it and performs the same function. It does not matter which of the two arrives first.
+
+For a multipart upload, no object exists until the parts have been combined. The client must therefore continue at the next start of the application.
+
+## The checksum
+
+The client calculates a checksum of the content, such as SHA-256, and includes it in the first request. The storage calculates it again after the transfer. An error during the transfer is then detected immediately, and not months later when somebody opens the file.
+
+For a multipart upload, each part has its own checksum. The value of the complete object is calculated from those of the parts and usually differs from the checksum of the file.

@@ -1,0 +1,16 @@
+export const page = { id: "file-upload" };
+export const concept = { title: "File Upload and Storage", depth: "D3" };
+
+Several applications of a company allow their users to upload files, such as photos in a social feed, documents in a chat or videos of several gigabytes. A common file service should receive these files, store them, and deliver them only to people who are permitted to see them.
+
+The sizes of the files determine the design. A normal request contains a few kilobytes and takes milliseconds. A video of 2 GB from a phone takes half an hour, and the connection is likely to be interrupted during this time. In addition, the content comes from unknown people and cannot be trusted.
+
+## Step 1: Functional requirements
+
+1. Users upload files of up to 5 GB, also over an unreliable connection.
+2. Images are provided in several sizes.
+3. A file is public, visible to certain users, or accessible through a link.
+4. The owner can withdraw the access and delete the file.
+5. Each account has a limited amount of storage.
+
+The following are excluded: the joint editing of documents, the conversion of videos, and the synchronisation of folders between devices, which is the subject of Section 14.12.

@@ -1,0 +1,18 @@
+export const page = { id: "file-conditions", title: "The conditions of an address" };
+
+Anyone who has the address can use it. It should therefore permit no more than the one intended upload.
+
+| Part of the signature | Prevents |
+|---|---|
+| Method and key of the object | Reading, or writing to another place |
+| Size | Announcing 1 MB and sending 5 GB |
+| Checksum | Sending a different content |
+| Expiry time | Use at a later time |
+
+The storage rejects a request that differs from any of these values. Which conditions are supported depends on the provider and the kind of upload. A condition that cannot be signed must be verified when the upload is completed.
+
+The address is valid for 15 minutes. This period concerns only the beginning of the request. A transfer that has already begun may usually continue.
+
+A browser permits a page to send files to another domain only if that domain agrees. The bucket therefore needs a CORS configuration that names the domains of our applications. This configuration is not a protection against attackers, because it is observed only by browsers.
+
+The same address can be used several times before it expires. The content could therefore be sent again after the upload has been completed. With a signed checksum, it would be identical. In addition, the bucket for delivery is separate, and the client can never write to it.

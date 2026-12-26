@@ -1,0 +1,30 @@
+export const page = { id: "file-api", title: "The API" };
+
+## Step 4: APIs
+
+An upload consists of three steps. The file itself is not sent to our service.
+
+```http
+POST /uploads
+{ "name": "holiday.jpg", "size": 3145728,
+  "type": "image/jpeg", "visibility": "private",
+  "checksum": "sha256-9f2c..." }
+
+201 Created
+{ "fileId": "f_7c19e2", "method": "PUT",
+  "url": "https://storage.example/incoming/7c19e2?signature=...",
+  "expiresAt": "2026-11-20T10:15:00Z" }
+```
+
+The client then sends the content to the received address. Afterwards, it calls `POST /uploads/f_7c19e2/complete` and receives the state `processing`.
+
+| Operation | Request |
+|---|---|
+| Addresses for the parts of a large file | `POST /uploads/{id}/parts` |
+| State and available sizes | `GET /files/{id}` |
+| Address for the download | `GET /files/{id}/content?size=800` |
+| Permit a user | `PUT /files/{id}/shares/{userId}` |
+| Create and withdraw a link | `POST /files/{id}/links`, `DELETE /links/{id}` |
+| Delete a file | `DELETE /files/{id}` |
+
+The name, size and type in the first request are statements of the client. They are useful for an early rejection, for example if the file is too large. They are verified later, because the client can state anything.

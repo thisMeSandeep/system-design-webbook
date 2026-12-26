@@ -1,0 +1,29 @@
+export const page = { id: "file-access-tables", title: "The tables for the access" };
+
+Two further tables describe who may read a private file, in addition to its owner.
+
+```sql
+CREATE TABLE file_shares (
+  file_id     text NOT NULL REFERENCES files (id),
+  user_id     bigint NOT NULL,
+  PRIMARY KEY (file_id, user_id)
+);
+CREATE TABLE file_links (
+  token_hash  text PRIMARY KEY,
+  file_id     text NOT NULL REFERENCES files (id),
+  expires_at  timestamptz,
+  revoked_at  timestamptz
+);
+```
+
+A share gives access to one user who has an account. A link gives access to everybody who possesses it, and can expire or be withdrawn. The table contains only a hash of the secret part, for reasons explained later in this section.
+
+Not every permission is stored here. In the chat of Section 14.6, the members of a conversation may see its files, and the members can change at any time. If the file service stored a share for each member, every change would have to be copied. The chat service therefore verifies the membership itself, and requests the address from the file service with its own service identity.
+
+| Case | Who decides |
+|---|---|
+| File of a user, shared with others | File service, with `file_shares` |
+| File in a chat or a private post | The application to which it belongs |
+| Link for people without an account | File service, with `file_links` |
+
+The file service must permit this only to known applications, and only for files that were uploaded through them. The column `application` records this relation.

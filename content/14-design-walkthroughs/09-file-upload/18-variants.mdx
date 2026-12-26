@@ -1,0 +1,25 @@
+export const page = { id: "file-variants", title: "Images in several sizes" };
+
+A photo with 3 MB is unnecessary for a small preview. Three versions are created in a modern format:
+
+| Version | Width | Average size |
+|---|---|---|
+| Preview | 200 pixels | 15 KB |
+| Feed | 800 pixels | 100 KB |
+| Full screen | 1,600 pixels | 350 KB |
+
+<WorkedExample>
+**Additional storage:** 1.9 million × 465 KB = **884 GB per day**, or 6% of the uploads.
+
+**Processing:** at 0.5 seconds of processor time for each image, 110 images per second need **55 cores** at the peak.
+
+**Traffic saved:** if 200 million views delivered the original with 3 MB instead of 200 KB, 600 TB per day would be transferred instead of 40.
+</WorkedExample>
+
+## When the versions are created
+
+They can be created directly after the upload or when they are first requested. The second method avoids work for images that nobody views, and new sizes can be introduced at any time. However, the first viewer must wait, and a sudden increase in views causes processing.
+
+We create the three common sizes after the upload, because most images appear in a feed within seconds. Rare sizes are created on request and are then stored by the CDN.
+
+The original is retained, because future formats and sizes can be created only from it. It is moved to less expensive storage after 30 days.

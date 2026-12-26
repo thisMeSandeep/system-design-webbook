@@ -1,0 +1,26 @@
+export const page = { id: "file-data-model", title: "The data model" };
+
+## Step 5: Data model
+
+The contents are stored in object storage, as described in Section 4.19. The database contains the information about them.
+
+```sql
+CREATE TABLE files (
+  id          text PRIMARY KEY,         -- random
+  owner_id    bigint NOT NULL,
+  application text NOT NULL,            -- 'chat', 'feed', ...
+  name        text NOT NULL,            -- as given by the user
+  size        bigint NOT NULL CHECK (size > 0),
+  type        text,                     -- determined by the server
+  checksum    text,
+  upload_id   text,                     -- only for uploads in parts
+  state       text NOT NULL,            -- 'uploading', 'ready', ...
+  visibility  text NOT NULL,            -- 'public' or 'private'
+  created_at  timestamptz NOT NULL,
+  deleted_at  timestamptz
+);
+```
+
+The key of the object is derived from the random ID, for example `originals/7c19e2`. The name given by the user is never part of it. It could contain personal information or characters with a special meaning, and two users may use the same one.
+
+An object is never overwritten. A new version of a file is a new object, so caches cannot contain an outdated content under the same address.

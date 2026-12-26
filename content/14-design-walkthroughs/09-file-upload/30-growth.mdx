@@ -1,0 +1,15 @@
+export const page = { id: "file-growth", title: "Growth" };
+
+If the traffic increases tenfold, the storage and the CDN need no change by us. The attention shifts to three other places.
+
+**The database** would receive 9,300 statements per second. The rows are divided by owner, so that the list of the files of a user and the account remain in one database. As in Section 14.7, the ID of the file can contain the number of the shard.
+
+**The processing** would need 550 cores for images. The work is suitable for inexpensive computers that the provider can withdraw at any time, because an interrupted job is simply repeated.
+
+**The costs** would be about €440,000 per month for the originals after one year. Decisions that were unimportant before then become worthwhile, such as a better compression of old originals or the comparison of identical files.
+
+## Distant users
+
+An upload from India to a storage in Europe is slow, because each connection has a long round-trip time. The parts are therefore sent to a nearby location of the provider and are transported from there through its own network. Another possibility is a bucket in each region. The database then stores the region for each file, and the file is processed where it was received.
+
+Legal rules can require that the files of certain users remain in one region. As the region is part of the row, this rule can be implemented when the address for the upload is created.

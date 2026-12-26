@@ -877,4 +877,107 @@ export const walkthroughs: Record<string, Figure> = {
       </>
     ),
   },
+  "file-first": {
+    height: 84,
+    alt: "Clients send files to the file service, which stores them in object storage and records them in the database. Downloads take the same path back.",
+    draw: () => (
+      <>
+        <Box at={[4, 20]} size={[100, 44]} label="Clients" />
+        <TwoWay path={[[106, 42], [161, 42]]} />
+        <Label at={[134, 32]} size={12}>files</Label>
+        <Box at={[164, 20]} size={[106, 44]} label="File service" filled />
+        <TwoWay path={[[272, 34], [327, 22]]} />
+        <Arrow path={[[272, 52], [327, 64]]} />
+        <Store at={[330, 0]} size={[106, 40]} label="Storage" />
+        <Store at={[330, 44]} size={[106, 38]} label="Database" />
+      </>
+    ),
+  },
+  "file-upload": sequence(
+    "The client requests an upload. The service stores a row in the database and returns a signed address. The client sends the content to the storage and then reports completion to the service, which verifies the object.",
+    ["Client", "Service", "Storage"],
+    [
+      [0, 1, "name, size, type"],
+      [1, 0, "signed address", true],
+      [0, 2, "content of the file"],
+      [0, 1, "complete"],
+      [1, 2, "size, checksum?"],
+      [1, 0, "processing", true],
+    ],
+  ),
+  "file-parts": {
+    height: 60,
+    alt: "A file with eight parts. Parts 1 to 5 have been confirmed. The connection was interrupted, and only parts 6 to 8 must be sent.",
+    draw: () => (
+      <>
+        {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
+          <Box key={n} at={[4 + (n - 1) * 54, 4]} size={[52, 32]} label={String(n)} filled={n < 6} dashed={n > 5} />
+        ))}
+        <Label at={[138, 54]} size={12} soft>confirmed by the storage</Label>
+        <Label at={[355, 54]} size={12} soft>still to be sent</Label>
+      </>
+    ),
+  },
+  "file-processing": {
+    height: 92,
+    alt: "Uploads are stored in the bucket incoming. A worker examines them and creates versions. Accepted files are written to the bucket files, from which the CDN delivers them. Others are rejected.",
+    draw: () => (
+      <>
+        <Store at={[4, 4]} size={[92, 48]} label="incoming" sub="unverified" />
+        <Arrow path={[[98, 28], [125, 28]]} />
+        <Box at={[128, 6]} size={[84, 44]} label="Worker" sub="isolated" filled />
+        <Arrow path={[[214, 28], [241, 28]]} />
+        <Store at={[244, 4]} size={[84, 48]} label="files" sub="verified" />
+        <Arrow path={[[330, 28], [357, 28]]} />
+        <Box at={[360, 6]} size={[76, 44]} label="CDN" />
+        <Arrow path={[[170, 52], [170, 71]]} dashed />
+        <Label at={[170, 86]} size={12} soft>rejected</Label>
+      </>
+    ),
+  },
+  "file-states": {
+    height: 112,
+    alt: "A file moves from uploading to processing to ready to deleted. An upload can be abandoned, and a file can be rejected during processing.",
+    draw: () => (
+      <>
+        {["uploading", "processing", "ready", "deleted"].map((name, i) => (
+          <g key={name}>
+            <Box at={[4 + i * 114, 6]} size={[90, 38]} label={name} filled={i === 2} dashed={i === 3} />
+            {i < 3 && <Arrow path={[[96 + i * 114, 25], [115 + i * 114, 25]]} />}
+          </g>
+        ))}
+        <Arrow path={[[49, 46], [49, 69]]} />
+        <Box at={[4, 72]} size={[90, 34]} label="abandoned" dashed />
+        <Arrow path={[[163, 46], [163, 69]]} />
+        <Box at={[118, 72]} size={[90, 34]} label="rejected" dashed />
+      </>
+    ),
+  },
+  "file-design": {
+    height: 206,
+    alt: "The client asks the file service for addresses. It uploads contents directly to the bucket incoming. Workers read jobs from a queue, examine the contents and write them to the bucket files. The CDN reads this bucket and delivers files to the client after verifying the signature. The service stores its data in the database.",
+    draw: () => (
+      <>
+        <Box at={[4, 78]} size={[80, 46]} label="Client" />
+        <Arrow path={[[44, 76], [44, 28], [135, 28]]} />
+        <Label at={[92, 20]} size={12}>upload</Label>
+        <Store at={[138, 2]} size={[92, 52]} label="incoming" />
+        <Arrow path={[[232, 28], [259, 28]]} />
+        <Box at={[262, 6]} size={[84, 44]} label="Workers" filled />
+        <TwoWay path={[[86, 101], [135, 101]]} />
+        <Label at={[111, 91]} size={12}>address</Label>
+        <Box at={[138, 78]} size={[92, 46]} label="File service" filled />
+        <Arrow path={[[232, 92], [280, 53]]} />
+        <Label at={[232, 70]} size={12} anchor="end">jobs</Label>
+        <Arrow path={[[232, 104], [259, 104]]} />
+        <Store at={[262, 80]} size={[84, 48]} label="Database" />
+        <Arrow path={[[348, 28], [394, 28], [394, 145]]} />
+        <Store at={[352, 146]} size={[84, 54]} label="files" />
+        <Arrow path={[[350, 174], [233, 174]]} />
+        <Box at={[138, 152]} size={[92, 44]} label="CDN" sub="signature" />
+        <Arrow path={[[136, 174], [44, 174], [44, 127]]} />
+        <Label at={[90, 190]} size={12}>download</Label>
+      </>
+    ),
+  },
 };

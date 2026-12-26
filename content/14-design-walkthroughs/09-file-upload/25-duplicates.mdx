@@ -1,0 +1,17 @@
+export const page = { id: "file-duplicates", title: "Identical files" };
+
+Popular images are uploaded by many users. As the checksum of each file is known, identical contents could be stored only once. The table `files` would then refer to a content, and several files could share it.
+
+<WorkedExample>
+If 8% of the data were duplicates, 5.7 PB × 0.08 ≈ 458 TB would be saved in the first year, or about **€9,200 per month** at its end.
+</WorkedExample>
+
+The disadvantages must be compared with this amount.
+
+- **Deletion becomes more difficult.** A content can be removed only when no file refers to it. If the last reference is removed while a new one is being created, a file could be lost.
+- **Confidentiality is affected.** If the service answers "this content already exists" before the upload, a user can determine whether somebody else has a certain document. Whoever knows the checksum could even obtain access to the content.
+- **Encryption with a key for each user** is no longer possible, since the same content would be encrypted differently.
+
+A safe variant exists. The file is always transferred completely, and the comparison takes place afterwards without informing the user. This saves storage but no traffic.
+
+We do not use this method at the beginning. Images are often compressed again by the applications that send them, so identical copies are less frequent than expected. The share should first be measured with the stored checksums. Within a single account, the method is much simpler, and Section 14.12 uses it there.

@@ -1,0 +1,19 @@
+export const page = { id: "file-url-lifetime", title: "The lifetime of an address" };
+
+The target requires that a withdrawn permission is effective within five minutes. The addresses are therefore valid for at most five minutes.
+
+This causes a problem for the cache of the browser. If the service created a new address for every view, the browser would load the same image again each time. The expiry is therefore rounded to fixed times:
+
+<WorkedExample>
+The end is the next multiple of 150 seconds after at least 150 seconds. An address thus remains valid for between 150 and 300 seconds.
+
+All requests within the same 150 seconds receive **the same address**, so the browser can use its copy.
+</WorkedExample>
+
+Within the application, the browser can also be asked to store images under their ID, independently of the address. This is possible in a mobile application or with a service worker.
+
+For a page with 30 private images, the service checks all permissions with one query and returns 30 addresses. The creation of a signature takes a few microseconds and needs no request to the storage.
+
+A download that is in progress when the address expires continues. A video that is requested in several sections needs a new address for later sections. The player obtains it from the service, which verifies the permission again. For long videos, a signed cookie for the path is more practical, since it is valid for all sections.
+
+If a type of file requires an immediate withdrawal, it can be delivered through the service instead. This is slower and more expensive, and should remain an exception.

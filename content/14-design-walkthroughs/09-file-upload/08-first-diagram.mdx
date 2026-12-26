@@ -1,0 +1,25 @@
+export const page = { id: "file-first-diagram", title: "The first diagram" };
+
+## Step 6: High-level diagram
+
+<Figure name="file-first">The first design. All files pass through the service in both directions.</Figure>
+
+<WorkedExample>
+A video of 100 MB needs 80 seconds over a connection with 10 Mbit/s, and an image needs 2.4 seconds.
+
+At the peak, 5.8 large files and 110 images arrive per second. According to Little's law, 5.8 × 80 + 110 × 2.4 ≈ **730 uploads** are in progress at the same time.
+</WorkedExample>
+
+| Requirement | Result in this design |
+|---|---|
+| 26 Gbit/s of traffic | Many instances are needed only for copying |
+| Interrupted uploads | Must begin again |
+| Deployment of the service | Interrupts all uploads, some of which take half an hour |
+| Several image sizes | Would extend the request |
+| Unknown content | Is delivered as it was received |
+
+The service adds no value to the transfer of the bytes. It is needed only for the decision whether a transfer is permitted. Three areas need a detailed design:
+
+1. How do files reach the storage directly and reliably?
+2. How is unknown content examined and processed?
+3. How are private files delivered quickly without losing the control of access?
