@@ -1,0 +1,17 @@
+export const page = { id: "messaging-failures", title: "The effect of failures" };
+
+| Failure | Effect | Reaction |
+|---|---|---|
+| Gateway | 50,000 devices are disconnected | They connect to others after a random wait |
+| Owner | Its conversations wait for a few seconds | Other instances take over its groups |
+| Database server | None | Two of the three copies are sufficient |
+| Redis server | Missing sessions and inboxes | Failover, then a complete comparison |
+| Coordination service | No changes of the owners | The present owners continue |
+| Push provider | Users without a connection are not informed | The notification system repeats |
+| Complete zone | A third of the devices are disconnected | The reserve in the other zones |
+
+The failure of a zone is the most demanding case. 3.3 million devices connect again within a short time. If they all did so within 10 seconds, this would be 330,000 connections per second, almost six times the normal peak.
+
+The devices therefore wait for a random time of up to 60 seconds, as in Section 11.5, which reduces the rate to 55,000 per second. The gateways additionally limit the number of new connections that they accept, and tell the other devices when they should try again.
+
+The coordination service is not used for individual messages. If it is unavailable for some minutes, the system continues with the existing assignment. The owners may exceed their lease in this case, because the condition in the database still protects the numbers. This is a further benefit of not relying on the lease for correctness.

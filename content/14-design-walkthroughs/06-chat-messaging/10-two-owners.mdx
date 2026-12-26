@@ -1,0 +1,18 @@
+export const page = { id: "messaging-two-owners", title: "Two owners at the same time" };
+
+The responsibility is a lease, as described in Section 10.6. A paused owner may continue after its lease has expired, while a second one has already begun to work. Both would assign the same number.
+
+The database therefore makes the final decision. A message is inserted only if its number does not exist yet:
+
+```sql
+INSERT INTO messages (conversation_id, bucket, seq, ...)
+VALUES (731, 0, 58, ...) IF NOT EXISTS;
+```
+
+<Figure name="msg-owners">The old owner continues after a pause. The database rejects its number, and it loads the current state.</Figure>
+
+In Cassandra, this is called a **lightweight transaction**. The copies of the partition agree on the result with a consensus protocol. This is slower than a normal insertion, but some additional milliseconds are acceptable here.
+
+<KeyIdea>
+A single owner makes the assignment of numbers fast. The condition in the database makes it correct, even if the owner is not the only one.
+</KeyIdea>

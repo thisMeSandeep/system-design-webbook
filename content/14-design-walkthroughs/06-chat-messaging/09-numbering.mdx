@@ -1,0 +1,19 @@
+export const page = { id: "messaging-numbering", title: "Ways of numbering messages" };
+
+## Step 7: Deep dive into storing a message
+
+In Pantry's chat, the row of the conversation was locked while the next number was assigned. A wide-column database offers no such transaction over several statements. Three alternatives exist.
+
+| Method | Evaluation |
+|---|---|
+| Time and a random part, as in Section 5.7 | No coordination, but the order can differ slightly from the arrival, and gaps cannot be recognised |
+| Counter in Redis | Fast, but numbers can be assigned twice after a failover |
+| One responsible process for each conversation | Numbers without gaps, but the responsibility must be managed |
+
+The first method is used by some large systems. A device then cannot recognise a missing message from the numbers, and must compare its state with the server in another way.
+
+We select the third. All messages of a conversation are sent to the same process, called its **owner**. The owner knows the last number, and assigns the next one in memory. As it processes the messages of a conversation one after another, no lock is needed.
+
+The conversations are divided into 4,096 groups with a hash function. A coordination service, such as etcd, stores which instance owns which group. When an instance fails, its groups are assigned to others.
+
+One instance owns many conversations, and a conversation rarely has more than a few messages per second. The restriction to one process is therefore not a limit in practice.

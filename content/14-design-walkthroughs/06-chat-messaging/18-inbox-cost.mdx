@@ -1,0 +1,22 @@
+export const page = { id: "messaging-inbox-cost", title: "The cost of the inbox" };
+
+The inbox moves work from reading to writing. Whether this is useful can be calculated.
+
+<WorkedExample>
+**Without an inbox:** 58,000 synchronisations × 50 conversations = **2.9 million reads per second**.
+
+**With an inbox:** 532,000 updates + 58,000 reads = **590,000 operations per second**.
+
+**Memory:** 50 million users × 100 conversations × 80 bytes = **400 GB**.
+</WorkedExample>
+
+The inbox needs about a fifth of the operations. The result depends on the size of the groups. If a message had 25 recipients on average instead of 4.6, both methods would require the same effort.
+
+Only the 100 latest conversations of each user are stored. Older ones are loaded from the table `conversations_of_user` when the user scrolls down.
+
+The inbox is a derived value. If a Redis server fails and some updates are lost, a device could miss a changed conversation. Two measures limit this risk.
+
+- Once per day, and after a failure of Redis has been recorded, the device compares the numbers of all its conversations.
+- If a new message arrives in a conversation, the gap in the numbers reveals the earlier loss immediately.
+
+The inbox and the sessions of a user are stored on the same Redis server. The owner can then update one and read the other in a single exchange.

@@ -1,0 +1,18 @@
+export const page = { id: "messaging-operating", title: "Operating the system" };
+
+A new version of the gateways must be introduced without disconnecting all users at once. Each gateway stops accepting new connections and asks its devices to connect elsewhere, distributed over 10 minutes. 50,000 connections in 600 seconds are 83 per second. If 10 gateways are replaced at the same time, all 354 are completed in about 6 hours.
+
+| Measurement | Indicates |
+|---|---|
+| Time from sending to `stored` | Latency of the owner and the database |
+| Time from `stored` to `received` | Latency of the delivery |
+| Messages found by synchronisation although a session existed | Losses in the delivery |
+| Failed conditional insertions | Two owners, or defects |
+| Connections and closures for each gateway | Distribution of the load, network problems |
+| Share of messages without a confirmation after a day | Devices that are not used, or defects |
+
+The third row is the most informative. The synchronisation corrects losses automatically, so users notice only a delay. Without this measurement, a serious defect in the delivery could remain undiscovered for a long time.
+
+A test client in each region sends a message to another one every few seconds and verifies the number, the content and the time. This measures the complete path in the same way as a user experiences it.
+
+The content of messages must never appear in logs. The logs contain only the IDs of the conversation and the message.

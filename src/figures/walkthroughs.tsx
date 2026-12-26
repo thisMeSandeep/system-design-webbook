@@ -1,6 +1,15 @@
 // Diagrams for chapter 14.
 import { Arrow, Box, Label, sequence, Store, type Figure } from "./kit";
 
+function TwoWay({ path }: { path: [number, number][] }) {
+  return (
+    <>
+      <Arrow path={path} />
+      <Arrow path={[...path].reverse()} />
+    </>
+  );
+}
+
 export const walkthroughs: Record<string, Figure> = {
   "shortener-first": {
     height: 84,
@@ -537,6 +546,105 @@ export const walkthroughs: Record<string, Figure> = {
         <Arrow path={[[401, 144], [401, 119]]} />
         <Box at={[350, 82]} size={[86, 34]} label="Payments" dashed />
         <Arrow path={[[214, 144], [240, 118], [347, 110]]} />
+      </>
+    ),
+  },
+  "msg-buckets": {
+    height: 66,
+    alt: "Conversation 731 has three partitions: bucket 0 with the numbers up to 9,999, bucket 1 up to 19,999, and bucket 2, in which the newest messages are read.",
+    draw: () => (
+      <>
+        <Box at={[4, 6]} size={[138, 40]} label="bucket 0" sub="1 to 9,999" />
+        <Box at={[151, 6]} size={[138, 40]} label="bucket 1" sub="10,000 to 19,999" />
+        <Box at={[298, 6]} size={[138, 40]} label="bucket 2" sub="from 20,000" filled />
+        <Label at={[367, 62]} size={12} soft>newest messages</Label>
+      </>
+    ),
+  },
+  "msg-first": {
+    height: 124,
+    alt: "Devices are connected to chat instances. The instances store messages in the database and publish them through Redis with one channel for each conversation.",
+    draw: () => (
+      <>
+        <Box at={[4, 8]} size={[90, 40]} label="Devices" />
+        <Box at={[4, 76]} size={[90, 40]} label="Devices" />
+        <TwoWay path={[[96, 28], [147, 28]]} />
+        <TwoWay path={[[96, 96], [147, 96]]} />
+        <Box at={[150, 8]} size={[110, 40]} label="Instance 1" filled />
+        <Box at={[150, 76]} size={[110, 40]} label="Instance 2" filled />
+        <Arrow path={[[262, 22], [323, 22]]} />
+        <Arrow path={[[262, 84], [323, 38]]} />
+        <TwoWay path={[[262, 40], [323, 88]]} />
+        <TwoWay path={[[262, 100], [323, 100]]} />
+        <Store at={[326, 2]} size={[110, 48]} label="Messages" />
+        <Box at={[326, 76]} size={[110, 40]} label="Redis" sub="channels" />
+      </>
+    ),
+  },
+  "msg-owners": sequence(
+    "The new owner inserts number 58 successfully. The old owner then also tries to insert number 58 and is rejected. It reloads the conversation and inserts its message with number 59.",
+    ["Old owner", "Database", "New owner"],
+    [
+      [2, 1, "insert 58, if absent"],
+      [1, 2, "stored", true],
+      [0, 1, "insert 58, if absent"],
+      [1, 0, "exists already", true],
+      [0, 1, "reload, insert 59"],
+    ],
+  ),
+  "msg-routing": {
+    height: 112,
+    alt: "The owner of the conversation reads the sessions of the recipients from Redis. It then sends the message to gateway 17 and gateway 204, which forward it to the devices.",
+    draw: () => (
+      <>
+        <Box at={[4, 6]} size={[104, 44]} label="Owner" sub="conversation 731" filled />
+        <TwoWay path={[[56, 52], [56, 67]]} />
+        <Store at={[10, 68]} size={[92, 42]} label="Sessions" />
+        <Arrow path={[[110, 22], [187, 22]]} />
+        <Arrow path={[[110, 36], [187, 78]]} />
+        <Box at={[190, 4]} size={[110, 38]} label="Gateway 17" />
+        <Box at={[190, 64]} size={[110, 38]} label="Gateway 204" />
+        <Arrow path={[[302, 23], [343, 23]]} />
+        <Arrow path={[[302, 83], [343, 83]]} />
+        <Box at={[346, 4]} size={[90, 38]} label="Phone" />
+        <Box at={[346, 64]} size={[90, 38]} label="Laptop" />
+      </>
+    ),
+  },
+  "msg-sync": sequence(
+    "The device asks for conversations changed since 18:39. The service reads the inbox and answers with 731 and 905. The device then requests the messages after 58 of conversation 731.",
+    ["Device", "Service", "Inbox", "Messages"],
+    [
+      [0, 1, "since 18:39"],
+      [1, 2, "changed?"],
+      [1, 0, "731, 905", true],
+      [0, 1, "731 after 58"],
+      [1, 3, "read messages"],
+      [1, 0, "59, 60", true],
+    ],
+  ),
+  "msg-design": {
+    height: 208,
+    alt: "Devices hold connections to the gateways and use the HTTP service for synchronisation. The gateways exchange messages with the conversation service, which stores them in the database, uses Redis for sessions and inboxes, and sends jobs to the notification system. The HTTP service reads Redis and the database. A coordination service assigns the conversations.",
+    draw: () => (
+      <>
+        <Box at={[4, 70]} size={[76, 44]} label="Devices" />
+        <TwoWay path={[[82, 82], [115, 42]]} />
+        <TwoWay path={[[82, 102], [115, 142]]} />
+        <Box at={[118, 14]} size={[88, 44]} label="Gateways" sub="WebSocket" filled />
+        <Box at={[118, 122]} size={[88, 44]} label="HTTP service" sub="synchronise" filled />
+        <TwoWay path={[[208, 36], [239, 36]]} />
+        <Box at={[242, 14]} size={[94, 44]} label="Conversations" sub="owners" filled />
+        <Arrow path={[[338, 28], [361, 28]]} />
+        <Box at={[364, 6]} size={[72, 44]} label="Push" sub="Section 14.3" />
+        <TwoWay path={[[274, 60], [274, 119]]} />
+        <Store at={[242, 122]} size={[72, 52]} label="Redis" sub="inboxes" />
+        <Arrow path={[[322, 60], [366, 119]]} />
+        <Store at={[340, 122]} size={[96, 52]} label="Messages" sub="wide-column" />
+        <Arrow path={[[208, 146], [239, 146]]} />
+        <Arrow path={[[162, 168], [162, 192], [388, 192], [388, 177]]} />
+        <Box at={[364, 64]} size={[72, 34]} label="etcd" dashed />
+        <Arrow path={[[362, 74], [339, 52]]} dashed />
       </>
     ),
   },

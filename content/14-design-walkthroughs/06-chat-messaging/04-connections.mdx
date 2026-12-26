@@ -1,0 +1,17 @@
+export const page = { id: "messaging-connections", title: "Estimating the connections" };
+
+At the peak, 20% of the daily users have the application open. Each of them holds one WebSocket connection.
+
+<WorkedExample>
+**Connections:** 50,000,000 × 0.2 = **10 million**
+
+**Instances:** with 50,000 connections for each, 200 are necessary.
+
+**With a failed zone:** after the loss of one of three zones, two thirds of the instances must hold all connections at 85% of their capacity. This requires 200 ÷ 0.85 ÷ ⅔ ≈ 353, so we operate **354 instances**, or 118 in each zone.
+
+**Heartbeats:** at an interval of 25 seconds, 10,000,000 ÷ 25 = **400,000 per second** arrive.
+</WorkedExample>
+
+The number of heartbeats is notable. They are more than three times as frequent as the messages, although they contain no information for the user. If each one caused an operation in a shared store, this store would be used mainly for them. The design should therefore process the heartbeats within the instance that holds the connection.
+
+A user opens the application about 20 times per day. This gives 1 billion new connections per day, or 58,000 per second at the peak. With each of them, the device must learn what it has missed. This process has to be as inexpensive as the delivery of a message.

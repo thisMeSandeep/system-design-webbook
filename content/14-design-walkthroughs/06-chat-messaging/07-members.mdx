@@ -1,0 +1,18 @@
+export const page = { id: "messaging-members", title: "Members and positions" };
+
+Two further tables describe who belongs to a conversation:
+
+| Table | Key | Content |
+|---|---|---|
+| `members` | Conversation, user | Role, `joined_seq`, `left_seq`, `read_seq`, `delivered_seq` |
+| `conversations_of_user` | User, conversation | Joined at, muted until |
+
+The first answers who must receive a message. The second answers which conversations a user has. Both contain the membership, since a wide-column database cannot answer the second question efficiently from the first table.
+
+A change must be written to both. If the second write fails, a user is a member of a group that does not appear in the list. The change is therefore first stored as a message of the kind `joined`, and both tables are derived from it by a worker that repeats its work until it succeeds.
+
+The numbers `joined_seq` and `left_seq` define which messages a member may read. A person who joins a group at number 400 cannot request number 399, and a person who has left receives nothing after `left_seq`. The check consists of a comparison and needs no further data.
+
+The positions `read_seq` and `delivered_seq` contain only the highest number, as described in Section 11.7. The number of rows thus depends on the number of members and not on the number of messages.
+
+User accounts and contacts are stored in a separate relational database. They change rarely and are not part of this design.

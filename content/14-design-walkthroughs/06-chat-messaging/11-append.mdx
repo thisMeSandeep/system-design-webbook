@@ -1,0 +1,27 @@
+export const page = { id: "messaging-append", title: "The code of the owner" };
+
+```js
+// Called for one message at a time in each conversation.
+async function append(conversation, message) {
+  while (true) {
+    const known = conversation.recent.get(message.clientId);
+    if (known !== undefined) return known; // a repetition
+
+    const seq = conversation.lastSeq + 1;
+    if (await store.insertIfAbsent(conversation.id, seq, message)) {
+      conversation.lastSeq = seq;
+      conversation.recent.set(message.clientId, seq);
+      return seq;
+    }
+    await reload(conversation); // the number was already used
+  }
+}
+```
+
+The function `reload` reads the last 200 messages of the conversation from the database, and sets `lastSeq` and `recent` accordingly. It is also called when an instance becomes the owner, and after an insertion whose result is unknown.
+
+The map `recent` recognises repeated messages. If the insertion succeeded but its response was lost, the client sends the message again. The owner finds the `clientId` among the loaded messages and returns the existing number.
+
+If more than 200 other messages were stored in the meantime, the repetition is not recognised. This is possible if a device was offline directly after sending. The ID is therefore also delivered to the recipients, and their devices display two messages of the same sender with the same `clientId` only once.
+
+The instance keeps only active conversations in memory. A conversation without messages for ten minutes is removed and loaded again when it is needed.

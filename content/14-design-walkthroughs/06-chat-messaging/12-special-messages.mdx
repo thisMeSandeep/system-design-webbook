@@ -1,0 +1,21 @@
+export const page = { id: "messaging-special-messages", title: "Editing, deleting and new members" };
+
+A device that was offline must learn not only about new messages, but also about changes to old ones. If message 58 were changed directly in the database, a device that already has it would have no reason to request it again.
+
+Every change is therefore a new message with its own number:
+
+```text
+58  text    sender 51   "Are you coming at eigth?"
+59  text    sender 12   "Yes"
+60  edit    sender 51   target 58, "Are you coming at eight?"
+61  joined  sender 12   user 77
+62  delete  sender 12   target 59
+```
+
+The device applies the entries in their order. An `edit` replaces the displayed text, and a `delete` removes it. The existing mechanism for gaps and synchronisation also covers these changes, without any additional code on the server.
+
+After a deletion, the content must really be removed. The owner therefore also overwrites the body of message 59 in the database, but retains the row with its number. Otherwise, a gap would arise that every device would try to fill. The same applies to the previous text after an edit.
+
+A device that is not connected keeps its copy until it is used again. The application should state this honestly, since a deletion on the server cannot remove data from a device that is switched off.
+
+New members are handled in the same way. All devices see the entry `joined` at the same position, so it is always clear which messages the new person can read.

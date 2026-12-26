@@ -1,0 +1,16 @@
+export const page = { id: "messaging-growth", title: "Growth and several regions" };
+
+All components can be extended by adding servers, because each of them is divided by conversation, by user or by connection. If the number of users doubles, the number of servers approximately doubles as well. No component remains that processes all messages.
+
+The next limitation is the distance. A user in India whose messages are processed in Europe waits at least 150 milliseconds for each exchange. If both participants are in India, this is unnecessary.
+
+With several regions, two assignments are possible.
+
+- **The gateways** are located near the users. Each device connects to the nearest region.
+- **Each conversation has a home region,** in which its owner and its data are located. It is selected when the conversation is created, according to the location of the participants.
+
+A conversation between people on two continents still has one owner. One of them has a longer delay, but the order remains unambiguous. A design with an owner in each region would have to combine two sequences and could not assign numbers without gaps.
+
+If the home region fails, the conversation cannot accept messages until another region takes over. This requires a copy of the data in the second region. As this copy is delayed, the most recent messages could be missing after the change. Section 10.3 describes this decision between latency and consistency.
+
+Legal requirements can also determine where the messages of certain users may be stored. The home region provides the necessary place for this rule.

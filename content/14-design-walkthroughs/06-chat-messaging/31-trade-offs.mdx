@@ -1,0 +1,20 @@
+export const page = { id: "messaging-trade-offs", title: "The trade-offs" };
+
+## Step 9: Trade-offs
+
+| Decision | Advantage | Cost |
+|---|---|---|
+| One owner for each conversation | Numbers without gaps | A short interruption when the owner changes |
+| Conditional insertion | Correct with two owners | Slower than a normal insertion |
+| Wide-column database | Scales with the number of servers | No transactions, duplicated tables |
+| Sessions for each user | Fewer entries than subscriptions | One read for each recipient |
+| Inbox for each user | Inexpensive synchronisation | Groups must be limited |
+| Changes as messages | One mechanism for everything | Devices must apply them |
+
+## When the simpler design is sufficient
+
+The design from Chapter 11 needs one relational database and a Redis server. With 1,500 statements per second and four statements for each message, it supports about 375 messages per second at the peak.
+
+At 40 messages per user and day, and with a peak of five times the average, this corresponds to about 160,000 active users per day. Many applications never reach this number. The first step beyond it would be to divide the conversations between several relational databases, which preserves the transactions.
+
+The complete design is justified only if the number of messages or the amount of storage requires it. The protocol with `clientId` and `seq` is the same in both cases, so the devices do not have to be changed when the servers are replaced.

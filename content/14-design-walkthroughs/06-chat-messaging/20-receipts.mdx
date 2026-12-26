@@ -1,0 +1,21 @@
+export const page = { id: "messaging-receipts", title: "Delivered and read" };
+
+A device confirms the highest number that it has received and the highest one that the user has read. The owner stores both positions and informs the other members.
+
+In a conversation of two people, this adds two small messages for each message. In a group, the number increases considerably.
+
+<WorkedExample>
+A message is sent to a group of 500 members, and 300 of them read it within a minute.
+
+If each confirmation is sent to all other members, 300 × 499 ≈ **150,000 notifications** result from a single message.
+</WorkedExample>
+
+The following rules reduce the effort:
+
+- **The device combines confirmations.** It sends the position at most every two seconds for each conversation, and only the latest value.
+- **In groups, only the sender is informed.** The others can request the list of readers when they open the details of a message.
+- **In groups with more than 50 members,** the confirmation is only stored. The number of readers is calculated when somebody requests it.
+
+The positions change frequently, but the loss of the latest value is not serious. The owner therefore collects them in memory and writes them to the database every few seconds. If the owner fails, a message may appear as unread for some time, until the device confirms its position again after the next connection.
+
+Users may not want others to know when they have read a message. The confirmation can be disabled, but the position is still stored for their own devices.

@@ -1,0 +1,19 @@
+export const page = { id: "messaging-sync", title: "An inbox for each user" };
+
+## Step 7: Deep dive into the synchronisation
+
+A device that connects knows the last number of each of its conversations. It could send 50 numbers, and the server could compare each with the current one. With 58,000 new connections per second, this would require 2.9 million queries per second, and most of them would find no change.
+
+The server therefore maintains an **inbox** for each user. It is a list of the conversations, sorted by the time of the last change:
+
+```text
+inbox:12   731 at 18:42:07    905 at 18:40:55    88 at 09:12:30
+```
+
+With every message, the entry of the conversation is updated for each member. In Redis, this is a sorted set with the time as the score, and an existing entry is only moved. The size therefore depends on the number of conversations and not on the messages.
+
+The inbox contains only references and no messages. A conversation with 40 new messages has one entry, and so has a conversation with one. The device learns from it which conversations to load, and obtains the messages themselves from the database.
+
+The current number of the conversation is stored together with the entry. The device can then recognise immediately whether it already has everything, and can display the number of unread messages before it has loaded them.
+
+The times can differ slightly between servers. A device therefore requests the changes since one minute before its last synchronisation, and recognises unnecessary entries by their numbers.

@@ -1,0 +1,20 @@
+export const page = { id: "messaging-encryption", title: "End-to-end encryption" };
+
+In this design, the connections and the storage are encrypted, but the servers can read the messages. With **end-to-end encryption**, only the devices of the participants have the keys, and the servers transport content that they cannot read.
+
+This is primarily a decision about the product. It affects several parts of the design.
+
+| Part | Change |
+|---|---|
+| Storing and numbering | None, since the content is not examined |
+| Several devices | Each device has its own keys, and the sender must encrypt for all of them |
+| New device | Old messages must be transferred from another device or from an encrypted backup |
+| New group member | Receives new keys, and the group key changes when a member leaves |
+| Push notification | Contains no text, or text that the device decrypts |
+| Search and detection of misuse | Not possible on the server |
+
+The central difficulty is the management of the keys and not the encryption itself. A user must be able to verify that a key really belongs to the other person. Otherwise, the server could insert a key of its own.
+
+Established protocols and libraries, such as the Signal protocol or the standard MLS for groups, should be used. A protocol of one's own would very probably contain errors.
+
+The additional data also remains visible to the server. It knows who communicates with whom and when, even if it cannot read the text. We record the decision as a requirement that must be clarified with the stakeholders at the beginning, because a later change affects nearly every device.

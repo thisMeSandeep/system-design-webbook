@@ -1,0 +1,22 @@
+export const page = { id: "messaging-review", title: "Reviewing the design" };
+
+The conversation is the unit of order, storage and responsibility. The numbers connect all parts: they determine the order, reveal losses, describe what has been read and allow a device to continue after an interruption. The fast delivery may fail at any point, because the synchronisation repairs it.
+
+<Interview>
+State first that a message is stored before it is delivered. Then explain who assigns the number, how the connected devices are found, and how an offline device catches up. Calculate the deliveries for groups before you choose between writing and reading.
+</Interview>
+
+<CommonMistakes>
+- Requiring an order across all conversations.
+- Trusting a lease to guarantee that only one owner exists.
+- Using a push notification to transport the message itself.
+- Refreshing an entry in a shared store with every heartbeat.
+- Announcing every change of the online status to all contacts.
+</CommonMistakes>
+
+<TryIt>
+1. A service has 3 million connections and a heartbeat every 30 seconds. Calculate the heartbeats per second. The result should be 100,000.
+2. Message 25,310 is requested. Determine its bucket. The result should be 2.
+3. Describe what happens if an owner stores a message and then fails before it confirms it.
+4. Extend the function `receive` so that it requests each gap only once.
+</TryIt>

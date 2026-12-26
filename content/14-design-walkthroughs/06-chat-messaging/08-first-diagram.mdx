@@ -1,0 +1,23 @@
+export const page = { id: "messaging-first-diagram", title: "The first diagram" };
+
+## Step 6: High-level diagram
+
+The first design transfers the solution of Section 11.6 to the larger system.
+
+<Figure name="msg-first">The first design. The instances hold the connections, store the messages, and distribute them with one channel for each conversation.</Figure>
+
+| Requirement | Result in this design |
+|---|---|
+| 116,000 messages per second | Storage is possible with the wide-column database |
+| Same order for all members | Not met, since the database has no lock for the number |
+| Connected recipients | One subscription for each user and conversation |
+| Devices that were offline | Every conversation must be examined |
+| Groups of 500 members | One message causes up to 499 deliveries |
+
+The third row can be calculated. If each of the 10 million connected users belongs to 50 conversations, the shared channel must manage 500 million subscriptions. All of them must be created again when the instances are replaced.
+
+Three areas need a detailed design:
+
+1. How does a message receive its number without a relational database?
+2. How does the message reach the devices that are connected at this moment?
+3. How does a device learn efficiently what it has missed?

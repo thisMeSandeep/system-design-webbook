@@ -1,0 +1,17 @@
+export const page = { id: "messaging-large-groups", title: "The limit for groups" };
+
+The requirement permits 500 members. The number has a technical reason, which can be shown for a group of any size.
+
+| Members | Inbox updates per message | At one message per second |
+|---|---|---|
+| 20 | 20 | 20 per second |
+| 500 | 500 | 500 per second |
+| 100,000 | 100,000 | 100,000 per second |
+
+A single active group with 100,000 members would cause as much work as a fifth of all other conversations together. Copying the change to every member is called **fan-out on write**.
+
+For such groups, often called channels, the direction can be reversed. The server updates only the conversation itself. The members request the current number of their channels when they open the application, which is **fan-out on read**. A user belongs to only a few large channels, so few additional queries are necessary.
+
+The distribution to connected members also changes. Each gateway subscribes to the channels in which its connected users are interested. A message is then sent to at most 354 gateways instead of being addressed to 100,000 users.
+
+Both methods can be used in the same system, with a limit such as 500 members between them. Section 14.7 applies the same idea to a social feed. We do not implement it here, because the requirement does not include it, but the limit should be enforced in the code. Otherwise, one group could affect all others.

@@ -1,0 +1,23 @@
+export const page = { id: "messaging-estimates", title: "Estimating messages and storage" };
+
+## Step 3: Estimates
+
+Each of the 50 million users sends 40 messages per day. The peak is five times the average, and a message needs 300 bytes including its additional data.
+
+<WorkedExample>
+**Messages:** 50,000,000 × 40 = 2 billion per day, or 23,148 per second on average and about **116,000 per second** at the peak.
+
+**Storage:** 2 billion × 300 bytes = 600 GB per day, or 219 TB per year. With three copies, this is **657 TB per year**.
+</WorkedExample>
+
+Not every message has the same number of recipients. We assume that 80% are sent to one person, and 20% to a group with 20 members on average, of whom 19 are recipients.
+
+<WorkedExample>
+**Recipients per message:** 0.8 × 1 + 0.2 × 19 = **4.6**
+
+**Deliveries at the peak:** 116,000 × 4.6 ≈ **532,000 per second**
+</WorkedExample>
+
+A single relational database, with the 1,500 statements per second that we assume, is far too small. With four statements per message, more than 300 databases would be needed for the writes alone.
+
+The deliveries exceed the messages by a factor of almost five. Work that is performed once for each recipient therefore needs more attention than work that is performed once for each message.

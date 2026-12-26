@@ -1,0 +1,19 @@
+export const page = { id: "messaging-presence", title: "Online status and typing" };
+
+The sessions in Redis already show who is connected. No additional data is needed for the online status, except the time of the last disconnection.
+
+The distribution of changes would be expensive. If each of the 10 million connected users had 100 contacts and each change were announced to all of them, every opening of the application would cause 100 messages. At 58,000 per second, this would be 5.8 million messages per second, or more than ten times the deliveries of messages.
+
+The status is therefore requested only when it is visible:
+
+- When a user opens a conversation, the device requests the status of the other person.
+- While the conversation remains open, it repeats the request every 30 seconds.
+- In groups, only the number of connected members is displayed.
+
+A person is displayed as online if an active session exists, and otherwise with the time of the last activity. Users can disable this function. They then cannot see the status of others either.
+
+## Typing
+
+The note that somebody is typing is sent from the gateway directly to the gateways of the other members. It is neither stored nor numbered, and is not repeated after a loss. The device sends it at most every 3 seconds, and the recipient removes it after 5 seconds without a repetition. In groups with more than 50 members, it is omitted.
+
+When the system is overloaded, these messages are the first to be discarded.

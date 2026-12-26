@@ -1,0 +1,19 @@
+export const page = { id: "messaging-devices", title: "Several devices" };
+
+A user may use a phone, a tablet and a computer at the same time. For the delivery, each device is an independent recipient.
+
+- **Own messages.** A message that is written on the phone must also appear on the computer. The sender is therefore treated as a member who receives the message. The device that sent it recognises its own `clientId` and does not display it twice.
+- **State of the synchronisation.** Each device stores its own numbers. The server does not have to know the state of every device.
+- **Read position.** This belongs to the user. If a message is read on the phone, the other devices receive the new position and remove the note about unread messages.
+
+## A new device
+
+A device that is used for the first time has no history. Loading everything would take a long time, and most of it would never be viewed.
+
+<WorkedExample>
+A user has 200 conversations with 5,000 messages each. The complete history is 200 × 5,000 × 300 bytes = **300 MB**.
+
+The latest 30 messages of the 20 latest conversations are 20 × 30 × 300 bytes = **180 KB**.
+</WorkedExample>
+
+The device loads the second amount at the start. Everything else is requested when the user opens a conversation or scrolls back. The older messages are read from the wide-column database, with one query for each page of 50.

@@ -1,0 +1,29 @@
+export const page = { id: "messaging-protocol", title: "The protocol" };
+
+## Step 4: APIs
+
+New messages and confirmations use the WebSocket connection:
+
+```text
+Client: { "type": "send", "conversation": 731,
+          "clientId": "c-1042", "text": "Are you coming?" }
+Server: { "type": "stored", "clientId": "c-1042", "seq": 58 }
+
+Server: { "type": "message", "conversation": 731, "seq": 59,
+          "sender": 12, "text": "Yes, at eight" }
+Client: { "type": "received", "conversation": 731, "seq": 59 }
+Client: { "type": "read", "conversation": 731, "seq": 59 }
+```
+
+The client assigns the `clientId`, and the server assigns the `seq`, as in Section 11.7. The message is displayed as sent only after `stored` has arrived.
+
+Operations that are not urgent or return larger results use HTTP:
+
+| Operation | Request |
+|---|---|
+| Conversations that have changed | `GET /me/conversations?since=...` |
+| Messages after or before a number | `GET /conversations/{id}/messages?after=59` |
+| Create a group, add a member | `POST /conversations`, `POST .../members` |
+| Register a device for push | `PUT /me/devices/{deviceId}` |
+
+This division keeps the connection free for small, urgent messages. A long history does not delay them, and the HTTP requests can be processed by stateless instances. They can also be used if a network does not permit WebSockets.

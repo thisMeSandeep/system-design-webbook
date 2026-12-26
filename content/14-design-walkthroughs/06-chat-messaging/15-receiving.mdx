@@ -1,0 +1,26 @@
+export const page = { id: "messaging-receiving", title: "Receiving messages on the device" };
+
+Messages of a conversation can arrive in a different order from their numbers, since they are sent through several connections within the system. The device restores the order:
+
+```js
+// conversation: { lastSeq, waiting: new Map() }
+function receive(conversation, message, show, requestAfter) {
+  if (message.seq <= conversation.lastSeq) return; // already known
+  conversation.waiting.set(message.seq, message);
+
+  while (conversation.waiting.has(conversation.lastSeq + 1)) {
+    const next = conversation.waiting.get(++conversation.lastSeq);
+    conversation.waiting.delete(next.seq);
+    show(next);
+  }
+  if (conversation.waiting.size > 0) {
+    requestAfter(conversation.lastSeq); // a gap remains
+  }
+}
+```
+
+A message with the expected number is displayed at once. A later one waits in the map, and the missing ones are requested from the server. The same function processes the results of the request, so messages that arrive twice have no effect.
+
+The request should be delayed by about 200 milliseconds and sent only once for each gap. In most cases, the missing message is already on its way and arrives before the time has passed.
+
+The device stores the messages and `lastSeq` in a local database, both in the same transaction. After a restart of the application, it continues from exactly the state that it has displayed.

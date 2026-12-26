@@ -1,0 +1,17 @@
+export const page = { id: "chat-messaging" };
+export const concept = { title: "Chat and Messaging", depth: "D3" };
+
+A company offers an application with which people exchange messages, alone or in groups. It has 50 million active users per day. They expect a message to arrive within a moment, to appear on all of their devices, and never to disappear.
+
+Chapter 11 designed a support chat for Pantry with 2,000 conversations. Its principles remain valid: messages are stored before they are distributed, they are numbered within a conversation, and a client requests what it has missed. This section examines which of its solutions can still be used when the number of messages is several hundred times larger.
+
+## Step 1: Functional requirements
+
+1. Users exchange text messages in conversations with one other person, or in groups of up to 500 members.
+2. Messages appear on all devices of a user, including those that were offline.
+3. The sender can see whether a message has been delivered and read.
+4. Users who are not connected receive a push notification.
+5. Users can see whether a contact is online.
+6. Messages can be edited and deleted.
+
+The following are excluded: calls, the search in messages, and the storage of images and files. A message can refer to a file, whose upload is the subject of Section 14.9.

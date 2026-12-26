@@ -1,0 +1,18 @@
+export const page = { id: "messaging-path", title: "Following one message" };
+
+Asha sends "Are you coming?" to Ben. Her phone is connected to gateway 17, and Ben has a laptop at gateway 204 and a phone without a connection.
+
+1. The phone stores the message locally with the ID `c-1042`, displays it as "sending", and sends it to gateway 17.
+2. The gateway calculates the group of conversation 731 and forwards the message to its owner.
+3. The owner verifies that Asha is a member, assigns the number 58 and inserts the message into the database.
+4. After the confirmation of the database, the owner answers `stored`. The phone displays "sent".
+5. The owner updates the inbox of both users, and reads that Ben has a session at gateway 204.
+6. Gateway 204 sends the message to the laptop, which confirms it. Asha sees "delivered".
+7. Ben reads the message, and Asha sees "read". No push notification is sent, because a device has confirmed the message.
+8. In the evening, Ben opens the application on the phone. The inbox shows that conversation 731 has changed, and the phone loads message 58.
+
+## The owner fails after the third step
+
+The message is stored, but Asha has received no answer. The conversation is assigned to a new owner, which loads the last 200 messages. Asha's phone sends `c-1042` again after a few seconds. The new owner recognises the ID, answers with number 58 and performs the remaining steps.
+
+If the phone does not repeat the message because it has been switched off, the delivery is still outstanding. A new owner therefore delivers the messages of the last minute again when it takes over a conversation. The devices ignore those that they already have.

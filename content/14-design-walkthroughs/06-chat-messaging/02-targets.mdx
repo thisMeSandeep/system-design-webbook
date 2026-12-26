@@ -1,0 +1,18 @@
+export const page = { id: "messaging-targets", title: "Non-functional requirements" };
+
+## Step 2: Non-functional requirements
+
+| Quality | Target |
+|---|---|
+| Latency | 95% of the messages reach a connected recipient within 500 milliseconds |
+| Durability | A message shown as sent is never lost |
+| Order | All members see the messages of a conversation in the same order |
+| Duplicates | A message appears only once |
+| Availability | 99.99% for sending and receiving |
+| Retention | Messages are kept until they are deleted |
+
+The order is required only within a conversation. Nobody can observe whether a message in one conversation was stored before a message in another. This allows the conversations to be processed independently, and is the most important property for the scaling of the system.
+
+The availability is higher than in the previous designs, because the application replaces the telephone for many people. It must also be interpreted from the perspective of the user. If a server fails and the device is connected again after five seconds, no message has been lost, and most users do not notice the interruption.
+
+Some information is less important than the messages. The online status and the note that somebody is typing may be lost or delayed. They should therefore never compete with the messages for the same resources.

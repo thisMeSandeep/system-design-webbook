@@ -1,0 +1,15 @@
+export const page = { id: "messaging-sync-steps", title: "Synchronising after an interruption" };
+
+<Figure name="msg-sync">The device asks once for all changed conversations, and then loads the messages of each.</Figure>
+
+The device requests all entries since its last synchronisation. If nothing has changed, the answer is empty after a single operation.
+
+The device performs the steps in a fixed order:
+
+1. It opens the WebSocket connection. New messages are received from this moment, but are kept in the map `waiting` if earlier ones are missing.
+2. It requests the changed conversations.
+3. It loads the missing messages of the conversation that is currently displayed, and then those of the others.
+
+If the first two steps were exchanged, a message could be stored after the request and before the connection. It would appear neither in the answer nor on the connection.
+
+If more than 200 messages of a conversation are missing, the device loads only the newest 50. It discards the older part of its local copy, and requests it again when the user scrolls back.

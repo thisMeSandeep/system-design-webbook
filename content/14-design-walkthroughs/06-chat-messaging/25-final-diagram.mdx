@@ -1,0 +1,14 @@
+export const page = { id: "messaging-final-diagram", title: "The complete design" };
+
+<Figure name="msg-design">The complete design. The path of a message leads from the gateway to the owner, to the database, and then to the gateways of the recipients.</Figure>
+
+| Component | Reason |
+|---|---|
+| Gateways | Hold 10 million connections, and contain no other logic |
+| Conversation service | Owners that assign the numbers |
+| Wide-column database | 219 TB of new messages per year |
+| Redis | Sessions and inboxes, which can be created again |
+| Coordination service | Assignment of the conversations and valid gateways |
+| Notification system | Users without a connection |
+
+The gateways are separated from the conversation service for a practical reason. A change of the program requires a restart, and restarting a gateway interrupts 50,000 connections. The gateways therefore contain only simple functions that rarely change. The conversation service can be replaced several times per day without an effect on the connections.

@@ -1,0 +1,23 @@
+export const page = { id: "messaging-sessions", title: "Finding the connected devices" };
+
+## Step 7: Deep dive into the delivery
+
+After a message has been stored, it must be sent to the devices of all members. The instances that hold the connections are called **gateways**. The owner has to know which gateway holds the connection of each recipient.
+
+Instead of a subscription for each conversation, one entry for each user is stored in Redis:
+
+```text
+sessions:12   { "phone-a": "gateway-17", "laptop-b": "gateway-204" }
+```
+
+<Figure name="msg-routing">The owner reads the sessions of the recipients and sends the message directly to the relevant gateways.</Figure>
+
+The number of entries is now 10 million, independent of the number of conversations. An entry is written only when a device connects or disconnects.
+
+1. The owner stores the message and confirms it to the sender.
+2. It loads the members of the conversation, usually from its memory.
+3. It reads the sessions of all recipients with one request for each Redis server.
+4. It groups the recipients by gateway and sends one internal message to each.
+5. Each gateway forwards the message to the connections.
+
+The delivery follows the confirmation. If it fails, the sender does not have to repeat anything, because the message has been stored and the recipients will obtain it through the synchronisation.

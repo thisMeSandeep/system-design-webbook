@@ -1,0 +1,19 @@
+export const page = { id: "messaging-capacity", title: "Capacity of the components" };
+
+## Step 8: Bottlenecks and failures
+
+The estimates and some assumptions about the capacity of a server give the size of each component. The assumptions must be verified by a load test.
+
+<WorkedExample>
+**Conversation service:** at 1,000 messages per second for each instance, 116 are needed. With the reserve for a failed zone, 116 ÷ 0.85 ÷ ⅔ ≈ **205 instances**.
+
+**Database, writes:** 116,000 × 3 copies = 348,000 per second. At 5,000 conditional insertions for each server and a utilisation of 70%, this gives 348,000 ÷ 3,500 ≈ **100 servers**.
+
+**Database, storage:** 657 TB ÷ 8 TB for each server ≈ **82 servers** for each year.
+
+**Redis:** 532,000 updates of the inbox and as many reads of the sessions are about 1.06 million operations per second. At 60,000 for each server, **18 primaries** and as many replicas are needed.
+</WorkedExample>
+
+In the first year, the number of database servers is determined by the writes. In the second year, it is determined by the storage, although most of the old messages are never read again.
+
+Messages that are older than a year can therefore be moved to less expensive storage. The bucket makes this simple, since a completed partition no longer changes, except for deletions. It can be stored as a compressed file in object storage. A user who scrolls back very far then waits a little longer.

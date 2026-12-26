@@ -1,0 +1,16 @@
+export const page = { id: "messaging-push", title: "Push notifications" };
+
+If a recipient has no connected device, the message must be announced with a push notification. The operating systems of phones close the connections of applications in the background, so this is the normal case for a user who is doing something else.
+
+The decision is made in two steps.
+
+1. If the user has **no session**, the owner immediately creates a job for the notification system from Section 14.3.
+2. If a session exists, but no device has **confirmed the message within 10 seconds**, the job is created as well. The connection may have been lost without the gateway noticing it.
+
+Before sending, the worker compares the number of the message with `read_seq`. If the user has read it in the meantime, the notification is omitted.
+
+Several messages of a conversation should replace each other. The push providers support this with a common key, so that the phone displays "4 new messages from Asha" instead of four entries. Muted conversations cause no notification.
+
+The notification is only an announcement. It can be lost, delayed or combined, and its content may be shortened. When the user opens the application, the device synchronises as usual. If the push notification were used to transport the message itself, a lost notification would be a lost message.
+
+The content also passes through the systems of the push provider. For confidential conversations, the notification can state only that a new message exists.
