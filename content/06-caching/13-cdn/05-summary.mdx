@@ -1,0 +1,14 @@
+export const page = { id: "chapter-6-summary", title: "Chapter summary" };
+
+This chapter added caches to Pantry at several locations. Images are delivered by a CDN under names that never change their content. Products are stored in a shared cache with the cache-aside pattern, deleted after each change, and given a TTL that limits their age if the deletion fails. Stock is always verified in the database when an order is placed.
+
+The load that remains on the database depends on the misses. At ten times the original traffic, a hit ratio of 95% leaves about 700 queries per second. The same calculation shows that the database cannot support the traffic without the cache, so the service limits its queries and can operate for a time with other copies.
+
+With the database protected, the service itself must support 4,340 requests per second, which requires many instances. Chapter 7 explains how to divide requests between them and where to keep the state that they share.
+
+<TryIt>
+1. Pantry adds product reviews and displays the average rating on each product page. Choose what to cache, the key, the TTL and the method of invalidation.
+2. A cache reads in 1 ms and the database in 40 ms. Calculate the average time for hit ratios of 80%, 95% and 99%, and the number of database reads at 5,000 requests per second.
+3. A deployment changes `product:v1` to `product:v2` at the evening peak. Describe what happens to the database, and plan a safer procedure.
+4. For a system that you work on, calculate the database load if its cache were empty, and find the timeout that its cache client uses.
+</TryIt>

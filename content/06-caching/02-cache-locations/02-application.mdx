@@ -1,0 +1,16 @@
+export const page = { id: "local-and-shared-caches", title: "Local and shared caches" };
+
+The service can keep cached values in its own memory or in a separate cache server.
+
+A **local cache** is stored in the memory of each instance. Reading from it takes less than a microsecond in many cases, because there is no network request and often no conversion from bytes. However, every instance has its own copy. With 22 instances, a value may be loaded from the database 22 times, and after a change the instances may return different values until all the copies have expired. The contents are also lost whenever an instance is replaced.
+
+A **shared cache** runs as a separate service that all instances use. A value loaded by one instance is available to the others, and can be removed for all of them at once. In return, every read requires a network request, and the cache server becomes another component on which the service depends.
+
+| | Local cache | Shared cache |
+|---|---|---|
+| Time to read | Microseconds or less | About 1 millisecond |
+| Copies of each value | One per instance | One |
+| Removing a value | Difficult | One command |
+| After a deployment | Empty | Unchanged |
+
+Pantry uses a shared cache for products. A local cache is suitable for small values that change rarely, such as the list of categories, and for the very popular keys described in Section 6.9.

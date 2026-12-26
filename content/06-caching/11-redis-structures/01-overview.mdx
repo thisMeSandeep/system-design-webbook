@@ -1,0 +1,18 @@
+export const page = { id: "redis-data-structures" };
+export const concept = { title: "Redis data structures", depth: "D2" };
+
+Redis is an in-memory store that can keep more than simple values. A key can refer to a list, a set or another structure, and the server provides commands that change part of it. The service therefore does not need to read the entire value, modify it and write it back.
+
+| Structure | Contains | Example in Pantry |
+|---|---|---|
+| String | Text, bytes or a number | Cached product, counter |
+| Hash | Fields with values | Cart: product and quantity |
+| List | Ordered values, changed at either end | Recently viewed products |
+| Set | Unique values without an order | Customers who used a coupon |
+| Sorted set | Unique values, each with a score | Most viewed products |
+
+Redis executes commands one at a time, even when many clients are connected. Each command is therefore atomic, and two instances that increase the same counter cannot overwrite each other's change.
+
+The same property means that one slow command delays all the others. `KEYS *` examines every key and can block a large server for seconds, whereas `SCAN` performs the same work in small steps. Reading a set with a million members in one command has a similar effect.
+
+Other products, such as Valkey, support the same basic commands. The structures in this section are not specific to one product.

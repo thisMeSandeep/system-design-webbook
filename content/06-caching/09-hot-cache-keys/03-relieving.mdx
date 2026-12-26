@@ -1,0 +1,13 @@
+export const page = { id: "relieving-hot-keys", title: "Relieving the key" };
+
+The most effective measure is a local cache in each instance with a very short TTL. The instances then read the shared cache only when their own copy has expired.
+
+<Figure name="hot-key-local">Each instance answers most requests from its own copy.</Figure>
+
+<WorkedExample>
+The product receives 20,000 reads per second, distributed between 100 instances. Each keeps a local copy for 1 second and uses single flight.
+
+The shared cache receives at most **100 reads per second** for this key instead of 20,000.
+</WorkedExample>
+
+The value can be up to one second older than before, which is negligible for a product page. The local cache needs a small limit, such as 1,000 entries, so that it retains only the most popular keys.

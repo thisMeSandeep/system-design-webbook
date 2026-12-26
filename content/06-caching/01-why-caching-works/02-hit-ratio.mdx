@@ -1,0 +1,15 @@
+export const page = { id: "cache-hit-ratio", title: "The hit ratio" };
+
+A request that finds its value in the cache is a **cache hit**, and one that does not is a **cache miss**. The **hit ratio** is the proportion of requests that are hits, and it determines most of the benefit of a cache.
+
+<WorkedExample>
+Reading the cache takes 1 ms and the database query takes 28 ms. A miss requires both, or 29 ms.
+
+With a hit ratio of 90%, the average is 0.9 × 1 + 0.1 × 29 = **3.8 ms**.
+
+At ten times the current traffic, the database receives 10% of 13,020, or about **1,300 queries per second**.
+</WorkedExample>
+
+The load on the database depends on the misses, so small changes to a high hit ratio have a large effect. Improving it from 90% to 95% halves the number of queries. In the other direction, a decrease from 99% to 98% appears minor on a graph, but doubles them.
+
+The average can also conceal the experience of some customers. With a hit ratio of 90%, one request in ten still waits for the database. The 95th percentile, which Pantry uses for its latency target, is therefore determined by the misses and hardly improves. A cache does not remove the need for an efficient query and a suitable index.

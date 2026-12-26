@@ -1,0 +1,10 @@
+export const page = { id: "why-caching-works" };
+export const concept = { title: "Why caching works", depth: "D2" };
+
+A **cache** stores the result of an operation so that later requests for the same result can be answered without repeating the operation. The original data remains in another system, such as the database, which is called the **source of truth**. The cached copy can be deleted at any time and rebuilt from it.
+
+Caching is effective when two conditions are met. The operation must be more expensive than reading the copy, and the same result must be requested several times before it changes. Product pages satisfy both. In Section 2.2, the database query for a product took 28 milliseconds, whereas an in-memory store in the same data centre can usually return a value in about 1 millisecond. A product may be viewed thousands of times between two changes to its description.
+
+Requests are also distributed unevenly. In most stores, a small number of popular products receive a large part of the traffic, so a cache that holds only a fraction of the data can answer most of the requests.
+
+A customer's order history has the opposite characteristics. It is viewed by one person, only occasionally, and usually just after it has changed. Caching it would use memory and introduce outdated results while avoiding very few queries.

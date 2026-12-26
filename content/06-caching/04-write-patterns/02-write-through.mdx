@@ -1,0 +1,10 @@
+export const page = { id: "write-through-limits", title: "The limits of write-through" };
+
+The name can suggest that the cache and the database always contain the same value. When the service performs the two writes itself, this is not guaranteed, because they do not form one transaction.
+
+- **One of the writes can fail.** If the database is updated and the service then stops, the cache still contains the old value.
+- **Two writes can overlap.** Suppose manager A sets a price to 40 and manager B then sets it to 45. The database applies them in this order, but the two updates can reach the cache in the opposite order. The cache then contains 40 until the entry expires.
+
+For this reason, services that use cache-aside usually **delete** the cached value after a write instead of updating it. The next read then obtains the current value from the database. Two deletions have the same result in either order, so the second problem does not arise. Section 6.6 examines the remaining difficulties.
+
+Write-through is most suitable when the cache system itself performs the write to the database and processes the changes to each key in order. Some managed caches provide this function, such as DynamoDB Accelerator for DynamoDB. Even then, a change made directly in the database is not visible to the cache.

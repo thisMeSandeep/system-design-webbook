@@ -1,0 +1,23 @@
+export const page = { id: "cache-availability", title: "Deciding how much protection is needed" };
+
+The probability of a complete failure can be reduced by operating a replica of the cache server and by dividing the keys between several servers. If the keys are divided between four servers and one fails, only a quarter of the requests become misses. The limits are still needed, since an incorrect configuration can affect all servers together.
+
+A simple calculation shows whether the limits are necessary.
+
+| Load without the cache | Role of the cache | Required preparation |
+|---|---|---|
+| Below the capacity of the database | Reduces latency | Short timeout |
+| Above the capacity | Necessary for operation | Timeout, limits, replica, warming, tested procedure |
+
+At 434 reads per second, Pantry was in the first row, because its database could support 1,302 queries. At ten times the traffic it is in the second.
+
+The behaviour should be tested by disabling the cache during a load test. The test should confirm that checkout continues to work, that the database remains below its limit, and that the system recovers without manual intervention.
+
+<CommonMistakes>
+- Assuming that the database can replace the cache because the code contains a fallback.
+- Using the default timeout of the client library.
+</CommonMistakes>
+
+<Interview>
+After adding a cache to a design, calculate the load on the database without it. If the database cannot support this load, explain which requests are limited and which must continue.
+</Interview>

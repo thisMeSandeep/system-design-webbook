@@ -1,0 +1,15 @@
+export const page = { id: "slow-cache", title: "A cache that responds slowly" };
+
+A slow cache can be more harmful than one that is completely unavailable. If the server refuses connections, the service receives an error immediately. If it does not respond, each request waits until a timeout.
+
+<WorkedExample>
+At 4,340 requests per second, a cache timeout of 2 seconds means that 4,340 × 2 = **8,680 requests** are waiting at the same time.
+
+With a timeout of 50 milliseconds, the number is **217**.
+</WorkedExample>
+
+The timeout should be based on the normal response time. If 99.9% of the reads finish within 5 milliseconds, a limit of 50 milliseconds rarely interrupts a successful request. Many client libraries have a default of several seconds or no limit at all, so the value should be set explicitly.
+
+Even a short timeout is unnecessary work if the cache has already failed for the last thousand requests. A **circuit breaker** observes the errors and stops sending requests to the cache for a period, after which it tests the connection again. Section 8.8 describes this mechanism.
+
+Avoiding the delay solves only one part of the problem. The requests now proceed quickly to the database, which cannot support all of them.

@@ -1,0 +1,16 @@
+export const page = { id: "lru-lfu-comparison", title: "Comparing LRU and LFU" };
+
+The difference between the policies becomes visible when some requests do not follow the normal pattern. A search engine's crawler, for example, reads every product once. Under LRU, each of these products becomes the most recently used and displaces a popular one.
+
+<WorkedExample>
+We simulated a cache for 10,000 of Pantry's 100,000 products, with the popularity distribution from Section 6.5 and no expiry. In the second case, a crawler sends one request for every customer request and reads the products in sequence.
+
+| Hit ratio for customers | LRU | LFU |
+|---|---|---|
+| Customers only | 74% | 78% |
+| Customers and crawler | 65% | 76% |
+</WorkedExample>
+
+LFU is less affected, because a product that the crawler has read once is removed before one that customers have read many times. LRU is preferable when interest changes quickly, such as on a news website, where a new article must not be removed merely because it has few reads so far.
+
+The example also shows that memory for 10% of the products is sufficient for about three quarters of the requests. Doubling the memory to 20,000 products increased the LRU result from 74% to 81% in the same simulation, so each increase in memory provides less benefit than the previous one.

@@ -1,0 +1,15 @@
+export const page = { id: "redis-lists-sets", title: "Lists and sets" };
+
+A **list** allows values to be added and removed efficiently at both ends. Pantry can display the last 10 products that a customer viewed:
+
+```text
+LPUSH viewed:51 pan-28         add at the beginning
+LTRIM viewed:51 0 9            keep the first 10
+LRANGE viewed:51 0 9           read them
+```
+
+The `LTRIM` command is important, because the list would otherwise grow with every view. Reading a value from the middle of a long list is slow, since the server must move through the list to reach it. If a product should appear only once, a sorted set with the time of the view as the score is more suitable.
+
+A **set** contains each value at most once and can quickly determine whether a value is present. The command `SADD coupon:WELCOME 51` returns 1 if customer 51 was added and 0 if the customer was already in the set. The check and the change therefore take place in one step.
+
+This does not make a set the right place for every rule. If a coupon must never be used twice, the rule should be protected by a unique constraint in the database, in the same transaction as the order. A Redis server that loses its most recent writes would otherwise permit a second use.

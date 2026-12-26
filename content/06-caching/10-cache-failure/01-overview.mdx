@@ -1,0 +1,16 @@
+export const page = { id: "cache-failure" };
+export const concept = { title: "When the cache fails", depth: "D3" };
+
+The cache-aside function in Section 6.3 treats an error as a miss and reads from the database. This is correct for a single request. If the entire cache is unavailable, however, every request becomes a miss at the same time.
+
+<Figure name="cache-failure">Queries per second that reach the database, compared with its capacity.</Figure>
+
+<WorkedExample>
+At 4,340 reads per second and a hit ratio of 95%, the database receives about 700 queries per second.
+
+Without the cache, it receives 4,340 × 3 = **13,020 queries per second**, or almost nine times its capacity of 1,500.
+</WorkedExample>
+
+The database then becomes slow for all queries, including those for checkout. A component that was added to improve performance has become necessary for the system to operate at all. This happens gradually as traffic grows, and is often noticed only during the first failure.
+
+An empty cache has the same effect as an unavailable one. It can result from a restart, an accidental `FLUSHALL` command, or a deployment that changes the version in all the keys. Changing the number of cache servers can also cause it if the keys are assigned with `hash mod n`, as Section 5.6 explained.

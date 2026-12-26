@@ -1,0 +1,13 @@
+export const page = { id: "preventing-stale-writes", title: "Preventing old values from being stored" };
+
+The appropriate protection depends on the consequences of an outdated value.
+
+**Accept it until the TTL expires.** This is reasonable for a description, and the TTL is chosen accordingly.
+
+**Delete a second time.** The value is deleted again after a delay that is longer than a normal read and the expected replication lag, for example after five seconds. This removes most of the old values, but does not provide a guarantee, since a reader may be delayed for longer.
+
+**Compare versions.** Each product row has a version number, as introduced in Section 4.12, and the cached value includes it. The cache accepts a value only if its version is higher than the one already stored. The update must then store the new version instead of deleting the key, because after a deletion there is nothing with which to compare. The comparison and the write must form one atomic operation, which in Redis can be implemented as a short script.
+
+**Use a lease.** On a miss, the cache gives the reader a token. A deletion cancels the token, and the cache rejects a write that presents a cancelled one. This method was described by Facebook for its Memcached servers.
+
+Pantry repeats the deletion through the outbox, which it processes about five seconds after the commit for this reason, and relies on the TTL for the rare cases that remain. Checkout always reads the price from the database, so an outdated copy cannot affect the amount that is charged.

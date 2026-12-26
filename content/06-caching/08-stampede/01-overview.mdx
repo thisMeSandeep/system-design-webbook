@@ -1,0 +1,16 @@
+export const page = { id: "cache-stampede" };
+export const concept = { title: "Cache stampede", depth: "D2" };
+
+When a frequently requested value expires, all the requests that arrive before it has been reloaded are misses. Each of them queries the database for the same result. This is called a **cache stampede**.
+
+<Figure name="stampede">Every request that arrives during the reload starts its own query.</Figure>
+
+<WorkedExample>
+The home page is requested 400 times per second, and the query that selects its products takes 2 seconds.
+
+When the cached value expires, 400 × 2 = **800 requests** arrive before the first query has finished, and each starts the same query.
+</WorkedExample>
+
+The actual result is worse than the calculation suggests. The queries compete for the same processors and connections, so each of them takes longer than 2 seconds, and more requests arrive in the meantime. Queries for other pages must also wait for a connection.
+
+The risk depends on the product of the request rate and the reload time. A product that is viewed 24 times per second and loaded in 28 milliseconds causes about one query when it expires, and needs no special protection.

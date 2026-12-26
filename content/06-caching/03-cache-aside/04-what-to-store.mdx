@@ -1,0 +1,13 @@
+export const page = { id: "what-to-cache", title: "Lists and missing values" };
+
+A list can be cached as a complete result or as a sequence of identifiers. If the first page of the pans category is stored with all the details of its 20 products, a price change makes the list outdated as well as the product. The service would have to find every list in which the product appears.
+
+If the list contains only the product IDs, the service reads the list and then retrieves the 20 products with a single command, such as `MGET`. A price is then stored in one place. This requires a second request to the cache, and the products that are missing must be loaded with one database query rather than with 20 separate ones.
+
+Lists with many combinations of filters are often not worth caching, because each combination is requested rarely. Pantry caches the first page of each category and the home page.
+
+## Values that do not exist
+
+A request for a product that does not exist is always a miss, since the function `getProduct` stores nothing. If a program requests random product IDs, every request reaches the database.
+
+The service can store a special value that represents "not found", which is called **negative caching**. It should expire quickly, for example after 30 seconds, and it must be deleted when a product with that ID is created. Because random IDs could still fill the memory, invalid formats should be rejected first, and the rate limits from Section 3.7 also apply.

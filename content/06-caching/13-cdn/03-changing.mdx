@@ -1,0 +1,14 @@
+export const page = { id: "cdn-invalidation", title: "Replacing cached files" };
+
+An image that is cached for a year cannot be corrected by changing the file, because browsers would continue to use their copy. Pantry therefore gives each new image a new key, as described in Section 4.19, and the page refers to the new URL. The old copies are no longer requested. Style sheets and scripts are managed in the same way by including a hash of the content in the name, such as `app.3f9a1c.js`.
+
+The page that refers to these files needs a short lifetime or validation. If the HTML were also cached for a year, customers would never receive the new names. Old files must remain available for some time, because pages that are already open still refer to them.
+
+A copy at the edge can also be removed through the provider's interface, which is called a **purge**. This is useful when content must disappear quickly, for example after a legal request. It takes some time to reach all locations, may be limited in number, and has no effect on browsers. It is therefore not a replacement for new names.
+
+| Content | Method |
+|---|---|
+| Images, scripts, style sheets | New name, lifetime of one year |
+| HTML pages | Validation with `no-cache`, or a short lifetime |
+| Product data | `max-age=30` |
+| Content that must be removed | Purge, in addition to deletion at the origin |

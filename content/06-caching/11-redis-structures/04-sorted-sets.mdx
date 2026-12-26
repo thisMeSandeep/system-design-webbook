@@ -1,0 +1,21 @@
+export const page = { id: "redis-sorted-sets", title: "Sorted sets" };
+
+A **sorted set** assigns a numeric score to each member and keeps the members in the order of their scores. It suits rankings, because both changing a score and reading the highest members are efficient even when the set is large.
+
+<Figure name="sorted-set">Increasing the score of pan-28 moves it to the first position.</Figure>
+
+```text
+ZINCRBY views:2026-12-26 1 pan-28            count one view
+ZRANGE  views:2026-12-26 0 9 REV WITHSCORES  read the first 10
+EXPIRE  views:2026-12-26 172800              remove after 2 days
+```
+
+In a relational database, the same ranking would require an update to a row for every view, or a query that counts many rows. Section 6.4 explained why the counts can be kept in memory first and written to the database periodically.
+
+The score can also be a time. If each member is a request and its score is the time of arrival, `ZREMRANGEBYSCORE` removes those older than one minute, and `ZCARD` returns the number that remain. This implements a rate limit over a sliding period.
+
+<CommonMistakes>
+- Storing a structure as JSON and rewriting it completely for each change.
+- Allowing a list or set to grow without a limit.
+- Using `KEYS` on a server that customers depend on.
+</CommonMistakes>

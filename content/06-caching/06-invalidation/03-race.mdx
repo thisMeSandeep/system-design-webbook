@@ -1,0 +1,9 @@
+export const page = { id: "invalidation-race", title: "A remaining race condition" };
+
+Even when the deletion succeeds and the order is correct, an old value can return to the cache. This happens when a request reads the database before the change and writes to the cache after the deletion.
+
+<Figure name="invalidation-race">The reader stores the old price after the writer has deleted it.</Figure>
+
+The sequence requires a miss at the same time as an update, and a delay between the reader's query and its write to the cache. It is therefore uncommon, but in a system with many reads and updates it will occur occasionally. The old price then remains until the entry expires, because no further deletion takes place.
+
+The use of read replicas makes this more likely. After the deletion, a reader may load the product from a replica that has not received the change, and store the old value. The interval in which this can happen is as long as the replication lag.

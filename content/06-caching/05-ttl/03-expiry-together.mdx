@@ -1,0 +1,21 @@
+export const page = { id: "ttl-jitter", title: "Avoiding simultaneous expiry" };
+
+Values that are stored at the same time with the same TTL also expire at the same time. Suppose a scheduled job loads 10,000 popular products into the cache at 18:00 with a TTL of five minutes. At 18:05 they all expire, and the database receives a sudden increase in queries during the busiest part of the day. The reloaded values then expire together again.
+
+The solution is to add a random variation, called **jitter**, to each TTL:
+
+```js
+const ttl = 270 + Math.floor(Math.random() * 60); // 270 to 329 seconds
+```
+
+The expiries are then distributed over a minute. If the freshness requirement is strict, the variation should only shorten the TTL.
+
+## Fixed and sliding expiry
+
+With a fixed expiry, the TTL begins when the value is stored. With a **sliding expiry**, it begins again whenever the value is read. Sliding expiry suits sessions, because a customer who remains active stays signed in. It is unsuitable for copies of data, because a popular product would never expire and an outdated price could remain indefinitely.
+
+<CommonMistakes>
+- Selecting a TTL without asking how old the value may be.
+- Giving the same TTL to many values that are loaded together.
+- Using sliding expiry for data that can change in the database.
+</CommonMistakes>

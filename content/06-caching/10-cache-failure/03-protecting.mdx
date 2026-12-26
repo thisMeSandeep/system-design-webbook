@@ -1,0 +1,17 @@
+export const page = { id: "protecting-the-database", title: "Protecting the database" };
+
+The number of queries that the service sends to the database must be limited independently of the cache. The following measures can be combined.
+
+**Limit the concurrent queries for product pages.** Each instance permits, for example, two product loads at a time. Further requests wait briefly and are then rejected. Checkout uses separate connections, so that it is not affected by the number of product requests.
+
+**Use other copies.** The local cache from Section 6.9 can continue to return its values after their normal expiry when the shared cache is unavailable. The 1,000 most popular products occupy only about 10 MB, and receive 62% of the views under the distribution in Section 6.5. The CDN and browsers may also hold usable copies.
+
+**Reduce the work.** The page can omit recommendations or display a simple version of the home page that is stored with the service.
+
+**Reject the remainder.** Requests that exceed the limit receive `503 Service Unavailable` with a `Retry-After` header. This is preferable to accepting them all, because an overloaded database would delay or fail every request.
+
+<WorkedExample>
+At a utilisation of 70%, the database supports 1,050 queries per second. If 300 are reserved for checkout and other operations, 750 remain, which is enough for 750 ÷ 3 = **250 product loads per second**.
+
+This is about 6% of the 4,340 requests. The rest must be answered from other copies or rejected.
+</WorkedExample>

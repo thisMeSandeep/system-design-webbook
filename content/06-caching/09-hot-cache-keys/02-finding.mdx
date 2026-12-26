@@ -1,0 +1,11 @@
+export const page = { id: "finding-hot-keys", title: "Finding the key" };
+
+A hot key can be recognised when one cache server has much higher network or processor use than the others while the total traffic is moderate. The key itself can be found in several ways.
+
+- **Counting in the service.** Each instance records the keys of a small sample of its reads, for example 1 in 100, and reports the most frequent ones. This has little effect on performance and also works during an incident.
+- **Using the tools of the cache.** With an LFU policy, `redis-cli --hotkeys` lists the keys with the highest access counters.
+- **Examining the commands directly.** The Redis command `MONITOR` displays every command, but it reduces the performance of the server considerably. It should not be used on a server that is already overloaded.
+
+Some hot keys can be predicted. An advertised product or the settings read by every request are known in advance and can be prepared before the traffic arrives.
+
+The cause is not always customer traffic. A loop in the service that reads the same key once for each item of a list produces the same symptom, and is corrected by reading the value once.

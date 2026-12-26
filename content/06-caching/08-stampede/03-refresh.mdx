@@ -1,0 +1,25 @@
+export const page = { id: "refresh-before-expiry", title: "Returning the old value during the reload" };
+
+With single flight, the waiting customers still experience a delay of 2 seconds. This can be avoided by keeping the old value available while a new one is prepared.
+
+The entry then contains two times. After the first, the value should be refreshed, and after the second, it must not be used.
+
+```json
+{ "value": ["pan-28", "pot-3"], "refreshAfter": "18:05:00", "expires": "18:10:00" }
+```
+
+A request that arrives between 18:05 and 18:10 returns the stored value immediately and starts a reload in the background, using single flight. This is known as **stale-while-revalidate**. The customers do not wait, but the value can be older than the normal limit, by as much as the additional period if few requests arrive.
+
+For a small number of important values, such as the home page, a scheduled job can refresh the entry regularly regardless of the requests. The job must be monitored, and the entry still needs an expiry time in case it stops.
+
+| Method | Customers wait | Queries per reload |
+|---|---|---|
+| No protection | Yes | One per request |
+| Single flight in each instance | Yes | At most one per instance |
+| Old value during the reload | No | At most one per instance |
+| Scheduled refresh | No | One |
+
+<CommonMistakes>
+- Setting the expiry of a lock shorter than the usual duration of the query.
+- Protecting every key, although only frequently requested and slow values need it.
+</CommonMistakes>

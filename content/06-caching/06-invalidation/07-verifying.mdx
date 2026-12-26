@@ -1,0 +1,14 @@
+export const page = { id: "verifying-invalidation", title: "Verifying the cached values" };
+
+Invalidation depends on every part of the system that changes a product, so it should be tested while the store is operating. A useful check compares a sample of cached products with the database at regular intervals and records the differences. It detects code that changes a product without deleting its entry, which is a common cause of outdated values.
+
+<CommonMistakes>
+- Deleting the value before the transaction commits.
+- Relying on deletion alone, without a TTL.
+- Forgetting that imports and manual corrections also change the data.
+- Updating the cached value from several places, so that an older update can replace a newer one.
+</CommonMistakes>
+
+<Interview>
+State the normal delay and the worst case separately, for example "usually a few milliseconds, and at most five minutes if the deletion fails". Then explain why the worst case is acceptable.
+</Interview>

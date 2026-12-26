@@ -1,0 +1,14 @@
+export const page = { id: "dependent-cache-entries", title: "Values that depend on several rows" };
+
+Deleting a single product is simple because its key is known. A cached result that combines many rows is more difficult. If the "best offers" page displays 20 products, a change to any product could add it to the page or remove it.
+
+| Method | Suitable when | Limitation |
+|---|---|---|
+| Short TTL | The list may be slightly outdated | More misses |
+| Store IDs in the list | Only the details change | The order or membership can be outdated |
+| Delete the affected keys | The dependencies are few and known | Easily incomplete when new lists are added |
+| Change a version in the key | All entries of a group must be replaced together | All of them become misses at once |
+
+For the last method, the service stores a number for each category, such as `category-version:pans = 7`, and includes it in the keys of all the lists in that category. When a product in the category changes, the number is increased to 8. Later requests use new keys, and the old entries are never read again and expire. This avoids having to find them, but adds one read to each request.
+
+Pantry stores product IDs in its lists and gives the lists a TTL of one minute. A new price is therefore visible in the list immediately after the product's own entry has been deleted, although its position in a list sorted by price may be outdated for up to a minute.

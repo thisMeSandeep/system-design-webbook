@@ -1,0 +1,11 @@
+export const page = { id: "failed-invalidation", title: "When the deletion fails" };
+
+The database and the cache cannot be changed in one transaction. If the service stops after the commit, or if the cache does not respond, the old value remains. There are several ways to limit the consequences.
+
+- **A TTL** ensures that the value eventually disappears. It should always be present, and determines the greatest age that is possible when everything else fails.
+- **Repeating the deletion** resolves short network failures. Deletion is idempotent, so repeating it is safe. However, the repeated attempts are lost if the instance stops.
+- **Recording the change in the database** covers this case as well. The service inserts a row such as "product pan-28 changed" in the same transaction as the update, and a separate process reads these rows and performs the deletions until they succeed. This is the transactional outbox, which Section 9.11 describes.
+
+The last method can also use the log of the database instead of a separate table. A program that reads the log observes every committed change, including those made by scripts or by an administrator. This technique is called **change data capture**. The deletion then occurs shortly after the commit, usually within a second, rather than as part of the request.
+
+Pantry deletes the value directly after the commit, and also records the change in the outbox. The direct deletion makes the new price visible quickly, and the outbox ensures that a failure is corrected.

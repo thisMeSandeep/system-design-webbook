@@ -1,0 +1,24 @@
+export const page = { id: "redis-strings-hashes", title: "Strings and hashes" };
+
+A **string** is suitable for a value that is always read and written as a whole, such as a cached product. A string that contains a number can also be changed with `INCR`, which is used for counters.
+
+A counter for rate limiting needs both an increase and an expiry time. If the service sends two commands and stops between them, the counter never expires and the customer remains blocked. A short script performs both as one operation:
+
+```lua
+local count = redis.call('INCR', KEYS[1])
+if count == 1 then redis.call('EXPIRE', KEYS[1], ARGV[1]) end
+return count
+```
+
+A **hash** contains named fields that can be changed separately, which suits a cart:
+
+```text
+HSET    cart:51 pan-28 1       store one pan
+HINCRBY cart:51 pan-28 1       increase the quantity to 2
+HGETALL cart:51                read the entire cart
+EXPIRE  cart:51 2592000        remove it after 30 days
+```
+
+If the cart were stored as one JSON string, two browser tabs that added different products at the same time could each read the old cart and write back their own version, and one product would be lost. With a hash, each command changes only its own field.
+
+A cart is not a cached copy, because no other system contains it. If it is kept in Redis, the settings in Section 6.12 determine whether it survives a restart.

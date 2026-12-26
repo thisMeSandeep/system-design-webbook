@@ -1,0 +1,21 @@
+export const page = { id: "single-flight", title: "Allowing one reload at a time" };
+
+The most direct solution is to let one request reload the value while the others wait for its result. This is called **request coalescing** or **single flight**. Within one instance, it can be implemented by storing the operation that is in progress:
+
+```js
+const loading = new Map();
+
+function loadOnce(key, load) {
+  if (!loading.has(key)) {
+    const result = load().finally(() => loading.delete(key));
+    loading.set(key, result);
+  }
+  return loading.get(key);
+}
+```
+
+With 22 instances, the database receives at most 22 identical queries at a time instead of 800, which is often sufficient.
+
+If one query is still expensive enough to require stricter control, the instances can use a lock in the shared cache. The command `SET lock:home <token> NX PX 5000` succeeds only for the first instance, because `NX` stores a key only if it does not exist. The lock expires after 5 seconds, so that a failed instance does not hold it permanently. The token allows an instance to verify that the lock is still its own before removing it.
+
+Such a lock reduces the load but does not guarantee that only one instance reloads the value. If the query takes longer than 5 seconds, a second one starts. This is harmless for a cache, and Section 10.6 explains why it would not be for an operation that must happen only once.

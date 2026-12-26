@@ -1,0 +1,17 @@
+export const page = { id: "cache-invalidation" };
+export const concept = { title: "Cache invalidation", depth: "D3" };
+
+**Cache invalidation** means removing or replacing a cached value because the original data has changed. It allows a long TTL, and therefore a high hit ratio, without displaying outdated values for the whole period.
+
+When a manager changes a product, Pantry performs two operations in this order:
+
+```js
+await db.updateProduct(id, changes); // the transaction commits here
+await cache.del(`product:v1:${id}`);
+```
+
+The order is significant. If the value were deleted first, another request could arrive before the commit, find no cached value, read the old price from the database and store it again. The update would then commit, and the old price would remain in the cache until it expired. This interval can be long, because it includes the entire transaction.
+
+If the deletion takes place after the commit, a request that arrives between the two operations receives the old price once, but the value is then removed. The outdated period is normally only a few milliseconds.
+
+The deletion must also not be performed inside the transaction. The transaction could still be rolled back, or another request could reload the old value before the commit became visible.

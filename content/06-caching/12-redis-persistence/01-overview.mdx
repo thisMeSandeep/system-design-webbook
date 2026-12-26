@@ -1,0 +1,17 @@
+export const page = { id: "redis-persistence" };
+export const concept = { title: "Redis persistence and replication", depth: "D1" };
+
+Redis keeps its data in memory, so a restart removes everything that has not been stored elsewhere. It provides two methods for writing data to disk.
+
+A **snapshot**, called RDB, is a copy of all the data at one moment, created at intervals. The file is compact and quick to load, but the changes made since the last snapshot are lost.
+
+An **append-only file**, or AOF, records each change, in a similar way to the write-ahead log in Section 4.20. The setting `appendfsync` determines how often the file is forced to disk. With `everysec`, about one second of changes can be lost. With `always`, the change is written before the client receives the reply, but writes become considerably slower.
+
+| Data | Suitable setting |
+|---|---|
+| Cached products | None, or snapshots for a faster restart |
+| View counters | Snapshots or AOF, depending on the acceptable loss |
+| Carts and sessions | AOF with `everysec` |
+| Orders and payments | Keep them in the relational database |
+
+Persistence is also useful for a cache that could be rebuilt. If it loads a snapshot after a restart, it is not empty, which avoids part of the problem described in Section 6.10. The restored values may be outdated, because deletions made after the snapshot are missing. Values with a TTL keep their original expiry time, so this period remains limited.

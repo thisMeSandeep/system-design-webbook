@@ -1,0 +1,26 @@
+export const page = { id: "eviction-configuration", title: "Size and configuration" };
+
+Pantry's product data is small enough that eviction should be uncommon.
+
+<WorkedExample>
+100,000 products × 10 KB = **1 GB**.
+
+With an allowance of 50% for keys, internal structures and unused space, about **1.5 GB** is required for the entire catalogue.
+</WorkedExample>
+
+The limit must nevertheless be configured, because Redis does not have one by default on 64-bit systems and could use all the memory of the machine.
+
+```text
+maxmemory 3gb
+maxmemory-policy allkeys-lfu
+```
+
+The policy also requires attention. The default in Redis is `noeviction`, which rejects new writes with an error when the memory is full. This is correct for data that must not disappear, but unsuitable for a cache. The policies that begin with `volatile` remove only keys that have a TTL, whereas those that begin with `allkeys` can remove any key.
+
+It follows that cached values and important data should not share one Redis server. A policy such as `allkeys-lfu` could remove a session or a rate-limiting counter in order to store another product.
+
+<CommonMistakes>
+- Operating a cache without a memory limit or with the policy `noeviction`.
+- Storing sessions and cached products in the same instance with one policy.
+- Ignoring a rising number of evictions, which indicates that valid values are being removed.
+</CommonMistakes>

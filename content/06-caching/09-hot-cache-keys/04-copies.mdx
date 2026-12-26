@@ -1,0 +1,11 @@
+export const page = { id: "copies-of-hot-keys", title: "Storing several copies" };
+
+If a local cache is not possible, for example because the instances have little memory, the value can be stored in the shared cache under several keys, such as `product:pan-28:0` to `product:pan-28:9`, from which each reader selects one at random. The copies are then distributed between the servers, but a change must delete all of them. This is the opposite of the method for counters in Section 5.5. There, the writes were divided and a reader had to combine all the parts, whereas here each reader needs only one copy and the writes become more expensive.
+
+Replicas of the cache server can also answer reads, with the lag described in Section 5.2. They are simple to add when the cache already has replicas for availability, but they copy all the keys in order to relieve one.
+
+<CommonMistakes>
+- Adding cache servers in order to relieve a single key.
+- Storing very large values under keys that are read frequently.
+- Running `MONITOR` during an overload.
+</CommonMistakes>

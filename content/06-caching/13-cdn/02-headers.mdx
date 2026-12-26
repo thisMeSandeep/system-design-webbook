@@ -1,0 +1,25 @@
+export const page = { id: "cache-headers", title: "Controlling the CDN with headers" };
+
+The origin specifies in the `Cache-Control` header how each response may be stored. Section 2.6 introduced this header for browsers, and a CDN uses the same information.
+
+| Directive | Meaning |
+|---|---|
+| `max-age=60` | The response is fresh for 60 seconds |
+| `s-maxage=60` | The same, but only for shared caches, where it replaces `max-age` |
+| `private` | Only the browser may store the response |
+| `no-cache` | It may be stored, but must be validated before each use |
+| `no-store` | It must not be stored |
+| `immutable` | The content does not change while it is fresh |
+| `stale-while-revalidate=30` | The old response may be used for 30 more seconds during a refresh |
+
+The names `no-cache` and `no-store` are easily confused. A response with `no-cache` can be stored, and is validated using its `ETag` before it is used again.
+
+Pantry uses the following headers:
+
+```text
+Product image    Cache-Control: public, max-age=31536000, immutable
+Product          Cache-Control: public, max-age=30
+Customer order   Cache-Control: private, no-store
+```
+
+A browser subtracts the time that a response has already spent in the CDN, which is given in the `Age` header. The CDN and the browser together therefore use the product for 30 seconds, not 60. Providers can have their own defaults and settings that override the headers, so the behaviour should be verified.

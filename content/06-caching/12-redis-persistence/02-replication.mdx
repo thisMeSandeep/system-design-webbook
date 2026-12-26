@@ -1,0 +1,14 @@
+export const page = { id: "redis-replication", title: "Replication and failover" };
+
+Files on disk protect the data against a restart, but not against the loss of the machine. A Redis server can therefore have replicas, which receive its changes as described in Section 5.1.
+
+This replication is asynchronous. The primary replies to the client before a replica has received the change, so a failover can lose the most recent writes. The command `WAIT` makes a client wait until a number of replicas have received its changes. This reduces the risk, but does not turn Redis into a system that guarantees the preservation of confirmed writes.
+
+Two arrangements provide automatic failover. **Redis Sentinel** monitors a primary and its replicas, and promotes a replica when the primary fails. **Redis Cluster** also divides the keys between several primaries, using 16,384 fixed slots. These correspond to the logical shards in Section 5.4. An operation that involves several keys then requires all of them to be in the same slot.
+
+For Pantry's cache, one primary and one replica are sufficient. The replica is present to avoid an empty cache after a failure, not to protect the data, because the products remain in the database.
+
+<CommonMistakes>
+- Assuming that Redis never loses a confirmed write because it has a replica.
+- Storing the only copy of important data without examining the persistence settings.
+</CommonMistakes>

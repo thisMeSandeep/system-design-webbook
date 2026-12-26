@@ -1,0 +1,15 @@
+export const page = { id: "cdn-personal-data", title: "Shared responses and personal data" };
+
+A CDN normally identifies a stored response by its URL. If the response also depends on a header or a cookie, customers can receive content that was prepared for someone else.
+
+The origin can declare this dependency with the `Vary` header. For example, `Vary: Accept-Encoding` stores compressed and uncompressed versions separately. `Vary: Cookie` would create a separate copy for almost every customer and make the cache ineffective. Some CDNs support only certain values, so differences such as the language are often better expressed in the URL.
+
+For personal responses, the safest rule is to use `private, no-store`, and to configure the CDN to cache only selected paths. An incorrect header then cannot expose an order. The product response requires care as well. Pantry marks it as public only if the product is visible to everyone. A withdrawn product, which only its buyers may view, is returned with `private, no-store`.
+
+Query parameters can also reduce the hit ratio. Links from advertisements often contain tracking parameters, so the same page is stored many times under different URLs. The CDN can be configured to ignore parameters that do not affect the response.
+
+<CommonMistakes>
+- Caching all paths at the CDN and relying on each handler to exclude personal data.
+- Reusing a file name for new content.
+- Setting a long lifetime for the HTML that refers to versioned files.
+</CommonMistakes>

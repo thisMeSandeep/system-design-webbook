@@ -1,0 +1,19 @@
+export const page = { id: "cache-recovery", title: "Filling an empty cache" };
+
+When the cache server returns, it may be empty, and the high load continues until the popular values have been stored again. If the limit on the previous page permits only 250 product loads per second, customers fill the cache slowly.
+
+A separate job can fill it more efficiently, because it can load many products with one query. This is called **cache warming**.
+
+<WorkedExample>
+A job loads 500 products per query and executes two queries per second.
+
+The 10,000 most popular products are stored after **10 seconds**. Under the distribution in Section 6.5, they receive 81% of the views.
+
+All 100,000 products are stored after 100,000 ÷ 1,000 = **100 seconds**.
+</WorkedExample>
+
+The job should add a random variation to each TTL, so that the values do not expire together. It must also not replace a newer value with an older one. The option `NX` stores a value only if the key is still absent.
+
+The number of customer requests should be increased in steps during this time, while the load on the database is observed. The same procedure applies to planned changes. When a new cache server or key format is introduced, it is filled before it receives all the traffic.
+
+The list of popular products must be available when the cache is not, so it is stored in the database.

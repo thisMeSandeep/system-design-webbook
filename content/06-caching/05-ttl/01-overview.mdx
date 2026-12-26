@@ -1,0 +1,18 @@
+export const page = { id: "cache-ttl" };
+export const concept = { title: "TTL and expiry", depth: "D2" };
+
+The **time to live**, or TTL, is the period after which a cached value is no longer used. Section 2.3 described the same mechanism for DNS records. It is the simplest way to limit the age of a value, because it requires no communication when the data changes.
+
+The TTL should be derived from the freshness requirement of the data and not from a default value. The relevant question is what would happen if a customer saw the previous value for the entire period.
+
+| Data | Effect of an outdated value | Possible TTL |
+|---|---|---|
+| Category list | A new category appears later | 1 hour |
+| Product description | A correction appears later | 5 to 60 minutes |
+| Product price | The price changes at checkout | 1 minute |
+| Stock shown on the page | The customer discovers at checkout that the product is sold out | 10 seconds |
+| Stock used to accept an order | The product is sold twice | Not cached |
+
+The same information can therefore require different treatment depending on its use. A displayed stock value may be slightly old, provided that checkout verifies the current value in the database.
+
+The TTL is an upper limit for values that expire normally. A value in the cache is between zero seconds and one TTL old, assuming that it was current when it was stored. If it was loaded from a replica, the replication lag must be added.

@@ -1,0 +1,23 @@
+export const page = { id: "measuring-a-cache", title: "Checking that the cache is useful" };
+
+A cache can operate without errors and still provide little benefit. The following measurements should be recorded separately for each type of key, because their results can differ widely.
+
+| Measurement | What it indicates |
+|---|---|
+| Hit ratio | Whether the values are requested again before they expire |
+| Database queries per second | Whether the load has actually decreased |
+| 99th percentile of read time | Whether the cache delays requests |
+| Errors and timeouts | Whether the service is bypassing the cache |
+| Memory used and keys evicted | Whether the cache is large enough |
+
+A low hit ratio usually has one of three causes. The key may contain unnecessary components, the values may expire too soon, or the data may simply not be requested repeatedly. In the last case, the cache should be removed.
+
+<CommonMistakes>
+- Omitting the language, currency or permissions from the key of a value that depends on them.
+- Storing values without an expiry time.
+- Using a cached stock value to accept an order.
+</CommonMistakes>
+
+<Interview>
+Describe both paths. State the key, the value and its expiry time for a hit, and then explain what a miss costs and how many of them the database must support.
+</Interview>

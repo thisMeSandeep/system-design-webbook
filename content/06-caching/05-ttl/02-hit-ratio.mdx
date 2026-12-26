@@ -1,0 +1,20 @@
+export const page = { id: "ttl-and-hit-ratio", title: "The effect on the hit ratio" };
+
+A shorter TTL provides more recent values but causes more misses. The size of this effect depends on how often each key is requested. A product viewed ten times per second is almost always in the cache with a TTL of one minute, whereas a product viewed once an hour almost never is.
+
+<WorkedExample>
+We calculated the hit ratio for 100,000 products at 4,340 reads per second. We assumed that the popularity follows Zipf's law, in which the second product receives half as many views as the first, the third a third as many, and so on.
+
+| TTL | Hit ratio | Database queries per second |
+|---|---|---|
+| 10 seconds | 72% | 3,600 |
+| 1 minute | 86% | 1,900 |
+| 5 minutes | 95% | 700 |
+| 1 hour | 99% | 80 |
+
+The calculation assumes 3 queries per miss and enough memory for all products.
+</WorkedExample>
+
+A TTL of one minute satisfies the requirement for prices, but the database would receive 1,900 queries per second, which exceeds its capacity of 1,500. The estimate of 90% in Chapter 1 cannot be reached in this way.
+
+With a TTL of five minutes, the load is acceptable but the prices may be too old. Pantry resolves this by deleting the value when a product changes, and by using the TTL of five minutes only as a limit for cases in which the deletion fails.

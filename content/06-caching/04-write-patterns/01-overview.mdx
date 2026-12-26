@@ -1,0 +1,12 @@
+export const page = { id: "cache-write-patterns" };
+export const concept = { title: "Write-through and write-behind", depth: "D2" };
+
+Cache-aside determines how values are read. The patterns in this section determine what happens to the cache when data is written.
+
+With **write-through**, each write updates the database and the cache before it is confirmed. With **write-behind**, also called write-back, the write is stored in the cache and confirmed immediately, and the database is updated later.
+
+<Figure name="write-patterns">The two patterns differ in what has been stored when the client receives the confirmation.</Figure>
+
+Write-through keeps the cache filled with recent values, so a product can be read quickly immediately after it has been changed. The write takes longer, because it includes both systems, and values that nobody reads are also stored.
+
+Write-behind makes writes very fast and can combine several changes to the same value. However, until the database has been updated, the cache holds the only copy. If the cache server fails during this period, writes that were already confirmed are lost.

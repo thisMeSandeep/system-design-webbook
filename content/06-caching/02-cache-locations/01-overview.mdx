@@ -1,0 +1,16 @@
+export const page = { id: "cache-locations" };
+export const concept = { title: "Where caches live", depth: "D2" };
+
+A product request passes through several components between the browser and the database, and each of them can store a copy of the result.
+
+<Figure name="cache-locations">A request continues to the right only when the copy is absent or can no longer be used.</Figure>
+
+A copy that is closer to the customer avoids more work. A response stored in the browser requires no network communication at all, whereas a value stored beside the service saves only the database query. The copies closer to the customer are, however, more difficult to control. Pantry can delete a value from its own cache immediately, but it cannot delete a response from the browsers of its customers.
+
+| Location | Shared by | Can Pantry remove a copy? |
+|---|---|---|
+| Browser | One customer | No, it must expire |
+| CDN | Customers near one location | Yes, through the provider |
+| Memory of a service instance | Requests to that instance | Only by notifying every instance |
+| Shared cache, such as Redis | All instances | Yes, with one command |
+| Database memory | All queries | Managed by the database |

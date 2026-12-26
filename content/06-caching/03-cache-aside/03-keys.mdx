@@ -1,0 +1,15 @@
+export const page = { id: "cache-keys", title: "Choosing the key" };
+
+The key must include everything that affects the value. If something is omitted, a request can receive a result that was prepared for a different one.
+
+Suppose Pantry displays prices in several currencies and stores the complete product response under `product:pan-28`. The first customer requests it in euros, and a customer in India then receives the price in euros as well. The currency must be part of the key, as in `product:pan-28:EUR`.
+
+Each additional component of the key divides the requests between more entries and reduces the hit ratio. It is therefore preferable to cache the part that is common to all customers and to add the remainder afterwards.
+
+## Personal data and permissions
+
+Section 2.2 introduced a rule that a withdrawn product is visible only to the customers who bought it. If the service cached the final response, it could store the version prepared for one of those customers and return it to everyone. Pantry therefore caches the product together with its state, and applies the rule to each request after reading the value.
+
+## A version in the key
+
+The `v1` in the key identifies the format of the stored value. During a deployment, old and new instances use the same cache, just as they use the same database. If the new version adds a required field, it uses `v2` and does not read values that lack the field. The old entries expire without any further action.

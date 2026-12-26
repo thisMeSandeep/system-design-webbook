@@ -1,0 +1,23 @@
+export const page = { id: "database-cache-layers", title: "The database cache and combined layers" };
+
+The database also has a cache. It keeps recently used pages in memory, so that a query for a popular product does not normally read from the disk. This explains why a query can be fast even without a separate cache, and why the first queries after a restart are slower. A cache in front of the database saves the remaining work, which includes using a connection, executing the query and combining rows from several tables.
+
+## The age of a value across several layers
+
+When several layers store the same data, their permitted ages add up.
+
+<WorkedExample>
+The shared cache keeps a product for 60 seconds, and the browser keeps the response for 60 seconds.
+
+The browser may load the response just before the value in the shared cache expires. That value is already 60 seconds old, and the browser then uses it for another 60 seconds.
+
+The customer can therefore see a price that is **120 seconds** old.
+</WorkedExample>
+
+Pantry permits prices to be one minute old, so this configuration does not meet the requirement even though each layer appears to do so. The limit must be divided between the layers, or the service must remove outdated values from its own cache when the data changes.
+
+<CommonMistakes>
+- Adding layers without calculating the maximum age that results from all of them together.
+- Using a local cache for data that must be identical on all instances.
+- Assuming that a value deleted from the shared cache has also disappeared from browsers.
+</CommonMistakes>

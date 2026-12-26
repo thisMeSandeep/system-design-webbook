@@ -1,0 +1,10 @@
+export const page = { id: "cache-eviction" };
+export const concept = { title: "Eviction policies", depth: "D2" };
+
+A cache has a limited amount of memory. When it is full and a new value must be stored, an existing value has to be removed. This is called **eviction**, and the rule that selects the value is the **eviction policy**. Eviction differs from expiry, because it can remove a value that is still valid.
+
+**Least recently used**, or LRU, removes the value that has not been read for the longest time. It assumes that a value used recently will probably be used again soon, and it adapts quickly when the popular products change.
+
+**Least frequently used**, or LFU, removes the value that has been read the least often. It retains products that are popular over a long period, even if they have not been requested in the last few minutes. An implementation must gradually reduce the counters, because a product that was popular last month would otherwise remain in the cache.
+
+Both policies are usually approximations. Redis, for example, does not maintain an exact order of all keys. It examines a small random sample and removes the most suitable key from it, which requires less memory and gives similar results.

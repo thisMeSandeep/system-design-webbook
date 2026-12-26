@@ -1,0 +1,15 @@
+export const page = { id: "cost-of-caching", title: "What a cache costs" };
+
+A cache creates a second copy of the data, and several difficulties follow from this.
+
+- **Outdated results.** The source can change while the cache still holds the previous value. The design must state how old a result may be.
+- **Additional failure modes.** The service must continue to work when the cache is slow, unavailable or empty.
+- **More difficult diagnosis.** An incorrect value may come from the database, the cache or the code that connects them, and may disappear before it can be examined.
+
+These costs are justified only by a measured need. Chapter 1 omitted the cache from the first version of Pantry because one database could support 434 reads per second, and defined a peak of 450 as the condition for introducing it. This chapter assumes that the traffic has grown beyond that point, and uses ten times the original estimate, or 4,340 reads per second, for its calculations.
+
+Before adding a cache, it is worth checking whether the operation can be made less expensive. If a query is slow because an index is missing, a cache hides the problem until the next miss.
+
+<KeyIdea>
+Cache a result when it is expensive to produce, requested repeatedly, and still useful when it is slightly out of date.
+</KeyIdea>

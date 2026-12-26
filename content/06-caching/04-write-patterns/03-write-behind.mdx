@@ -1,0 +1,26 @@
+export const page = { id: "write-behind-use", title: "When write-behind is acceptable" };
+
+Write-behind is useful when there are many small writes and losing some of them is acceptable. Pantry counts the views of each product in order to display popular items, and Section 2.2 noted that a small error in this counter is tolerable.
+
+<WorkedExample>
+Pantry receives about 290 product views per second at the evening peak. Suppose that the most popular product receives 24 of them.
+
+If each view updates a row, this product's row is updated **24 times per second**.
+
+If the views are counted in the cache and written every 10 seconds, 24 × 10 = 240 views become **one update**.
+
+If the cache fails, at most the last 10 seconds of views are lost.
+</WorkedExample>
+
+The same method would be inappropriate for orders. Pantry requires that a paid order survives the loss of a machine.
+
+| Pattern | Confirmed when stored in | Main risk | Example in Pantry |
+|---|---|---|---|
+| Write to the database, delete from the cache | Database | Outdated value if the deletion fails | Products |
+| Write-through | Both | The two copies can differ | Not used |
+| Write-behind | Cache | Loss of confirmed writes | View counters |
+
+<CommonMistakes>
+- Using write-behind for data that cannot be recreated.
+- Assuming that two separate writes always succeed together.
+</CommonMistakes>

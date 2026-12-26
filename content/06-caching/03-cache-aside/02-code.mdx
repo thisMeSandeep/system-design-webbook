@@ -1,0 +1,26 @@
+export const page = { id: "cache-aside-code", title: "The read path in code" };
+
+The following function retrieves a product using this pattern:
+
+```js
+async function getProduct(id) {
+  const key = `product:v1:${id}`;
+
+  const cached = await cache.get(key).catch(() => null);
+  if (cached) return JSON.parse(cached);
+
+  const product = await db.loadProduct(id);
+  if (product) {
+    await cache
+      .set(key, JSON.stringify(product), { EX: 300 })
+      .catch(() => {});
+  }
+  return product;
+}
+```
+
+The two `catch` handlers are important. An error from the cache is treated as a miss, so the customer still receives the product. The client must also be configured with a short timeout, because a cache that does not respond would otherwise delay every request for longer than the query it was intended to avoid. The errors should be counted as well, since customers will not report a cache that has silently stopped working.
+
+The option `EX: 300` removes the value after 300 seconds. Every entry should have such a limit, so that an error elsewhere cannot leave an outdated value in the cache indefinitely.
+
+The function should be the only code that reads this key. If several parts of the service construct the key themselves, one of them will eventually be omitted when the format changes.

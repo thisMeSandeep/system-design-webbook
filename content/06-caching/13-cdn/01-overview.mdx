@@ -1,0 +1,18 @@
+export const page = { id: "cdn" };
+export const concept = { title: "CDN", depth: "D2" };
+
+A **content delivery network**, or CDN, is a group of cache servers in many locations. A customer's request is directed to a nearby location, called an **edge**. If the edge has a copy of the file, it responds immediately. Otherwise it obtains the file from Pantry's own systems, called the **origin**, and stores it.
+
+<Figure name="cdn-edge">Only the first request at each location reaches the origin while the copy remains valid.</Figure>
+
+A CDN shortens the distance to the customer and reduces the traffic at the origin.
+
+<WorkedExample>
+Chapter 1 estimated 3 TB of images per day and 1.4 Gbit/s at the peak.
+
+If the CDN answers 98% of this traffic, the origin delivers 2%, which is **60 GB per day** and **28 Mbit/s** at the peak.
+</WorkedExample>
+
+The connection is also established with the nearby edge, which shortens the round trips for TCP and TLS described in Chapter 2. This also benefits responses that cannot be cached.
+
+Each location has its own cache. An image that is requested rarely may be absent from most of them, so many providers offer a further shared cache before the origin.

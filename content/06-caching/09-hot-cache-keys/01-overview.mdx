@@ -1,0 +1,18 @@
+export const page = { id: "hot-cache-keys" };
+export const concept = { title: "Hot cache keys", depth: "D2" };
+
+Section 5.5 described hot keys in a database. The same problem occurs in a cache when one key receives so many reads that the server storing it reaches its limit. The value is present and every request is a hit, but the cache itself is overloaded.
+
+When a cache is divided between several servers, each key belongs to one of them. Adding servers distributes the other keys, but all the requests for the hot key still reach the same server.
+
+The network is often the first limit, because the size of the value multiplies the traffic.
+
+<WorkedExample>
+During a sale, a product is advertised on television and receives 20,000 reads per second. Its cached value is 10 KB.
+
+20,000 × 10 KB = 200 MB per second, or **1.6 Gbit/s** for one key.
+
+A cache server with a network connection of 1 Gbit/s cannot deliver this, although 20,000 commands per second are well within the processing capacity of Redis.
+</WorkedExample>
+
+Reducing the size of the value is therefore a useful first step. A list page that needs only the name, price and image of a product should not read its complete description.

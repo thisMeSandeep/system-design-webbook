@@ -1,0 +1,12 @@
+export const page = { id: "cache-aside" };
+export const concept = { title: "Cache-aside", depth: "D3" };
+
+In the **cache-aside** pattern, the service manages the cache itself. It reads from the cache first, and if the value is missing, it reads from the database and stores a copy.
+
+<Figure name="cache-aside">The first request is a miss and fills the cache. The second is a hit.</Figure>
+
+This is the most common pattern for application caches, for two reasons. Only data that has been requested is stored, so the memory is used for the products that customers view. In addition, the service can still read from the database if the cache is unavailable, provided that the database can support the load.
+
+The disadvantage is that the first request for each value is slower than it would be without a cache, because it includes an unsuccessful read, the query and a write to the cache. The service must also remove outdated copies, as Section 6.6 explains.
+
+In the related **read-through** pattern, a library or the cache server loads the missing values instead of the service.

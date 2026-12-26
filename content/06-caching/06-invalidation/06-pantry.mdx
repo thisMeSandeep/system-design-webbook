@@ -1,0 +1,12 @@
+export const page = { id: "invalidation-in-pantry", title: "Invalidation in Pantry" };
+
+The decisions for each type of data can now be summarised.
+
+| Data | After a change | TTL | Greatest age if the deletion fails |
+|---|---|---|---|
+| Product | Delete after the commit, and again through the outbox | 5 minutes | 5 minutes |
+| List of product IDs | None | 1 minute | 1 minute |
+| Category list | Delete after the commit | 1 hour | 1 hour |
+| Stock for display | None | 10 seconds | 10 seconds |
+
+In normal operation, a new price replaces the old one in the shared cache within milliseconds, which leaves almost the entire permitted minute for the copies in browsers. If both deletions fail or the race on the previous pages occurs after them, the price can be five minutes old. This exceeds the requirement, so the number of unprocessed rows in the outbox must be monitored.
