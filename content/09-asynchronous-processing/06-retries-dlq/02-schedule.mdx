@@ -1,0 +1,17 @@
+export const page = { id: "job-retry-schedule", title: "Choosing the schedule" };
+
+The waits should cover the typical duration of a failure. A deployment of the email provider may last a minute, and an outage an hour. Exponential backoff covers both without a large number of attempts.
+
+<WorkedExample>
+The first wait is 10 seconds, each further one is doubled, and the maximum is 1 hour. Ten attempts have nine waits between them:
+
+10 + 20 + 40 + 80 + 160 + 320 + 640 + 1,280 + 2,560 = 5,110 seconds, or about **85 minutes**.
+
+The first five attempts take place within 10 + 20 + 40 + 80 = **150 seconds**.
+</WorkedExample>
+
+A failure that ends within two and a half minutes therefore does not prevent the email from being sent within the target of 5 minutes. After longer failures, the email is late but is still sent automatically.
+
+Jitter should be added to each wait, because many messages fail at the same moment when the provider stops.
+
+The schedule depends on the value of a late result. A confirmation email remains useful after an hour. A message that announces the arrival of the delivery vehicle within ten minutes does not, so such a job should contain an expiry time. The worker discards it after this time instead of attempting it again.

@@ -1,0 +1,26 @@
+export const page = { id: "backpressure-in-code", title: "Limiting work within a process" };
+
+Backpressure is frequently missing inside a single program. The following import starts a database operation for every product without waiting:
+
+```js
+for await (const product of readProducts(file)) {
+  saveProduct(product); // not awaited: up to a million at once
+}
+```
+
+If each operation is awaited, the program is correct but stores only one product at a time. A limit on the operations in progress is a suitable compromise:
+
+```js
+const running = new Set();
+for await (const product of readProducts(file)) {
+  if (running.size >= 20) await Promise.race(running);
+  const task = saveProduct(product)
+    .finally(() => running.delete(task));
+  running.add(task);
+}
+await Promise.all(running);
+```
+
+When 20 operations are in progress, the loop waits until one of them is complete. During this time it does not read further products, and the operating system in turn does not read much more of the file. The function `saveProduct` handles and records its own errors, so that one invalid product does not stop the import.
+
+The limit should correspond to the resource that is used. With 20 operations and a connection pool of 10, half of them wait for a connection, so a limit of 10 would be sufficient.

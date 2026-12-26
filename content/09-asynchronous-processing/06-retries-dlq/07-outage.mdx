@@ -1,0 +1,17 @@
+export const page = { id: "dependency-outage-jobs", title: "When every message fails" };
+
+The dead-letter queue is intended for individual messages. If the email provider is unavailable, all messages fail for the same reason, and moving them to another queue only creates additional work.
+
+<WorkedExample>
+The provider is unavailable for 3 hours in the evening. The ten attempts of each message end after about 85 minutes.
+
+Every message that arrives in the first 180 − 85 = 95 minutes therefore exhausts its attempts before the provider recovers.
+
+At 8 emails per second, this is 95 × 60 × 8 = **45,600 messages** in the dead-letter queue, although none of them has a defect.
+</WorkedExample>
+
+It is preferable to stop receiving messages while the dependency is unavailable. The circuit breaker from Section 8.8 provides the necessary information. When it is open, the worker does not request new messages and sends one test email from time to time. The remaining messages stay in the normal queue, do not use up their attempts, and are processed when the breaker closes.
+
+This method requires that the queue serves only one dependency. If the same worker also sends text messages through another provider, that work would stop as well, although it is not affected. This is a further reason for separate queues.
+
+The queue grows during the interruption. Section 9.8 calculates how long the workers need to process the accumulated messages.

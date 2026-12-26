@@ -1,0 +1,22 @@
+export const page = { id: "outdated-messages", title: "Messages that are no longer valid" };
+
+A repeated message may arrive long after the original, when the state of the system has changed. The identifier alone does not cover every such case. Suppose a job "mark order 8812 as packed" fails and is repeated an hour later, after an employee has cancelled the order. The message was never processed, so its identifier is not stored, but its effect would now be wrong.
+
+The consumer should therefore verify that the change is still permitted. The conditional update from Section 4.9 combines the check and the change:
+
+```sql
+UPDATE orders SET state = 'packed'
+WHERE id = 8812 AND state = 'paid';
+```
+
+If no row is updated, the consumer reads the current state in order to distinguish between the possible reasons.
+
+| Current state | Meaning | Action |
+|---|---|---|
+| `packed`, `shipped` or `delivered` | The change was already made | Acknowledge |
+| `cancelled` | The message is outdated | Acknowledge and record it |
+| `pending` | An earlier message is missing | Try again later |
+
+The last row can occur when messages arrive in a different order from the one in which they were sent, which Section 9.7 examines.
+
+For a table with well-defined states, this condition is often sufficient without a separate table of identifiers, because each transition can take place only once.

@@ -1,0 +1,24 @@
+export const page = { id: "reviewing-background-jobs", title: "The costs of background work" };
+
+Background jobs move a failure away from the customer, but do not remove it. If a request fails, the customer sees an error and can try again. If a job fails, the customer has already received a positive response, and nobody notices the problem unless the system reports it.
+
+Each type of job therefore needs answers to the following questions before it is introduced:
+
+1. How long may the work be delayed before it affects someone?
+2. What happens if the job is executed twice?
+3. What happens if it fails repeatedly, and who is informed?
+4. Can the customer or a member of staff see its state?
+
+<KeyIdea>
+Work can be moved out of a request if the response is correct without its result. The job must be stored durably before the response is sent, because afterwards nobody else will ask for it.
+</KeyIdea>
+
+<CommonMistakes>
+- Starting work in memory after the response, although its loss is not acceptable.
+- Placing short, urgent jobs and long exports in the same queue.
+- Including a complete database object in the job, which may be outdated when it is executed.
+</CommonMistakes>
+
+<Interview>
+When you add a queue, name the work that is moved, the delay that the user can accept, and what the user sees in the meantime.
+</Interview>

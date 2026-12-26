@@ -1,0 +1,18 @@
+export const page = { id: "background-jobs" };
+export const concept = { title: "Background jobs", depth: "D3" };
+
+A **background job** is a unit of work that is performed outside the request that caused it. The request records that the work is needed and returns a response. A separate process, called a **worker**, performs the work afterwards.
+
+<Figure name="checkout-duration">Moving two steps out of checkout shortens the response without removing any work.</Figure>
+
+<WorkedExample>
+During checkout, Pantry's database transactions take 20 ms and the charge takes 400 ms. Sending the email takes 250 ms, and updating the sales report takes 80 ms.
+
+If the request performs every step: 20 + 400 + 250 + 80 = **750 ms**.
+
+If it only records the last two as jobs, which takes about 5 ms: 20 + 400 + 5 = **425 ms**.
+</WorkedExample>
+
+Besides being slower, the first version makes checkout depend on the email provider. If the provider is unavailable, an order that has already been paid for would appear to fail. With a background job, only the email is delayed.
+
+The load is also easier to control. The number of requests is determined by the customers, whereas the workers process the jobs at a rate that the team controls. A sudden increase in orders therefore produces a longer queue rather than an overloaded email provider.

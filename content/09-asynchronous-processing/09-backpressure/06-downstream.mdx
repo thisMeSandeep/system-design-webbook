@@ -1,0 +1,17 @@
+export const page = { id: "protecting-dependencies", title: "Protecting the systems behind the workers" };
+
+Workers can overload the systems that they call, particularly when they process an accumulated queue at full speed. Their rate should be limited to what these systems can support.
+
+<WorkedExample>
+Section 9.8 recommended 6 workers, which send 6 × 4 = 24 emails per second. Suppose the contract with the email provider permits 20 per second.
+
+The additional requests are answered with 429 and must be repeated, so the sixth worker provides no benefit.
+
+At 20 per second, the surplus is 20 − 8 = 12 per second, and the 9,000 emails need 9,000 ÷ 12 = 750 seconds, or **12.5 minutes** instead of 10.
+</WorkedExample>
+
+A limit for each worker is not sufficient if the number of workers changes. The token bucket from Section 3.7 can be shared through Redis, so that all workers together remain below 20 per second. When no token is available, a worker waits briefly before it requests the next message.
+
+Internal systems need the same consideration. An import that uses all the connections of the database slows down checkout, although the import itself has no urgency. Such work should have its own small connection pool, and it can reduce its rate when the response times of the database increase.
+
+If the limit of a dependency is lower than the arrival rate for a long time, no internal measure can solve the problem. The work must be reduced, for example by combining several notifications into one email, or a higher limit must be agreed.

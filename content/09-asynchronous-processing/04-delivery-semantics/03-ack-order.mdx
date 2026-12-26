@@ -1,0 +1,13 @@
+export const page = { id: "acknowledgement-order", title: "The position of the acknowledgement" };
+
+For the consumer, the semantics are determined by the order of two steps: performing the work and acknowledging the message.
+
+<Figure name="ack-order">The worker stops at the same moment in both cases, between its two steps.</Figure>
+
+If the worker acknowledges first, the broker removes the message before the work has been done. When the worker then stops, the email is never sent. This is **at-most-once** processing.
+
+If the worker acknowledges last, the message is still in the broker when the worker stops. It is delivered again, and the customer receives two emails. This is **at-least-once** processing.
+
+The two steps concern different systems, so no order avoids both problems. Reducing the time between them makes a failure at this point less likely, but does not exclude it.
+
+For streams, the same rule applies to the recorded offset. If the consumer records the position before it has processed the events, they may be lost. If it records the position afterwards, some events may be processed again. Some client libraries record the position automatically at regular intervals, independently of the state of the work. This setting should be examined, because it can lead to losses when events are processed in parallel in the background.

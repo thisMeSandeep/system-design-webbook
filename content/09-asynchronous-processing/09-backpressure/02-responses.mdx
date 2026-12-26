@@ -1,0 +1,18 @@
+export const page = { id: "backpressure-responses", title: "Responses to a full queue" };
+
+A queue should have a maximum size. When it is reached, the system must do one of four things with further work.
+
+| Response | Effect | Suitable for |
+|---|---|---|
+| The producer waits | The work is delayed at its source | Imports, exports, jobs that create other jobs |
+| New work is rejected | The producer receives an error and decides | Requests from customers |
+| Some work is discarded | Results are incomplete | Measurements, product views |
+| The capacity is increased | The limit is moved | Predictable growth |
+
+The first response is the purest form of backpressure, but requires a producer that can wait. An import program can pause reading for ten minutes without any harm. A customer who is placing an order cannot, so for customers the work must be rejected or accepted with a clear statement about the delay.
+
+Rejecting work is the load shedding from Section 8.9. It is a form of backpressure if the client reacts to it, for example by waiting for the time in the `Retry-After` header. A client that repeats the request immediately ignores the signal and increases the load.
+
+Increasing the capacity takes time and has its own limits, so it complements the other responses but does not replace them.
+
+A system without a defined response still has one. The queue grows until the memory or the disk is full, and then the broker or the process stops for all producers at once.

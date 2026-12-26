@@ -1,0 +1,14 @@
+export const page = { id: "second-delivery", title: "What happens on the second delivery" };
+
+The following figure shows the most common reason for a repetition. The worker has completed its transaction, but the broker does not receive the acknowledgement.
+
+<Figure name="consumer-dedupe">The acknowledgement is lost. The second delivery finds the identifier, so the revenue is not changed again.</Figure>
+
+The result depends on the moment at which a failure occurs.
+
+| The worker stops | Stored in the database | Next delivery |
+|---|---|---|
+| Before the commit | Nothing | Performs the work completely |
+| After the commit | Identifier and new revenue | Finds the identifier and acknowledges |
+
+The worker must acknowledge a repeated message, because its work is complete. If it returned an error instead, the broker would deliver the message again until the maximum number of attempts was reached.

@@ -1,0 +1,25 @@
+export const page = { id: "reviewing-job-retries", title: "Reviewing the failure policy" };
+
+The policy for each queue can be summarised in a few values. For Pantry's emails, they are:
+
+| Setting | Value | Reason |
+|---|---|---|
+| Attempts | 10 | Covers failures of up to about an hour |
+| Waits | 10 seconds to 1 hour, with jitter | The first five attempts fit into the target |
+| Expiry | 24 hours after creation | Later confirmations have little value |
+| Alert | More than 20 failed per hour | Above the usual number |
+| Retention | 14 days | Leaves time for an examination |
+
+<KeyIdea>
+A job should be repeated with increasing waits that take place in the broker, and set aside after a limited number of attempts. Someone must be responsible for the messages that have been set aside.
+</KeyIdea>
+
+<CommonMistakes>
+- Returning a failed message to the queue without a wait or a limit.
+- Creating a dead-letter queue without an alert or an owner.
+- Processing old messages again without checking whether the work is still wanted.
+</CommonMistakes>
+
+<Interview>
+After introducing a queue, describe what happens to a message that never succeeds, including the alert and how it is processed again.
+</Interview>

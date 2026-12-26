@@ -1,0 +1,23 @@
+export const page = { id: "consumer-groups-replay", title: "Groups, retention and replay" };
+
+## Consumer groups
+
+One process may be too slow for all the events of a stream. Several processes can therefore form a **consumer group**, within which the events are divided. Each event is processed by one member of the group, while other groups receive the same event independently. To make this division possible, the stream consists of several **partitions**, and each partition is assigned to one member at a time. Section 9.7 explains the consequences for the order of events.
+
+## Retention
+
+Events are deleted according to their age or the total size, and not because they have been read.
+
+<WorkedExample>
+Pantry records about five events for each order. At 1 KB each, 100,000 orders per day produce 100,000 × 5 × 1 KB = **500 MB per day**.
+
+With a retention period of 7 days and three copies, the stream occupies 0.5 × 7 × 3 = **10.5 GB**.
+</WorkedExample>
+
+A consumer that is stopped for longer than the retention period loses the events that have been deleted in the meantime.
+
+## Replay
+
+A consumer can set its position back and process earlier events again. If the sales report contained an error for three days, the team can correct the code and calculate those days once more. A new consumer can also begin with the oldest event that is still available. In a queue, this is not possible, because the processed messages no longer exist.
+
+Replay requires care if the consumer has external effects. Processing the events of three days again must not send the emails of three days again.

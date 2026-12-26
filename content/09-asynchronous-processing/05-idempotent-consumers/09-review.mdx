@@ -1,0 +1,13 @@
+export const page = { id: "reviewing-idempotent-consumers", title: "Selecting a method" };
+
+| Effect of the message | Method |
+|---|---|
+| Stores a final value | Usually none, but check for newer changes |
+| Changes the state of a row | Conditional update |
+| Creates a row | Unique constraint on a value from the message |
+| Changes a total or a counter | Identifier in the same transaction |
+| Calls an external system | Idempotency key sent to that system |
+
+A consumer with several effects needs protection for each of them. If a message both changes the report and sends an email, a failure between the two leads to a repetition of the first. It is usually better to use one consumer for each effect, so that each can be repeated independently.
+
+The effects should also be ordered by their consequences. If one consumer must both store a result and call an external system, it should store the intention first, so that an interrupted attempt remains visible in the database.

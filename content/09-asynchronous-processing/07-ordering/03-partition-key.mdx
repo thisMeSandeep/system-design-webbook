@@ -1,0 +1,13 @@
+export const page = { id: "ordering-by-key", title: "Ordering within a partition" };
+
+Streams, and some queues, use partitions to provide this limited order. The producer assigns a key to each message, such as the order ID, and a hash of the key determines the partition. All messages with the same key are stored in the same partition in the order in which they arrive, and each partition is read by one consumer of a group.
+
+<Figure name="ordering-partitions">All events of order 8812 are in partition 1, and are therefore processed one after another by the same worker.</Figure>
+
+The events of different orders are still processed in parallel. The guarantee depends on several conditions:
+
+- The producer must send the messages of one key in the correct order. If two instances handle the same order, the database can provide the order through a sequence number.
+- The consumer must complete each message before it begins the next one with the same key. Processing the messages of a partition in parallel removes the guarantee.
+- The number of partitions must not change while messages are in progress. With more partitions, a key may be assigned to a different one, and its new messages may be processed before the older ones.
+
+The last point resembles the problem with `hash mod N` in Section 5.4. Streams are often created with spare partitions for this reason.

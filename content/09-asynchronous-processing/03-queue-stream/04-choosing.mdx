@@ -1,0 +1,20 @@
+export const page = { id: "choosing-queue-stream", title: "Choosing for Pantry" };
+
+Pantry's background work consists mainly of tasks: sending emails, resizing images and creating exports. Each task is performed once by one worker, and a failed one should not delay the others. These are the characteristics of a queue.
+
+Two parts of Pantry need to react to a paid order, namely the emails and the sales report. This alone does not require a stream. Many brokers can copy one message to several queues, which is called **publish/subscribe** or **fan-out**. The service publishes `OrderPaid` once, and each part receives it in its own queue with its own workers and retries.
+
+At 6 orders per second, the throughput is also far below the level at which a stream would be needed. Kafka can process hundreds of thousands of events per second, but operating it requires knowledge of partitions, consumer groups and retention. Pantry therefore uses a queue with fan-out.
+
+The decision should be reviewed if one of the following requirements appears:
+
+- Events must be processed again after an error has been corrected.
+- Many teams need the same events, including teams that are not yet known.
+- The volume is very large, such as recording every click.
+- Changes to the same item must be processed in order at a high rate.
+
+<CommonMistakes>
+- Selecting a stream for ordinary tasks because it supports a higher throughput.
+- Letting two different applications read from one queue, so that each receives only some of the messages.
+- Treating a stream as a permanent database without considering its retention period.
+</CommonMistakes>

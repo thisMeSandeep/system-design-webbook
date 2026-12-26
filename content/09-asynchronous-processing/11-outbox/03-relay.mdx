@@ -1,0 +1,29 @@
+export const page = { id: "outbox-relay", title: "The relay" };
+
+The relay is a small worker that repeatedly selects the unsent rows, sends them and records the success.
+
+```js
+async function relayOnce() {
+  return db.transaction(async (tx) => {
+    const { rows } = await tx.query(`
+      SELECT id, message_id, type, payload FROM outbox
+      WHERE sent_at IS NULL AND available_at <= now()
+      ORDER BY id LIMIT 100
+      FOR UPDATE SKIP LOCKED`);
+    if (rows.length === 0) return 0;
+
+    // waits until the broker has confirmed all messages
+    await broker.publishAll(rows, { timeoutMs: 2000 });
+    await tx.query(
+      "UPDATE outbox SET sent_at = now() WHERE id = ANY($1)",
+      [rows.map((row) => row.id)]);
+    return rows.length;
+  });
+}
+```
+
+If the function returns 100, it is called again immediately. Otherwise, the relay waits for one second. The column `available_at` permits a delay, such as the five seconds before the second deletion of a cache entry.
+
+The transaction remains open during a network call, which Section 4.8 advised against. It is acceptable here, because the call has a short timeout and only the relay uses the locked rows.
+
+If the relay stops after publishing and before the commit, the same messages are sent again. The consumers must therefore recognise the `message_id`, as Section 9.5 described.

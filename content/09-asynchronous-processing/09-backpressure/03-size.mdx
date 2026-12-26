@@ -1,0 +1,19 @@
+export const page = { id: "queue-size-limits", title: "Choosing the maximum size" };
+
+A larger queue is not necessarily better. It increases the time that each message waits, and work that waits too long may have lost its value when it is finally processed. The maximum should therefore be derived from the permitted delay.
+
+`maximum size = processing rate × permitted delay`
+
+<WorkedExample>
+Pantry's email workers process 12 emails per second, and an email should be sent within 5 minutes.
+
+12 × 300 = **3,600 emails**.
+
+When more are waiting, new emails will miss the target even if no further problem occurs.
+</WorkedExample>
+
+What happens at this point depends on the work. Pantry does not discard the emails of paid orders, because a late confirmation is better than none. The value of 3,600 is therefore used for an alert and for starting additional workers, while the storage of the broker is sufficient for several days.
+
+For a queue of requests in front of a service, the result is different. If customers wait for at most 2 seconds and the service processes 200 requests per second, a queue longer than 400 contains requests whose customers have already left. Further requests should be rejected immediately.
+
+The two cases show that the maximum must be a deliberate decision. Many libraries create queues without a limit by default, including those that are used inside a process for tasks or log messages.

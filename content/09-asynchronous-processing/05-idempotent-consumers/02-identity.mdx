@@ -1,0 +1,14 @@
+export const page = { id: "message-identity", title: "Identifying a message" };
+
+To recognise a repetition, the consumer needs an identifier that is the same for every copy of the message and different for every other message. The ID assigned by the broker does not satisfy the first condition, because a message that the producer sent twice has two of them.
+
+The producer should therefore include its own identifier. There are two good sources for it.
+
+- **A value derived from the operation**, such as `order-8812-paid`. Every attempt to announce the payment of this order produces the same value, even if two different processes do so.
+- **A random value stored with the data**, such as a UUID that is written to the database together with the order event and is then used for every attempt to send it.
+
+A random value that is generated immediately before sending is unsuitable, because the second attempt would receive a new one. Section 3.6 described the same error for idempotency keys.
+
+The derived value must include everything that distinguishes intended repetitions. If an order can be partly refunded several times, `order-8812-refund` would cause the second legitimate refund to be ignored. The number of the refund must be part of the identifier, for example `order-8812-refund-2`.
+
+The content of the message is also not a reliable identifier. Two customers can place identical orders, and two copies of the same event can differ in a field such as the time of sending.

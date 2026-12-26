@@ -1,0 +1,7 @@
+export const page = { id: "asynchronous-processing" };
+export const chapter = {
+  title: "Asynchronous processing",
+  question: "What work can happen after the response?",
+};
+
+Several earlier designs relied on work that continues after the customer has received a response. Confirmation emails are sent through a queue, unresolved charges are repeated in the background, and outdated cache entries are deleted a second time. This chapter explains how such work is stored, delivered and repeated, and how to ensure that it is neither lost nor performed twice with harmful results.

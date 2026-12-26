@@ -1,0 +1,15 @@
+export const page = { id: "scheduled-jobs-twice", title: "The risk of running twice" };
+
+If each of the 31 service instances contains the schedule for the nightly report, the report is created 31 times. The schedule must therefore be evaluated by a single component, such as the scheduler of the platform, or each run must be claimed by one instance.
+
+A unique constraint is sufficient for the second method. Every instance attempts to insert a row for the run, and only one succeeds.
+
+<Figure name="schedule-claim">Both instances reach the scheduled time, but only one can insert the row for this run.</Figure>
+
+```sql
+INSERT INTO job_runs (job, scheduled_for, state)
+VALUES ('sales-report', '2026-12-27 02:00:00+00', 'running')
+ON CONFLICT (job, scheduled_for) DO NOTHING;
+```
+
+The value of `scheduled_for` is the planned time and not the current one. The clocks of the instances differ slightly, so the current time would produce several different rows.

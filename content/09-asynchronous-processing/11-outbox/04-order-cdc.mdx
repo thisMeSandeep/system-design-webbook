@@ -1,0 +1,20 @@
+export const page = { id: "outbox-order-cdc", title: "Order and an alternative to polling" };
+
+## The order of the messages
+
+Rows with a smaller ID are sent first, but this order is not reliable. Section 5.7 explained that a transaction with a smaller number may be committed later than one with a larger number. A relay that remembers only the highest ID it has sent would skip such a row permanently. Selecting by `sent_at IS NULL` avoids this loss, although the late message is sent after the other one.
+
+Several relays that use `SKIP LOCKED` can also send messages in a different order. If the order of events matters, a single relay should be active, and each event should contain the version of the order, so that consumers can detect an outdated one.
+
+## Reading the log of the database
+
+Instead of querying the table, the relay can read the write-ahead log. This is the change data capture mentioned in Section 6.6, and Debezium is a common tool for it.
+
+| | Querying the table | Change data capture |
+|---|---|---|
+| Delay | Up to the polling interval | Usually well below a second |
+| Load on the database | Regular queries | Reading the log |
+| Order | Approximate | Order of the commits |
+| Operation | A small worker | An additional system |
+
+In PostgreSQL, the log is kept until the reader has processed it. If the reader stops for a long time, the log can fill the disk of the primary, so its position must be monitored. For Pantry, a query every second is sufficient and much easier to operate.

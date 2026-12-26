@@ -1,0 +1,10 @@
+export const page = { id: "message-ordering" };
+export const concept = { title: "Ordering and partitioning", depth: "D2" };
+
+A queue may return its messages in the order in which they were added, but this does not mean that they are processed in this order. As soon as several workers are active, their work overlaps.
+
+<Figure name="ordering-lost">The first message is delivered first, but its worker is slower, so the second one is completed before it.</Figure>
+
+Suppose an order is marked as packed and, a few seconds later, as shipped. Worker 1 receives the first event, but is delayed by a slow query. Worker 2 receives the second event and completes it immediately. When worker 1 finishes, a consumer that simply stores the latest value sets the order back to `packed`.
+
+Retries have the same effect, even with a single worker. If the first message fails and is attempted again after 10 seconds, the second one is processed in the meantime.

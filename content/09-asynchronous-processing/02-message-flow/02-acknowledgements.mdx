@@ -1,0 +1,12 @@
+export const page = { id: "message-acknowledgements", title: "Acknowledgements" };
+
+A broker cannot determine from the delivery alone whether the work was completed, because the worker may stop after it has received the message. The consumer therefore sends an **acknowledgement** when it has finished, and the broker removes the message only then.
+
+<Figure name="ack-redelivery">Worker 1 stops before it acknowledges the message, so the broker delivers it to worker 2.</Figure>
+
+While a worker processes a message, the broker keeps it but does not deliver it to others. Brokers use two methods to detect that a worker has failed.
+
+- **By time.** In Amazon SQS, a delivered message is hidden for a certain period, called the **visibility timeout**. If it has not been deleted by then, it becomes available again.
+- **By connection.** RabbitMQ delivers the message again when the connection to the consumer closes.
+
+A worker can also reject a message explicitly, for example because the email provider is unavailable. The broker then delivers it again or moves it to another queue, as Section 9.6 describes.

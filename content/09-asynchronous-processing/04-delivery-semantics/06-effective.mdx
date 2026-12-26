@@ -1,0 +1,18 @@
+export const page = { id: "effectively-once", title: "Combining repetition and idempotency" };
+
+Although the delivery cannot be limited to once, the effect can. If every message is delivered at least once and the consumer ignores repetitions, the result is the same as if each message had been processed exactly once. This is sometimes called **effectively-once** processing.
+
+The responsibilities are divided as follows:
+
+1. The producer repeats the message until the broker confirms it.
+2. The broker stores the message durably until the consumer acknowledges it.
+3. The consumer acknowledges the message after the work is complete.
+4. The consumer recognises a message that it has already processed, and only acknowledges it.
+
+The first three steps prevent losses, and the fourth prevents repeated effects. If any of the first three is missing, the fourth cannot recover the message.
+
+This is the same combination that Section 3.6 used for orders. The browser repeats the request with an idempotency key, and the service returns the stored result. A message ID has the same function as that key.
+
+<KeyIdea>
+Without additional measures, a system must choose between possible losses and possible duplicates. For important work, choose duplicates and make the consumer idempotent.
+</KeyIdea>

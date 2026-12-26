@@ -1,0 +1,23 @@
+export const page = { id: "ordering-throughput", title: "The cost for the throughput" };
+
+An order requires that some messages wait for others, which limits the parallel work.
+
+<WorkedExample>
+Sending an email takes 0.25 seconds, and Pantry needs 8 per second at the peak.
+
+With a complete order of all messages, only one can be processed at a time: 1 ÷ 0.25 = **4 per second**, which is not sufficient.
+
+With 12 partitions, 12 messages can be processed at the same time: 12 ÷ 0.25 = **48 per second**.
+</WorkedExample>
+
+The number of partitions is the upper limit for the number of active consumers in a group. A thirteenth worker would receive no messages.
+
+## Uneven keys
+
+As in Section 5.5, one key can receive a large part of the traffic. If the events are divided by product instead of by order, a popular product during a sale may exceed the capacity of its consumer, while the others are idle. More partitions do not help, because one key always belongs to a single partition.
+
+## Failed messages
+
+If a message fails, the later ones with the same key must wait for it in order to preserve the sequence. In a stream, the entire partition waits. With the schedule from Section 9.6, one failing message could delay a twelfth of all customers for 85 minutes.
+
+The consumer must therefore choose between the order and the progress. It can make a few short attempts, then set the message aside and continue, provided that the later messages do not depend on it. If they do, the consumer must also set aside all further messages with that key.

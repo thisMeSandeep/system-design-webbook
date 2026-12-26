@@ -1,0 +1,16 @@
+export const page = { id: "comparing-queue-stream", title: "Comparing the two" };
+
+| | Queue | Event stream |
+|---|---|---|
+| After processing | The message is removed | The event remains until its retention ends |
+| Confirmation | For each message | A position in each partition |
+| Several independent readers | A separate queue for each | One stream for all |
+| Adding capacity | Start another worker | At most one consumer per partition in a group |
+| Order | Usually not guaranteed with several workers | Guaranteed within a partition |
+| One message that fails | Can be set aside, others continue | Blocks its partition unless the code handles it |
+| Delayed delivery | Often supported | Usually not supported |
+| Typical products | RabbitMQ, Amazon SQS | Kafka, Amazon Kinesis |
+
+The row about failing messages is often overlooked. In a queue, one unsuccessful job does not affect the next. In a stream, the position can only move forward, so the consumer must decide whether to wait, or to store the event elsewhere and continue.
+
+The distinction between products is becoming less strict. RabbitMQ offers streams in addition to queues, and recent versions of Kafka can distribute individual messages among consumers in the manner of a queue. The model that the work requires should be determined first, and then the product that supports it.

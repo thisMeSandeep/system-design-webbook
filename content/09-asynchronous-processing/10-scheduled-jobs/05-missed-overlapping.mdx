@@ -1,0 +1,13 @@
+export const page = { id: "missed-overlapping-runs", title: "Missed and overlapping runs" };
+
+## Missed runs
+
+If the scheduler is not running at 02:00, the run does not take place, and usually no error is reported. The job should therefore not assume that the previous run was successful. A report job that processes "yesterday" leaves a gap after a missed night. A job that processes every day since the last completed one closes the gap automatically.
+
+## Overlapping runs
+
+A job that runs every minute may sometimes need longer than a minute. The next run then starts while the previous one is active, both compete for the same resources, and each becomes slower. The usual solution is to omit a run if the previous one has not ended. If this occurs regularly, the interval is too short or the job too slow.
+
+## Time zones
+
+A schedule should be defined in UTC unless it depends on the local time of the users. In regions with daylight saving time, one hour does not exist on one day of the year and occurs twice on another. A job at 02:30 local time may then be omitted or executed twice. The report must also define which time zone determines the beginning of a day, since this affects which orders it contains.

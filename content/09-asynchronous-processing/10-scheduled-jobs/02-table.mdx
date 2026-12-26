@@ -1,0 +1,27 @@
+export const page = { id: "delayed-jobs-table", title: "Delayed work in the database" };
+
+Pantry does not need a separate message for each reservation, because the orders table already contains the necessary information. A job that runs every minute selects the orders that have expired.
+
+```sql
+BEGIN;
+
+SELECT id FROM orders
+WHERE state = 'pending' AND created_at < now() - interval '15 minutes'
+  AND charge_started_at IS NULL
+ORDER BY created_at
+LIMIT 100
+FOR UPDATE SKIP LOCKED;
+
+-- For each order: return its items to the stock.
+UPDATE orders SET state = 'cancelled' WHERE id = ANY($1);
+
+COMMIT;
+```
+
+The column `charge_started_at` is set immediately before the first charge is requested. As Section 8.6 explained, an order whose charge has an unknown result must keep its reservation, and is handled by the job that repeats the charge.
+
+The state is evaluated when the job is executed, and not when the order was placed. An order that has been paid in the meantime is no longer pending and is not selected. A delayed message must perform the same check, since it was created before the outcome was known.
+
+The lock on the selected rows prevents two workers from releasing the same reservation. The service must also use a conditional update when it begins the charge, so that it cannot charge for an order that has just been cancelled.
+
+The method is suitable as long as a delay of up to a minute is acceptable.

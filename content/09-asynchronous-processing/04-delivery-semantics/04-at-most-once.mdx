@@ -1,0 +1,21 @@
+export const page = { id: "at-most-once", title: "When losses are acceptable" };
+
+At-most-once processing is appropriate when a single message has little value, or when an outdated message is worse than none.
+
+- **Views of a product.** If one of several thousand views is not counted, the ranking of popular products does not change noticeably.
+- **Measurements.** A server reports its processor load every 10 seconds, and the next value replaces the one that was lost.
+- **Live positions.** The position of a delivery vehicle from two minutes ago has no use once a newer one exists.
+
+In these cases, the producer can also omit the confirmation from the broker, which reduces the latency and increases the throughput.
+
+The decision should be made deliberately and documented. A common error is that a system loses messages without anyone having chosen this behaviour, for example because a library acknowledges messages automatically when they are received.
+
+<WorkedExample>
+Pantry processes 200,000 email jobs per day. Suppose that one in 10,000 is affected by a failure between the two steps, which gives **20 per day**.
+
+With at-most-once processing, 20 customers per day receive no email, and some of them contact the support team.
+
+With at-least-once processing, 20 customers receive the email twice, which most of them ignore.
+</WorkedExample>
+
+For the emails, the second result is clearly preferable. For a refund, neither is acceptable, so at-least-once processing must be combined with a protection against duplicates.

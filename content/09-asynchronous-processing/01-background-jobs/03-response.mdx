@@ -1,0 +1,27 @@
+export const page = { id: "accepted-or-completed", title: "What the response may promise" };
+
+A response that is sent before the work is finished can state only that the work has been accepted. The service should therefore return a response of this type only after the job has been stored in a place that survives the failure of the instance.
+
+Consider a handler that starts the work in its own memory and responds immediately:
+
+```js
+app.post("/exports", (req, res) => {
+  createExport(req.body); // continues in the memory of this instance
+  res.status(202).end();
+});
+```
+
+If the instance is stopped during a deployment, the export disappears, and no component has a record that it was requested. An error in `createExport` also cannot reach the client. The correct version stores the request first:
+
+```js
+app.post("/exports", async (req, res) => {
+  const { year } = req.body;
+  const id = await db.insertExport({ state: "waiting", year });
+  await queue.send("exports", { exportId: id });
+  res.status(202).location(`/exports/${id}`).end();
+});
+```
+
+The client can then request `/exports/71` to learn the state, as Section 3.2 described. The states `waiting`, `running`, `completed` and `failed` are usually sufficient.
+
+One weakness remains. If the instance stops between the two `await` statements, the export is stored but no job exists for it. Section 9.11 explains how to close this gap.

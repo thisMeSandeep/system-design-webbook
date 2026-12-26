@@ -1,0 +1,23 @@
+export const page = { id: "choosing-delivery", title: "Choosing and testing the semantics" };
+
+The choice should be made separately for each type of message.
+
+| Message in Pantry | Semantics | Protection against duplicates |
+|---|---|---|
+| Product view | At-most-once | None needed |
+| Order email | At-least-once | Key sent to the email provider |
+| Sales report | At-least-once | Stored message ID |
+| Deletion of a cache entry | At-least-once | None needed, as deletion is idempotent |
+| Repetition of a charge | At-least-once | Idempotency key of the payment provider |
+
+The behaviour can be verified by stopping the worker deliberately at each point: before the work, between the work and the acknowledgement, and after the acknowledgement. A test should also deliver the same message twice and compare the result with that of a single delivery.
+
+<CommonMistakes>
+- Relying on the words "exactly-once" in the description of a product without examining which steps they include.
+- Accepting the automatic acknowledgement of a library without checking when it is sent.
+- Concluding from the absence of duplicates during tests that they cannot occur.
+</CommonMistakes>
+
+<Interview>
+State the semantics that you have chosen and the failure that they permit. "At-least-once delivery with idempotent consumers" is a sound answer if you can also explain how the consumer recognises a duplicate.
+</Interview>

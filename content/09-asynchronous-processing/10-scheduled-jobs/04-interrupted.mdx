@@ -1,0 +1,20 @@
+export const page = { id: "interrupted-scheduled-runs", title: "Interrupted runs" };
+
+The unique row does not provide complete protection. If the successful instance stops during the work, the run remains in the state `running`, and another instance must take it over after a certain time. It cannot determine with certainty whether the first one has stopped or is only slow. Both may then be active at the same time, which Section 10.6 discusses for locks in general.
+
+Platform schedulers have the same limitation. The documentation of Kubernetes, for example, states that a scheduled job may occasionally be started twice or not at all. The work itself must therefore be idempotent.
+
+For the sales report, this can be achieved by calculating the complete values of a day and replacing the existing row:
+
+```sql
+INSERT INTO daily_reports (day, orders, revenue)
+SELECT DATE '2026-12-26', count(*), coalesce(sum(total), 0)
+FROM orders
+WHERE state NOT IN ('pending', 'cancelled')
+  AND created_at >= '2026-12-26 00:00+00'
+  AND created_at < '2026-12-27 00:00+00'
+ON CONFLICT (day) DO UPDATE
+SET orders = excluded.orders, revenue = excluded.revenue;
+```
+
+A second run produces the same row again, so it only wastes some resources. If the job added the orders to an existing total instead, a second run would double the revenue.

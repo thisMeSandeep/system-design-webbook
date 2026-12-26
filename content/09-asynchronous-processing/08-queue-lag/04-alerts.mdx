@@ -1,0 +1,23 @@
+export const page = { id: "queue-lag-alerts", title: "Recognising problems early" };
+
+An alert on the lag should be derived from the target of the work. For Pantry's emails, the team is notified when the oldest message is older than 3 minutes, which leaves some time before the target of 5 minutes is exceeded.
+
+The lag alone does not indicate the cause. Together with the two rates, however, it usually points in the right direction.
+
+| Arrival rate | Processing rate | Probable cause |
+|---|---|---|
+| Higher than usual | Normal | More orders, or a producer that sends duplicates |
+| Normal | Lower than usual | A slow dependency or fewer workers |
+| Normal | Zero | The workers have stopped or cannot connect |
+| Normal | Normal, but many errors | Messages are repeated again and again |
+
+An empty queue is not always a good sign. If the producer has stopped sending messages because of a defect, the lag is zero and all alerts remain silent. The number of emails sent should therefore be compared with the number of paid orders.
+
+For streams, the lag must be examined for each partition. The average can appear normal although one partition with a failing message has not advanced for an hour.
+
+<CommonMistakes>
+- Setting an alert on the number of messages without relating it to the processing rate.
+- Planning workers for the average load, without capacity for recovery.
+- Adding workers when the bottleneck is a dependency.
+- Interpreting an empty queue as proof that all work has been done.
+</CommonMistakes>

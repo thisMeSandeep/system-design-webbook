@@ -1,0 +1,15 @@
+export const page = { id: "transactional-outbox" };
+export const concept = { title: "Transactional outbox", depth: "D2" };
+
+When an order is paid, the service must change the database and send a message to the broker. These are two systems, and no transaction includes both. This is known as the **dual-write problem**.
+
+<Figure name="dual-write">The service stops between the two writes. The order is paid, but no message exists.</Figure>
+
+| Sequence | If the service stops between the steps |
+|---|---|
+| Commit first, then send | The order is paid, but no email is sent |
+| Send first, then commit | The email confirms a payment that the database has not recorded |
+
+Sending the message inside the transaction, before the commit, does not solve the problem. The commit can still fail after the broker has accepted the message. A worker may also receive the message before the commit is complete, and read the old state of the order.
+
+Repeating the second step after an error covers a short failure of the broker, but not the termination of the process, because the knowledge that a message must be sent exists only in its memory. The affected orders show no error, and are often discovered only when a customer asks why no confirmation has arrived.

@@ -1,0 +1,19 @@
+export const page = { id: "choosing-background-work", title: "Which work to move" };
+
+The main question is whether the response would be incorrect or misleading without the result. If it would, the work belongs in the request. Otherwise, it can usually be performed afterwards.
+
+| Work in Pantry | Where | Reason |
+|---|---|---|
+| Reserve the stock | Request | The order must not be accepted without it |
+| Charge the card | Request | The customer needs to know the result |
+| Repeat a charge with an unknown result | Job | It may take longer than the customer waits |
+| Send the confirmation email | Job | It may arrive several minutes later |
+| Update the sales report | Job | Staff accept a short delay |
+| Create smaller versions of an uploaded image | Job | It needs much processor time |
+| Export all orders of a year | Job | It takes several minutes |
+
+Work that is slow is not automatically suitable for a job. A product search that takes 2 seconds should be improved with an index, because the customer cannot use the page without its results. Moving it to a worker would only add the time for passing the job and collecting the result.
+
+Very short work is also a poor candidate. Recording a job requires a write to another system, and the worker must read, perform and confirm it. If the work itself is an update of one row that takes 2 milliseconds, performing it directly is simpler and usually faster.
+
+A job is most useful when the work depends on an external system, uses many resources, or must be repeated until it succeeds.

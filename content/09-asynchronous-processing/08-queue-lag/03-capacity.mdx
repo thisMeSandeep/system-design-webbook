@@ -1,0 +1,17 @@
+export const page = { id: "sizing-consumers", title: "Determining the number of workers" };
+
+The number of workers can be derived from the time within which the system should recover.
+
+<WorkedExample>
+The 9,000 waiting emails should be sent within 10 minutes: 9,000 ÷ 600 = 15 per second.
+
+Together with the new emails, 15 + 8 = 23 per second are required.
+
+Each worker sends 1 ÷ 0.25 = 4 per second, so 23 ÷ 4 = 5.75, or **6 workers** are needed.
+</WorkedExample>
+
+Operating six workers permanently would leave them at a third of their capacity during the peak, and lower at other times. For small processes, this may be acceptable. Alternatively, autoscaling can start additional workers when the lag increases.
+
+For workers, the processor load is a poor signal for autoscaling, because a worker that waits for a slow provider uses almost no processor time. The age of the oldest message, or the number of messages for each worker, is more suitable.
+
+Additional workers help only if the workers themselves are the limit. If the database or an external provider is the bottleneck, more workers increase the load on it and may make every job slower. In a stream, the number of partitions is a further limit. The duration of the individual steps of a job should therefore be measured before workers are added.

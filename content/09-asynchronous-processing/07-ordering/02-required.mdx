@@ -1,0 +1,15 @@
+export const page = { id: "required-ordering", title: "Which messages need an order" };
+
+Several service instances also send messages concurrently. Two events that occur on different instances within a few milliseconds have no reliable order, because the clocks of the instances differ slightly and either message may reach the broker first. A complete order of all messages would therefore not describe the real sequence of events any better.
+
+Fortunately, it is rarely needed. The important question is which messages depend on one another.
+
+| Messages in Pantry | Order required? |
+|---|---|
+| Confirmation emails of different customers | No |
+| Two images of a product | No |
+| `OrderPaid`, `OrderPacked` and `OrderShipped` of one order | Yes, among these three |
+| The same events of two different orders | No |
+| Two price changes of one product | Yes, the newer price must remain |
+
+In most systems, an order is required only among the messages that concern the same item. This is much less expensive than a complete order, because the messages of different items can still be processed at the same time.

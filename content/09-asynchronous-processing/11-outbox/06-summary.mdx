@@ -1,0 +1,16 @@
+export const page = { id: "chapter-9-summary", title: "Chapter summary" };
+
+Asynchronous processing separates the acceptance of work from its execution. The request changes the database and records a message in the same transaction. The relay sends the message to the broker, which stores it until a worker has acknowledged it. Each of these steps may be repeated after a failure, so messages are not lost but can arrive more than once, and idempotent consumers prevent repeated effects.
+
+Failed messages are attempted again with increasing waits, and are set aside after the last attempt. The age of the oldest message shows whether the workers have sufficient capacity, and limits prevent a queue from growing without control.
+
+For Pantry, checkout now depends only on the database and the payment provider. Emails and reports may be delayed by a failure, but are completed afterwards.
+
+This delay also means that different parts of the system temporarily show different states. A paid order may not yet be included in the sales report. Chapter 10 examines when such differences are acceptable, and how several machines can agree when they are not.
+
+<TryIt>
+1. A queue contains 24,000 messages. New ones arrive at 30 per second, and the workers process 50 per second. Calculate the time until the queue is empty. The result should be 20 minutes.
+2. A job takes 2 seconds, and 15 jobs arrive per second. Calculate the number of workers for a utilisation of 75%. The result should be 40.
+3. The first wait is 5 seconds and is doubled each time. Calculate the total wait for 8 attempts without jitter. The result should be 635 seconds.
+4. For a consumer that you work on, determine what happens if it stops after the work and before the acknowledgement.
+</TryIt>

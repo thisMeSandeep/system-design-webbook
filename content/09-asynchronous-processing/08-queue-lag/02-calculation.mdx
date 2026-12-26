@@ -1,0 +1,17 @@
+export const page = { id: "queue-lag-calculation", title: "Calculating the recovery" };
+
+The time to recover is often underestimated, because new messages continue to arrive while the old ones are processed.
+
+`recovery time = waiting messages ÷ (processing rate − arrival rate)`
+
+<WorkedExample>
+Emails arrive at 8 per second. The email provider becomes slow and needs 1 second for each email instead of 0.25. The three workers then process only 3 per second.
+
+The queue grows by 8 − 3 = 5 per second. After 30 minutes, 5 × 1,800 = **9,000 emails** are waiting.
+
+The provider returns to its normal speed, and the workers process 12 per second again. The surplus is 12 − 8 = 4 per second, so the recovery takes 9,000 ÷ 4 = 2,250 seconds, or about **38 minutes**.
+</WorkedExample>
+
+The recovery takes longer than the disturbance itself. An email that is added when 9,000 others are waiting is sent after 9,000 ÷ 12 = 750 seconds, or 12.5 minutes, which exceeds the target of 5 minutes.
+
+The calculation also shows the importance of spare capacity. If the workers could process only 9 per second, the surplus would be 1 per second and the recovery would take **2.5 hours**. A group of workers that is exactly sufficient for the normal load can never recover from a delay.

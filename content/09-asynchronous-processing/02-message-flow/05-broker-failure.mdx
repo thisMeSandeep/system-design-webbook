@@ -1,0 +1,16 @@
+export const page = { id: "broker-reliability", title: "When the broker fails" };
+
+The broker now stores work that exists nowhere else, so it must be as durable as the importance of that work requires. Messages should be written to disk and copied to other machines before they are confirmed. In some brokers this is the default, whereas in others both the queue and the individual messages must be configured accordingly. A queue in Redis is subject to the limits from Section 6.12, and may lose the most recent messages during a failover.
+
+The producer should wait until the broker confirms that it has stored a message. In RabbitMQ, this feature is called publisher confirms and must be enabled. Without it, a message that is lost on the way to the broker causes no error in the producer.
+
+The producer must also handle a broker that does not respond. During checkout, the payment has already succeeded when the email job is created, so an error from the broker must not cancel the order. It is also not acceptable to ignore the error, because the email would never be sent. Section 9.11 resolves this by recording the job in the database first.
+
+A managed service performs the replication and the failover, which is a strong reason to use one if the team has no experience in operating a broker. For a small system, a table in the existing database may be sufficient. Its workers can select jobs with `FOR UPDATE SKIP LOCKED`, and no additional component is needed.
+
+<CommonMistakes>
+- Acknowledging a message when it is received instead of when the work is complete.
+- Setting a visibility timeout that is shorter than the longest normal job.
+- Sending messages without waiting for the confirmation of the broker.
+- Assuming that messages are stored on disk without checking the configuration.
+</CommonMistakes>

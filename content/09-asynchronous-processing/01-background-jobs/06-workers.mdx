@@ -1,0 +1,19 @@
+export const page = { id: "running-workers", title: "Running the workers" };
+
+A worker is a process that repeatedly receives a job, performs it and confirms that it is complete. It can use the same code base as the service, but it should normally run as a separate process.
+
+There are three reasons for the separation. Jobs that use much processor time do not delay customer requests. The number of workers can be changed independently of the number of service instances. A defect that causes the worker to crash also does not interrupt the store.
+
+The number of workers can be estimated with Little's law from Section 1.4.
+
+<WorkedExample>
+Pantry sends one email when an order is paid and another when it is shipped, or 200,000 per day. At the peak, this is about 8 emails per second. Sending one takes 0.25 seconds.
+
+8 × 0.25 = **2 emails** are being sent at any time on average.
+
+Three workers that each send one email at a time can process 3 ÷ 0.25 = **12 per second**, so their utilisation at the peak is 8 ÷ 12 ≈ **67%**.
+</WorkedExample>
+
+Sending an email consists mainly of waiting for the provider, so one worker could also send several at the same time. For work that uses the processor continuously, such as resizing images, the number of parallel jobs should not exceed the number of processor cores.
+
+Workers need the protection described in Chapter 8 as well. Every external call requires a timeout, and a worker must complete or return its current job when it receives `SIGTERM`.

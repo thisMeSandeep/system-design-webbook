@@ -1,0 +1,13 @@
+export const page = { id: "reviewing-backpressure", title: "Examining a design for missing limits" };
+
+A design can be examined by following the work from its source to its final destination. For each place where work can wait, three questions should be answered: how large it can become, what happens when it is full, and how the previous component learns about it.
+
+| Place in Pantry | Limit | When it is reached |
+|---|---|---|
+| Requests in one instance | 20 in progress | 503 with `Retry-After` |
+| Database connection pool | 10 connections, 1 second of waiting | The operation fails |
+| Email queue | Alert at 3,600 messages | More workers, up to the provider's limit |
+| Export queue | 50 exports | The page asks staff to try again later |
+| Product import | 10,000 waiting products | Reading is paused |
+
+The table also shows which limits belong together. If the number of email workers is increased, the limit of the provider must be considered, and if the number of service instances is increased, the total number of database connections grows as well.

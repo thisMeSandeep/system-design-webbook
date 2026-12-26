@@ -1,0 +1,14 @@
+export const page = { id: "reprocessing-messages", title: "Processing messages again" };
+
+After the cause has been corrected, the messages can be returned to the normal queue. This operation is often called a **redrive**. It should be available as a tested command, because it is needed during an incident, when improvised scripts are particularly risky.
+
+Several points must be considered before it is executed.
+
+1. **Is the cause really corrected?** Return a few messages first, and observe the result.
+2. **Is the work still wanted?** A confirmation for an order that was delivered yesterday may confuse the customer. The expiry time of the job answers this question automatically.
+3. **Could the work have been performed already?** An attempt that ended with a timeout may have succeeded. The consumer must therefore still recognise the identifier of the message.
+4. **Can the system support the additional load?** Returning 45,000 messages at once would delay the current ones. They should be added at a limited rate or processed by a separate group of workers.
+
+The state may also have changed in the meantime. A message that was sent three days ago can be processed after later messages about the same order. The checks from Section 9.5 for outdated messages are therefore particularly important here.
+
+The number of attempts must be reset when a message is returned. Otherwise, it would be moved to the dead-letter queue again after the first error.

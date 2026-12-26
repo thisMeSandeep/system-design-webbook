@@ -1,0 +1,24 @@
+export const page = { id: "verifying-backpressure", title: "Verifying the limits" };
+
+Limits are reached only under unusual conditions, so they must be tested deliberately. A suitable test slows the consumer artificially, for example by adding one second to each database operation, while the producer continues at its normal rate. The following questions should then be answered:
+
+- Does the memory of each process remain constant?
+- Does the queue stop growing at its limit?
+- Does the producer slow down, or receive a clear error?
+- Do other parts of the system, such as checkout, remain unaffected?
+- Does the system return to normal after the consumer has recovered?
+
+<KeyIdea>
+Every queue needs a limit and a defined response when the limit is reached. The limit follows from the time that the work may wait, and the signal must reach a component that can reduce the work.
+</KeyIdea>
+
+<CommonMistakes>
+- Regarding a queue as a solution for a permanent lack of capacity.
+- Starting an operation for every item of a large list at the same time.
+- Limiting each worker separately, so that the total increases with their number.
+- Rejecting work without telling the client when to try again.
+</CommonMistakes>
+
+<Interview>
+When you add a queue, explain what happens if the consumers remain slower than the producers for an hour. State the size that the queue reaches, how the problem is detected, and which work is delayed or rejected.
+</Interview>

@@ -1,0 +1,18 @@
+export const page = { id: "job-retries" };
+export const concept = { title: "Retries and dead-letter queues", depth: "D3" };
+
+A failed job is normally attempted again, since the message remains in the queue until it is acknowledged. Unlike a customer, a worker can continue for hours. The rules from Section 8.6 still apply, but the available time changes how they are used.
+
+The first distinction is again between temporary and permanent failures.
+
+| Failure of an email job | Type | Suitable action |
+|---|---|---|
+| The provider does not respond | Temporary | Try again with increasing waits |
+| The provider returns 429 | Temporary | Try again after the indicated time |
+| The address has an invalid format | Permanent | Do not try again |
+| The message has an unknown type or field | Permanent until the code is corrected | Set it aside |
+| The order does not exist | Uncertain | Try a few times, then set it aside |
+
+A message that fails at every attempt is called a **poison message**. If the worker returns it to the queue immediately, it is delivered again within milliseconds. Workers can then spend most of their time on a few such messages while valid ones wait. If the message causes the process to crash, for example because it requires too much memory, it can stop one worker after another.
+
+Two mechanisms are therefore required: a wait between the attempts, and a limit after which the message is removed from the normal queue.

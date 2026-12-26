@@ -1,0 +1,14 @@
+export const page = { id: "producer-broker-consumer" };
+export const concept = { title: "Producer, broker, consumer", depth: "D2" };
+
+The transfer of a job involves three roles. The **producer** creates a message and sends it. The **broker** stores the message until it has been processed. The **consumer** receives the message and performs the work. In Pantry, the service is the producer and the email worker is the consumer.
+
+<Figure name="message-flow">Service instances send messages to the broker, and each message is delivered to one of the workers.</Figure>
+
+RabbitMQ and Amazon SQS are common brokers. Redis and PostgreSQL can perform the same role when a suitable library is used.
+
+The producer and the consumer do not communicate directly, so neither needs the address of the other, and they do not have to run at the same time. If all workers are stopped for ten minutes, the messages remain in the broker and are processed afterwards.
+
+When several workers read from the same queue, the broker gives each message to only one of them at a time. The workers are then called **competing consumers**. The capacity can be increased by starting another worker, without a change to the producer or to the other workers.
+
+A message differs from a row in a table, because it normally disappears after it has been processed. The queue therefore represents the work that remains, and not a history of the work that has been done.

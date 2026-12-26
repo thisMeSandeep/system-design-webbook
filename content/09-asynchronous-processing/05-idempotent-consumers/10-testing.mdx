@@ -1,0 +1,25 @@
+export const page = { id: "testing-idempotent-consumers", title: "Testing with duplicates" };
+
+Duplicates are rare in normal operation, so a missing protection can remain unnoticed for months. The following tests create them deliberately:
+
+1. Process each message twice in succession, and compare the state with that after a single delivery.
+2. Process two copies in parallel, in order to detect a race between the check and the change.
+3. Stop the worker after the commit and before the acknowledgement, and verify the second delivery.
+4. Deliver an old message after a newer one for the same order.
+
+The number of recognised duplicates should also be recorded in production. A sudden increase may indicate a visibility timeout that is too short.
+
+<KeyIdea>
+The record that a message has been processed must be stored atomically with its effect. If this is impossible because the effect is external, the external system must recognise the repetition.
+</KeyIdea>
+
+<CommonMistakes>
+- Using the ID assigned by the broker, or a new random value for each attempt.
+- Storing the identifier in a different system from the effect.
+- Returning an error for a duplicate, which causes it to be delivered again.
+- Deleting the identifiers before the last possible delivery.
+</CommonMistakes>
+
+<Interview>
+Explain where the identifier comes from, where it is stored, and what happens if the worker stops before and after the commit.
+</Interview>

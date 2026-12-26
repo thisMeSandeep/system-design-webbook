@@ -1,0 +1,21 @@
+export const page = { id: "operating-scheduled-jobs", title: "Operating scheduled jobs" };
+
+Many teams schedule all their jobs at midnight, because this appears to be a natural time. The database then receives the load of the backup, the reports and the deletion of old data at the same moment. The start times should be distributed, and large jobs should be divided into messages that the workers process at a limited rate.
+
+<WorkedExample>
+Every night, Pantry sends a reminder to 60,000 customers whose cart has not changed for three days. The email provider accepts 20 emails per second.
+
+60,000 ÷ 20 = 3,000 seconds, or **50 minutes**, if no other emails are sent.
+
+If these messages used the queue for confirmation emails, a customer who places an order at this time would wait up to 50 minutes for the confirmation.
+</WorkedExample>
+
+The scheduled job therefore only creates the messages. It places them in a separate queue with a lower rate, for example 10 per second, which leaves the remaining capacity to the confirmations.
+
+Because the absence of a job causes no error, its success must be monitored actively. The system can record the time of the last successful run and notify the team if it is older than expected. This detects a stopped scheduler as well as a job that fails every time.
+
+<CommonMistakes>
+- Running the schedule in every instance of a service.
+- Processing only "yesterday", so that a missed run leaves a permanent gap.
+- Monitoring errors, but not the absence of runs.
+</CommonMistakes>

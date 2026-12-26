@@ -1,0 +1,18 @@
+export const page = { id: "deduplication-errors", title: "Two implementations that fail" };
+
+## Recording the identifier in a separate step
+
+Suppose the consumer stores the identifier in Redis and changes the report in the database. The two writes cannot form one transaction, so a failure between them has the consequences known from Section 9.4.
+
+- If the identifier is stored first, the message is regarded as processed although the report was never changed.
+- If the report is changed first, the repetition changes it again.
+
+The identifier must therefore be stored in the same database as the effect. A separate store is acceptable only if one of these two errors is tolerable.
+
+## Searching before inserting
+
+A consumer that first searches for the identifier and then performs the work contains the race condition from Section 4.9. If the visibility timeout expires while the first worker is still active, two workers process the same message at the same time. Neither finds the identifier, and both change the report.
+
+With the `INSERT` from the previous page, the unique constraint prevents this. The second transaction waits until the first one ends. If the first is committed, the second inserts no row and stops. If the first is rolled back, the second inserts the row and performs the work.
+
+This waiting also shows why the transaction should be short. A second worker would otherwise be blocked for as long as the first one is active.

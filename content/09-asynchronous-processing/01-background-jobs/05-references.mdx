@@ -1,0 +1,16 @@
+export const page = { id: "job-references", title: "References and copies" };
+
+The job can either refer to data by its ID or contain a copy of it. The choice affects which state the worker uses.
+
+| | Reference: `orderId` | Copy of the data |
+|---|---|---|
+| Data that is used | The state when the job is executed | The state when the job was created |
+| Additional database query | Yes | No |
+| Personal data in the queue | None | Possibly |
+| Suitable for | Work that needs current data | A record of what happened at a certain time |
+
+Pantry uses references for emails, so that a corrected address is taken into account. An event such as `OrderPaid`, in contrast, includes the amount, because it describes a fact that later changes must not alter.
+
+Large contents, such as an uploaded file, belong in object storage. Many brokers limit the size of a message, often to between 256 KB and a few megabytes, and the job then contains only the key of the object.
+
+The worker must also expect that the data has changed or no longer exists. If the order was cancelled before the email job was executed, the confirmation should not be sent. This check is necessary with both forms, because a copy may be outdated by the time it is used.

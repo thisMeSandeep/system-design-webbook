@@ -1,0 +1,18 @@
+export const page = { id: "backpressure" };
+export const concept = { title: "Backpressure", depth: "D3" };
+
+A queue absorbs a temporary difference between the arrival rate and the processing rate, but it cannot absorb a permanent one. **Backpressure** is a signal from a component that has reached its limit to the component that sends it work, so that the sender slows down or stops.
+
+TCP contains a familiar example. The receiver states how much more data it can accept, and the sender must not exceed this amount, as Section 2.5 described. If a program does not read the data that has arrived, the sender soon has to wait.
+
+Without such a signal, the excess work accumulates somewhere, usually in memory.
+
+<WorkedExample>
+A supplier sends Pantry a file with 1 million changed products. The import program reads 20,000 lines per second, and the database stores 2,000 per second.
+
+Reading the file takes 50 seconds. In this time, 100,000 products are stored and **900,000** remain in memory. At 1 KB each, they occupy about **900 MB**, and the process may be terminated.
+
+If the program holds at most 10,000 products and then pauses reading, it needs about **10 MB**.
+</WorkedExample>
+
+Both versions need 1,000,000 ÷ 2,000 = 500 seconds, because the database determines the duration. Reading faster provides no benefit, and only moves the waiting data from the file, where it is safe, into the memory of a process, where it can be lost.

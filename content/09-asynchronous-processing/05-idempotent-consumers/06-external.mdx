@@ -1,0 +1,18 @@
+export const page = { id: "idempotent-external-effects", title: "Effects in external systems" };
+
+An email or a charge cannot be part of a database transaction. The consumer then depends on the capabilities of the external system.
+
+1. **The system accepts an idempotency key.** The consumer sends the identifier of the message with every attempt, and the external system ignores repetitions. Payment providers usually support this, and some email providers do as well.
+2. **The system can be queried.** Before repeating the operation, the consumer asks whether it has already been performed, for example by searching for a refund with the reference `order-8812-refund-2`. A very recent operation may not yet be visible, so the consumer should wait before it asks.
+3. **Neither is possible.** The consumer must then decide which error is less harmful.
+
+For the third case, the consumer can record its intention before the call and the result after it:
+
+```text
+order-8812-paid-email   sending   18:04:12
+order-8812-paid-email   sent      18:04:13
+```
+
+If a repeated message finds the state `sent`, no further work is necessary. If it finds `sending`, an earlier attempt was interrupted, and it is unknown whether the email was sent. For an order confirmation, the worker sends it again. For a voucher with a monetary value, it should stop and present the case to an employee.
+
+The record does not remove the uncertainty, but limits it to the rare messages that were interrupted during the call.

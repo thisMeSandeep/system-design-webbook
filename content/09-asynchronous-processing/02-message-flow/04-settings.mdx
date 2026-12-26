@@ -1,0 +1,19 @@
+export const page = { id: "visibility-prefetch", title: "Two important settings" };
+
+## The visibility timeout
+
+If the timeout is shorter than the work, the message is delivered to a second worker while the first is still processing it. If it is very long, a message whose worker has failed remains hidden for that entire period.
+
+The email job has a limit of 5 seconds for the provider, so a visibility timeout of 30 seconds leaves a sufficient margin. For exports of up to 10 minutes, a fixed value would be unsuitable. The worker instead uses a timeout of 3 minutes and extends it every minute while it is still working. A failure is then detected within 3 minutes, regardless of the length of the job.
+
+## Messages delivered in advance
+
+Many client libraries request several messages at once, to avoid a round trip for each one. The number that a consumer may hold without acknowledging them is often called the **prefetch** limit.
+
+<WorkedExample>
+A worker receives 100 messages at once and needs 0.25 seconds for each. The last one is completed after 100 × 0.25 = **25 seconds**.
+
+If the visibility timeout is 20 seconds, 20 ÷ 0.25 = 80 messages are completed in time. The other **20 messages** are delivered to another worker as well, and are processed twice.
+</WorkedExample>
+
+A large number also distributes the work unevenly, because one worker holds messages that an idle worker could process. For slow jobs, a prefetch limit of 1 is appropriate. For very short ones, a higher limit increases the throughput.

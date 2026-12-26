@@ -1,0 +1,23 @@
+export const page = { id: "outbox-solution", title: "Recording the message in the database" };
+
+The **transactional outbox** avoids the second system during the request. The service stores the message as a row in a table of the same database, within the transaction that changes the order. A separate process, called the **relay**, reads the table and sends the messages to the broker.
+
+```sql
+BEGIN;
+
+UPDATE orders SET state = 'paid'
+WHERE id = 8812 AND state = 'pending';
+-- Continue only if one row was updated.
+
+INSERT INTO outbox (message_id, type, payload)
+VALUES ('order-8812-paid', 'OrderPaid',
+        '{"orderId": 8812, "total": "78.00"}');
+
+COMMIT;
+```
+
+<Figure name="outbox-flow">The order and the message are committed together. The relay transfers the message to the broker afterwards.</Figure>
+
+The transaction ensures that a message exists if, and only if, the order has been paid. If the service stops after the commit, the relay still finds the row.
+
+If the broker is unavailable, customers can still place orders, and the messages wait in the table.

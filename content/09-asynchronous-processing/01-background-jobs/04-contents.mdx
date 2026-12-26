@@ -1,0 +1,18 @@
+export const page = { id: "job-contents", title: "What a job should contain" };
+
+A job is a message from one process to another, and the two may run different versions of the code. Its contents should therefore be small, explicit and independent of the memory of the sender.
+
+```json
+{
+  "id": "order-8812-paid-email",
+  "type": "SendOrderEmail",
+  "version": 1,
+  "orderId": 8812,
+  "createdAt": "2026-12-26T18:04:11Z",
+  "requestId": "req-5f2c"
+}
+```
+
+The `version` describes the format of the message. During a deployment, new service instances may already send version 2 while old workers still expect version 1. The rules for compatible changes from Section 3.8 therefore apply, and workers should be able to read a new format before the first message of this type is sent.
+
+The `id` allows a repeated job to be recognised, and the `requestId` connects the entries in the logs of the service and the worker.

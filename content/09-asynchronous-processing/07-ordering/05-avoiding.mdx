@@ -1,0 +1,23 @@
+export const page = { id: "avoiding-ordering", title: "Reducing the need for an order" };
+
+Because the order is expensive and easily lost, a consumer that does not depend on it is more robust. Three methods are common.
+
+**Use the message only as a notification.** The message states that order 8812 has changed, and the consumer reads the current state from the database. Two messages in the wrong order then lead to the same result, because both read the latest state.
+
+**Include a version.** Each event contains a number that increases with every change of the order. The consumer stores the version with its copy, and ignores an event whose version is not higher:
+
+```sql
+UPDATE order_copies SET state = 'packed', version = 3
+WHERE order_id = 8812 AND version < 3;
+```
+
+This is sufficient if each event contains the complete new state. If the events contain only differences, a missing one cannot be ignored, and the consumer must wait until it arrives.
+
+**Check the permitted transitions.** The conditional update in Section 9.5 rejects a change that does not follow from the current state.
+
+Pantry's emails use the first method. An email job contains the order ID and the reason, and the worker reads the order before it sends the text.
+
+<CommonMistakes>
+- Requiring a complete order when only the messages of one item depend on each other.
+- Assuming that a FIFO queue preserves the order when several consumers process messages of the same key in parallel.
+</CommonMistakes>

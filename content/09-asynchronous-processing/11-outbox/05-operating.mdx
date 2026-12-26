@@ -1,0 +1,20 @@
+export const page = { id: "operating-the-outbox", title: "Operating the outbox" };
+
+The table must be cleaned regularly, because sent rows are soon no longer needed. A partial index on the rows with `sent_at IS NULL` keeps the query of the relay fast.
+
+<WorkedExample>
+Pantry stores about five messages per order, or 500,000 per day. At 1 KB each, this is **500 MB per day**.
+
+If sent rows are kept for 3 days to assist with investigations, the table occupies about **1.5 GB**. Without any deletion, it would reach 180 GB after a year, which is more than half of the present 300 GB.
+</WorkedExample>
+
+The most important measurement is the age of the oldest unsent row. If it exceeds one minute, either the relay has stopped or the broker does not accept messages. Customers do not notice this immediately, so an alert is essential.
+
+The outbox is not always necessary. If a lost message has no serious consequences, sending it directly after the commit is simpler. If the jobs are processed by workers that use the same database, the table can serve as the queue itself, and neither a relay nor a broker is needed. The outbox is appropriate when a change in the database and a message to another system must not diverge.
+
+<CommonMistakes>
+- Inserting the outbox row through a different connection, outside the transaction.
+- Assuming that the outbox prevents duplicates.
+- Remembering the highest sent ID instead of marking each row.
+- Operating the relay without monitoring the age of the unsent rows.
+</CommonMistakes>

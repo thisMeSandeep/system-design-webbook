@@ -1,0 +1,19 @@
+export const page = { id: "separating-jobs", title: "Separating different jobs" };
+
+If all jobs share one queue, a group of slow jobs delays the others. Suppose three members of staff each request an export that takes 10 minutes. The three workers are then occupied, and no confirmation emails are sent during that time, although the target for them is 5 minutes.
+
+Pantry therefore uses separate queues, each with its own workers. The jobs in one queue should have a similar duration and the same urgency.
+
+| Queue | Duration of a job | Permitted delay | Workers |
+|---|---|---|---|
+| `emails` | 0.25 seconds | 5 minutes | 3 |
+| `images` | 5 seconds | 10 minutes | 2 |
+| `exports` | Up to 10 minutes | 1 hour | 1 |
+
+This is the bulkhead from Section 8.10 applied to background work.
+
+## Dividing long jobs
+
+A job that runs for an hour is difficult to operate. If the worker stops after 50 minutes, all the work is repeated, and a deployment must either wait for it or interrupt it. A long job should therefore be divided into smaller ones. An export of a year can consist of 12 jobs, one for each month, and a final job that combines the results.
+
+If a division is not possible, the job should record its progress, such as the ID of the last processed row. A second attempt can then continue from that position.

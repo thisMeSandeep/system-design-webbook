@@ -1,0 +1,15 @@
+export const page = { id: "queue-lag" };
+export const concept = { title: "Queue lag", depth: "D2" };
+
+**Queue lag** describes how far the consumers are behind the producers. It can be measured in two ways.
+
+- **The number of waiting messages** shows how much work remains. For a stream, it is the difference between the newest offset and the position of the consumer.
+- **The age of the oldest waiting message** shows how long the work is delayed.
+
+The second value is usually more useful, because it can be compared directly with a requirement. A queue with 5,000 emails may be harmless if the workers process them within a minute, whereas 10 exports may mean a delay of an hour.
+
+The lag depends on two rates, the arrival rate and the processing rate. If the processing rate is higher, the queue remains almost empty. If the arrival rate is higher, the queue grows as long as this condition continues.
+
+<Figure name="queue-lag">The number of waiting emails during a slow period of the provider and afterwards.</Figure>
+
+A short increase is normal, since absorbing such variations is one of the purposes of a queue. A continuous increase means that the capacity is insufficient, and no size of the queue solves this problem.

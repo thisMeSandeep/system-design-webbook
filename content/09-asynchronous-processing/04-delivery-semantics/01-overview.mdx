@@ -1,0 +1,16 @@
+export const page = { id: "delivery-semantics" };
+export const concept = { title: "Delivery semantics", depth: "D3" };
+
+A message passes from the producer to the broker, and from the broker to the consumer. Each of these steps uses a network, and each component can stop at any moment. **Delivery semantics** describe how often a message may be processed when such failures occur.
+
+| Semantics | A message is processed | After a failure |
+|---|---|---|
+| At-most-once | Never or once | It may be lost |
+| At-least-once | Once or several times | It may be repeated |
+| Exactly-once | Once | Neither lost nor repeated |
+
+The difficulty is the same as in Section 2.2. When a sender receives no confirmation, it cannot determine whether the message was lost or whether only the confirmation was lost. It has two options. If it sends the message again, a duplicate is possible. If it does not, a loss is possible.
+
+The first two semantics correspond to these two options. The third one would require the sender to know something that it cannot observe, which is why it is available only under certain conditions.
+
+Without failures, all three behave identically. The difference therefore does not appear in normal tests, and must be considered during the design.

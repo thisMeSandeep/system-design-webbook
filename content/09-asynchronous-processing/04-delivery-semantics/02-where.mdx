@@ -1,0 +1,16 @@
+export const page = { id: "loss-and-duplicates", title: "Where losses and duplicates occur" };
+
+The complete path contains four points at which a failure leads to uncertainty.
+
+| Failure | If the step is repeated | If it is not repeated |
+|---|---|---|
+| The confirmation to the producer is lost | The broker stores the message twice | No problem, but the producer cannot know this |
+| The message to the broker is lost | It is stored on the second attempt | The message is lost |
+| The worker stops during the work | The work is performed again, perhaps after a partial result | The work remains incomplete |
+| The acknowledgement is lost | The completed work is performed again | No problem, but the broker cannot know this |
+
+The first two rows look the same to the producer, and the last two look the same to the broker. In both pairs, the only information is that no confirmation has arrived.
+
+A duplicate can therefore arise in two places, and the difference is important. If the broker delivers the same message again, the message normally has the same broker ID. If the producer sends it twice, the broker treats the two as separate messages with different IDs. A consumer that relies on the ID assigned by the broker does not recognise the second case. Section 9.5 returns to this point.
+
+The broker itself is another possible cause. After a failover, the new server may not have received the most recent acknowledgements, and may deliver messages that had already been processed.

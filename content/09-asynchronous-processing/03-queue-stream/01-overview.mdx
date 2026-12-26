@@ -1,0 +1,12 @@
+export const page = { id: "queue-vs-stream" };
+export const concept = { title: "Queue vs event stream", depth: "D2" };
+
+The previous section described a **queue**, which distributes tasks. Each message is processed by one consumer and is then removed. An **event stream** serves a different purpose. It is a log to which events are added at the end, and reading an event does not remove it.
+
+<Figure name="queue-vs-stream">A message leaves the queue after it has been processed. In a stream, each consumer has its own position and the events remain.</Figure>
+
+In a stream, such as those of Apache Kafka, every event has a position, called its **offset**. A consumer reads the events in order and records the offset that it has reached. This recorded offset replaces the acknowledgement of individual messages. If a consumer restarts, it continues after the last recorded position.
+
+Because the events remain, several consumers can read the same stream independently. For Pantry's `OrderPaid` event, the sales report may have processed everything, while the fraud analysis is still an hour behind. Neither affects the other.
+
+The two models correspond to the distinction in Section 7.5. A queue suits commands, such as `SendOrderEmail`, whereas a stream suits events, such as `OrderPaid`.

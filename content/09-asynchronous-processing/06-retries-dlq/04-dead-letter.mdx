@@ -1,0 +1,16 @@
+export const page = { id: "dead-letter-queue", title: "The dead-letter queue" };
+
+A **dead-letter queue**, or DLQ, contains the messages that could not be processed. They are removed from the normal flow but are not deleted, so that a person can examine them.
+
+<Figure name="dead-letter-flow">A temporary failure returns the message to the queue after a wait. After the last attempt, it is moved to the dead-letter queue.</Figure>
+
+Many brokers can move a message automatically after a configured number of deliveries. This also covers messages that crash the worker, because no code of the worker is involved. The version in the previous code records more information, so the two are often used together.
+
+In addition to the original message, the entry should contain:
+
+- the error message and the type of the error,
+- the number of attempts, and the times of the first and the last,
+- the queue and the version of the worker,
+- the request ID, so that the logs of the original request can be found.
+
+Personal data requires attention, because messages may remain in this queue for a long time. The access rules and the retention period must be as strict as those of the normal data.

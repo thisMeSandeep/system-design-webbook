@@ -1,0 +1,17 @@
+export const page = { id: "scheduled-jobs" };
+export const concept = { title: "Delayed and scheduled jobs", depth: "D2" };
+
+Some work must be performed at a later time. A **delayed job** is executed once, a certain time after an event. A **scheduled job** is executed repeatedly according to a calendar, such as every night at 02:00.
+
+| Work in Pantry | Type | Time |
+|---|---|---|
+| Release the reservation of an unpaid order | Delayed | 15 minutes after the order |
+| Delete a cache entry a second time | Delayed | 5 seconds after the change |
+| Create the daily sales report | Scheduled | Every night |
+| Delete old identifiers of messages | Scheduled | Every night |
+
+For delayed jobs, many brokers can hold a message for a certain period. The maximum differs considerably. Amazon SQS permits 15 minutes, for example, so longer delays require another method.
+
+A timer in the memory of the service is not suitable for either type, because it disappears when the instance stops.
+
+The delay is also a minimum and not an exact time. If the workers are occupied, the job is executed later. A rule such as "the reservation is valid for 15 minutes" should therefore not depend on the exact moment at which the job is executed. When a customer attempts to pay after 16 minutes, the service must check the time itself, even if the job has not yet released the items.

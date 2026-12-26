@@ -1,0 +1,16 @@
+export const page = { id: "monitoring-dead-letters", title: "Responding to failed messages" };
+
+A dead-letter queue is useful only if somebody examines it. Each entry represents work that a customer or a member of staff expects and that will not be completed without intervention. A frequent error is to configure the queue, and to discover months later that it contains thousands of messages or that they have been deleted at the end of the retention period.
+
+Every dead-letter queue should therefore have an owner and an alert. For important work such as refunds, a single message justifies a notification. For emails, an increase above the usual number is more suitable.
+
+The messages should be grouped by their error, because a few causes usually account for most of them.
+
+| Observation | Probable cause | Response |
+|---|---|---|
+| Many messages with the same error since 14:00 | A deployment or a change at the provider | Correct the cause, then process them again |
+| One message with a parsing error | Unusual data | Correct the code or the data |
+| Invalid email addresses | Incorrect input by customers | Inform the customer in the account, and discard |
+| Many timeouts within one hour | An outage that lasted longer than the retries | Process them again |
+
+If most entries are of a kind that nobody will ever act on, they should not be placed in the queue. The worker can record the failure and acknowledge the message, so that the queue contains only cases that require a decision.

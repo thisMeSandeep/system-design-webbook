@@ -1,0 +1,23 @@
+export const page = { id: "waiting-in-the-broker", title: "Waiting without occupying a worker" };
+
+A worker must not wait for the next attempt with a timer in its own process. During a wait of ten minutes it would perform no other work, and a few failing messages would occupy all the workers. The wait must take place in the broker.
+
+```js
+} catch (error) {
+  const attempt = message.deliveryCount; // 1 for the first delivery
+  if (!isTemporary(error) || attempt >= 10) {
+    await queue.send("emails-dead", describeFailure(message, error));
+    await queue.acknowledge(message);
+  } else {
+    const limit = Math.min(3600, 10 * 2 ** (attempt - 1));
+    const wait = limit / 2 + Math.random() * (limit / 2);
+    await queue.retryLater(message, { delaySeconds: wait });
+  }
+}
+```
+
+This replaces the `catch` block from Section 9.2. The wait is random, but at least half of the calculated value, so that the ten attempts still extend over a sufficient period.
+
+Brokers implement `retryLater` in different ways. In Amazon SQS, the consumer changes the visibility timeout of the message. With RabbitMQ, the message is commonly moved to a separate queue, from which it returns after a certain time. For a stream, the event is written to a separate retry stream, so that the consumer can continue with the next one.
+
+The number of deliveries should be counted by the broker or stored in the message. A counter in the memory of the worker is lost when the message causes the process to crash, and such a message would then be repeated without a limit.

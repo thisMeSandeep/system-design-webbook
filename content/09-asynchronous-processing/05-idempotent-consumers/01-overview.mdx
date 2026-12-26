@@ -1,0 +1,19 @@
+export const page = { id: "idempotent-consumers" };
+export const concept = { title: "Idempotent consumers", depth: "D3" };
+
+A consumer is **idempotent** if processing the same message several times has the same effect as processing it once. With at-least-once delivery, this property is a requirement for every consumer whose repeated work would cause harm.
+
+Some operations have it without any additional measures, because they describe a final state and not a change.
+
+| Operation | Idempotent? | Reason |
+|---|---|---|
+| Set the state of an order to `packed` | Yes | The second update stores the same value |
+| Delete the cache entry of a product | Yes | An entry that is already absent remains absent |
+| Create the image `pan-28-small.jpg` | Yes | The same file is written again |
+| Add 78.00 to today's revenue | No | The amount is added twice |
+| Insert a row into a list of deliveries | No | A second row is created |
+| Send an email or charge a card | No | The effect outside the system is repeated |
+
+The simplest solution is often to express the operation in the first form. A job that contains "set the stock to 14 after the count of 26 December" can be repeated safely, whereas "increase the stock by 3" cannot.
+
+Even an operation of the first type can cause problems if other changes occur between the two deliveries. Setting an order to `packed` is harmless when it is repeated immediately, but incorrect if the order has been shipped in the meantime. A later page discusses this case.

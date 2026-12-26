@@ -1,0 +1,27 @@
+export const page = { id: "worker-code", title: "A worker in code" };
+
+The following worker uses a simplified client library with the operations that most brokers provide.
+
+```js
+while (!stopping) {
+  const message = await queue.receive("emails", { waitSeconds: 20 });
+  if (!message) continue; // nothing arrived within 20 seconds
+
+  try {
+    const order = await db.loadOrder(message.body.orderId);
+    await emailProvider.send(orderEmail(order), { timeoutMs: 5000 });
+    await queue.acknowledge(message);
+  } catch (error) {
+    log.error({ error, messageId: message.body.id });
+    await queue.reject(message); // delivered again later
+  }
+}
+```
+
+The order of the statements is essential. The acknowledgement follows the work, so a failure at any earlier point leaves the message in the queue.
+
+The option `waitSeconds` lets the broker hold the request until a message arrives. Without it, an idle worker would send requests continuously and receive an empty result each time.
+
+The variable `stopping` is set when the process receives `SIGTERM`, as in Section 8.12. The worker then completes the current message and does not request another one.
+
+The code also shows a remaining problem. If the worker stops after `send` and before `acknowledge`, the message is delivered again and the customer receives a second email. Sections 9.4 and 9.5 examine this case.

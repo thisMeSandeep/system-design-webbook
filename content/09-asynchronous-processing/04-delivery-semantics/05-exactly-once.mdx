@@ -1,0 +1,11 @@
+export const page = { id: "exactly-once-limits", title: "The limits of exactly-once" };
+
+Several products advertise exactly-once delivery or processing. These features are useful, but each applies only within certain boundaries.
+
+**Removal of duplicates in the broker.** The producer supplies an ID, and the broker ignores a second message with the same ID. In the FIFO queues of Amazon SQS, this applies for 5 minutes. A producer that repeats the message after 10 minutes creates a duplicate. The feature also does not prevent a second delivery when the consumer fails to delete the message in time.
+
+**Transactions within the stream.** Kafka can store the results of a consumer and its new position in one transaction. If the consumer reads from one Kafka stream and writes to another, each event affects the result once. The guarantee does not include an email, a payment or a write to a separate database.
+
+The reason is the same in both cases. The guarantee is possible as long as one system controls both the work and the record that the work has been done. As soon as an effect takes place in a second system, a failure can occur between the effect and the record.
+
+When a product offers exactly-once semantics, the useful question is therefore which steps are included. For the email worker, the answer must include the email provider, and no broker can provide this.

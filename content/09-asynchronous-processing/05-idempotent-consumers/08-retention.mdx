@@ -1,0 +1,15 @@
+export const page = { id: "processed-message-retention", title: "How long to keep identifiers" };
+
+The table of processed messages grows with every message, so old rows must be removed. An identifier may be deleted only when its message can no longer be delivered. This period is longer than the normal processing time, because a message may be set aside after repeated failures and processed again days later, as Section 9.6 explains.
+
+<WorkedExample>
+Pantry's sales report receives 100,000 messages per day. A row with its index entry occupies about 200 bytes.
+
+100,000 × 200 bytes = **20 MB per day**.
+
+Failed messages are kept for 14 days. With a retention period of 30 days, the table contains 3 million rows and occupies about **600 MB**.
+</WorkedExample>
+
+The table can be partitioned by day, as in Section 5.3, so that old rows are removed by deleting a partition. PostgreSQL then requires the partition key to be part of every unique constraint. This conflicts with the purpose of the table, because the same identifier could be inserted again on another day. Pantry therefore deletes the old rows in small groups during the night.
+
+For events that are replayed from a stream, the identifiers may already have been removed. A replay should instead calculate the affected days in a new table, and replace the old values when it is complete.

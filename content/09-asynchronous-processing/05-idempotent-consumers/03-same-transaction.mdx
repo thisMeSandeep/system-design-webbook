@@ -1,0 +1,24 @@
+export const page = { id: "recording-processed-messages", title: "Recording processed messages" };
+
+If the effect of a message is a change in the database, the consumer can store the identifier in the same transaction as the change. The following statements add an order to the sales report.
+
+```sql
+BEGIN;
+
+INSERT INTO processed_messages (consumer, message_id)
+VALUES ('sales-report', 'order-8812-paid')
+ON CONFLICT DO NOTHING;
+-- If no row was inserted, roll back and acknowledge the message.
+
+UPDATE daily_sales
+SET orders = orders + 1, revenue = revenue + 78.00
+WHERE day = '2026-12-26';
+
+COMMIT;
+```
+
+The primary key of `processed_messages` consists of both columns. The name of the consumer is included because several consumers may process the same event, each of them once.
+
+The identifier and the change are stored together or not at all. It is therefore impossible that the report contains the order without the identifier, or the identifier without the order.
+
+The number of rows that the `INSERT` added determines the next step. One row means that the message is new. No row means that an earlier delivery has already changed the report.

@@ -1,0 +1,13 @@
+export const page = { id: "backpressure-chain", title: "Passing the signal along a chain" };
+
+Most work passes through several components, and the slowest determines the throughput of the whole. Backpressure is effective only if the signal reaches a component that can reduce the work.
+
+<Figure name="backpressure-chain">The database is the slowest component. The limit of each stage slows the one before it, until the file is read more slowly.</Figure>
+
+If one stage has no limit, the chain is interrupted at this point. Suppose the import program sends every product to a queue in the broker without checking its length. The workers respect the limit of the database, but the program does not notice this, and the queue grows to 900,000 messages. The broker stores them more safely than the memory of a process, but other queues in the same broker may be affected when its storage is full.
+
+The program can prevent this by examining the length of the queue. It sends products until 10,000 are waiting, and continues when the number has fallen below 5,000. The distance between the two values avoids changing between the two states every second.
+
+## Consumers that request their work
+
+The direction of the communication matters as well. In a **pull** model, the consumer requests messages when it is ready, so it can never receive more than it has asked for. In a **push** model, the broker sends messages as they arrive, and needs a limit such as the prefetch value from Section 9.2. Workers that pull from a queue protect themselves without additional measures.
