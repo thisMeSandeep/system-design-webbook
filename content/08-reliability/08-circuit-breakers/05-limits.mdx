@@ -1,0 +1,16 @@
+export const page = { id: "breaker-limits", title: "Scope and limitations" };
+
+Each breaker should cover a part of the system that fails as a unit. One breaker for all external calls would stop payments because the address lookup has failed. Even within one dependency, a separate breaker may be appropriate, for example when one shard of the database fails and the others continue to work.
+
+If a dependency has several instances behind a load balancer, a single faulty instance may cause enough errors to open the breaker for all of them. The passive health checks from Section 7.3 should exclude such an instance first, so that the breaker reacts only when the entire service fails.
+
+An open breaker also determines only that a call is not sent. The caller still needs a suitable response, which is the subject of the next section. For the product cache, the response is limited access to the database. Without that limit, the breaker would direct the full load to the database sooner than the timeouts would have done.
+
+Every change of state should be recorded and should be visible to the team, because an open breaker means that a function is not available to customers.
+
+<CommonMistakes>
+- Counting validation errors and declined cards as failures.
+- Using one breaker for several unrelated dependencies.
+- Opening after a few errors when there is little traffic.
+- Adding a breaker without deciding what the caller returns while it is open.
+</CommonMistakes>

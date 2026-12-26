@@ -1,0 +1,14 @@
+export const page = { id: "split-brain", title: "Two primaries at the same time" };
+
+The most serious error during a failover is that the old primary continues to work. If only the network between the zones has failed, the primary in zone A may still be running and reachable for the service instances in the same zone. After a replica in zone B is promoted, two servers accept writes independently. This situation is called **split brain**.
+
+<Figure name="split-brain">Both servers sell the last frying pan, because neither receives the changes of the other.</Figure>
+
+The two copies then contain different orders, and no automatic procedure can merge them correctly. The stock constraint is satisfied on each server, although the same item has been sold twice.
+
+The old primary must therefore be prevented from accepting writes before the new one starts. This is called **fencing**, and several methods exist.
+
+- The infrastructure stops the machine or removes its access to the network or storage.
+- The primary holds a permission with a time limit, called a lease. If it cannot renew the lease, it stops accepting writes itself, and the monitor waits until the lease has expired before it promotes a replica.
+
+Synchronous replication provides additional protection. A primary that must wait for a confirmation cannot commit when it is separated from all its replicas, so its clients receive no confirmation of new orders. It can still answer reads with outdated data.

@@ -1,0 +1,20 @@
+export const page = { id: "choosing-deployment", title: "Selecting a strategy" };
+
+| | Rolling | Blue-green | Canary |
+|---|---|---|---|
+| Additional capacity | Little | Twice the instances | Little |
+| Customers affected by a defect | Increases with each group | All, until the switch back | A small share |
+| Return to the old version | Minutes | Seconds | Seconds to minutes |
+| Main requirement | Readiness checks | Second environment | Separate metrics for each version |
+
+Pantry uses a canary of 5% followed by a rolling deployment. In all three strategies, both versions exist for some time, so the API and the schema must be compatible with both.
+
+A **feature flag** separates the deployment of code from its activation. The new code is installed but remains inactive until a setting is changed for some or all customers. A faulty feature can then be disabled without a deployment. Old flags should be removed, because each one doubles the number of combinations that the code permits.
+
+When a new version causes a problem, returning to the previous one should be the first response, and the investigation can follow afterwards. This is possible only if the previous version is still available and compatible.
+
+<CommonMistakes>
+- Changing the code and the schema in one step that cannot be reversed.
+- Observing a canary without comparing it with the old version during the same period.
+- Applying configuration changes to all instances at once, although code is introduced gradually.
+</CommonMistakes>

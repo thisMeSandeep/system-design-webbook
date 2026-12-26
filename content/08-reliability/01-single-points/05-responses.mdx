@@ -1,0 +1,16 @@
+export const page = { id: "handling-single-points", title: "Choosing a response" };
+
+Adding a second copy is the most familiar way to deal with a single point of failure, but it is not always possible or worthwhile. Four responses are available.
+
+| Response | Example in Pantry | Cost |
+|---|---|---|
+| Provide a replacement | Several instances, database replicas | More servers, and a mechanism to switch between them |
+| Remove the dependency from the flow | Send emails through a queue | The work is completed later |
+| Reduce the effect | Continue browsing when payments fail | Additional behaviour to develop and test |
+| Accept the risk | Operate in one region | The store stops if the region fails |
+
+Removing a dependency is often the least expensive option. A checkout that does not call the address lookup cannot be interrupted by it, whereas a second lookup provider would need a contract, an integration and tests.
+
+The payment provider illustrates the limits of replacement. A second provider would allow checkout to continue during an outage, but the two would have different interfaces, refunds would have to be sent to the provider that made the charge, and an order whose first charge has an unknown result must not simply be charged again by the other. Pantry therefore accepts this dependency and reduces its effect, which is consistent with the requirement that browsing continues when payments are unavailable.
+
+An accepted risk should be recorded together with the reason, so that it can be reviewed when the requirements change.

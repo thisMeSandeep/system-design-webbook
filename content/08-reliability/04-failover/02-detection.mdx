@@ -1,0 +1,13 @@
+export const page = { id: "failure-detection", title: "Detecting a failure" };
+
+A monitor cannot observe directly that a server has failed. It observes only that no response has arrived, which can also mean that the server is overloaded or that the network between them is interrupted. The waiting time is therefore a compromise. A short limit causes failovers for primaries that are only briefly slow, whereas a long one extends every real outage.
+
+<WorkedExample>
+The monitor checks every 2 seconds and requires 5 consecutive failures, so the detection takes about 10 seconds. The promotion takes 5 seconds, and the clients reconnect within another 15.
+
+The database accepts no writes for about **30 seconds**. At 6 orders per second, about **180 attempts** to place an order fail or are delayed.
+</WorkedExample>
+
+Checking every second and reacting to the first failure would save several seconds. However, every lost packet or pause of the database could then cause an interruption of 20 seconds, which is worse than the event that triggered it.
+
+The monitor must also not be a single observer. If its own network connection fails, it receives no responses from a primary that is working correctly. Common systems use three or more monitors in different zones and require a majority to agree. Section 10.7 explains why an odd number is used, and how such a group reaches a decision.

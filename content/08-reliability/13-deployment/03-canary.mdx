@@ -1,0 +1,17 @@
+export const page = { id: "canary-deployment", title: "Canary deployment" };
+
+In a **canary deployment**, the new version first receives a small part of the real traffic. Its error rate and latency are compared with those of the old version, and the share is increased only if no significant difference is found.
+
+<Figure name="canary-steps">The share of requests that the new version receives at each step. A problem at any step returns the share to zero.</Figure>
+
+<WorkedExample>
+The new version receives 5% of 4,340 requests per second, or 217. In 10 minutes, this is about **130,000 requests**.
+
+The old version has an error rate of 0.1%, so about 130 errors are expected. If the new version returns 1% errors, about **1,300** are observed, and the problem is clearly visible.
+
+Until then, the defect has affected 1% of 5%, or **0.05%** of all requests. A complete deployment would have exposed all customers to it.
+</WorkedExample>
+
+The comparison should use old and new instances during the same period, because the error rate of the entire store also changes with the time of day. A new instance with an empty cache is also slower than one that has been running for days, even if the code is identical.
+
+A customer should normally remain on one version during a visit. The load balancer can select the version according to a hash of the customer ID.

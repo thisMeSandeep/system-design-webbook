@@ -1,0 +1,29 @@
+export const page = { id: "retry-code", title: "Implementing a retry" };
+
+The following function combines the rules from the previous pages. The caller provides the operation and the moment at which the complete operation must end.
+
+```js
+async function withRetry(operation, options) {
+  const { attempts = 3, baseMs = 100, maxMs = 2000, deadline } = options;
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await operation();
+    } catch (error) {
+      if (attempt === attempts || !isTemporary(error)) throw error;
+
+      const limit = Math.min(maxMs, baseMs * 2 ** (attempt - 1));
+      const random = Math.random() * limit;
+      const wait = Math.max(random, error.retryAfterMs ?? 0);
+      if (Date.now() + wait >= deadline) throw error;
+
+      await new Promise((resolve) => setTimeout(resolve, wait));
+    }
+  }
+}
+```
+
+The function `isTemporary` implements the table of results that can be repeated. It should return `false` for unknown errors, so that a new type of error is not repeated until someone has considered it.
+
+The function does not verify that the operation is safe to repeat, because it has no means of doing so. This remains the responsibility of each caller, and should be examined whenever `withRetry` is used for a write.
+
+Many client libraries and service proxies already contain retries. Section 8.7 explains why their settings must be known.

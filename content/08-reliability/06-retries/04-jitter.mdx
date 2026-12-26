@@ -1,0 +1,19 @@
+export const page = { id: "retry-jitter", title: "Adding randomness" };
+
+Backoff determines how long each client waits, but it does not prevent many clients from waiting for the same time. If a server stops for a moment, all the requests in progress fail together. With identical waits, they also return together, and may overload the server again at each step.
+
+**Jitter** adds a random component to the wait. In a common form, called full jitter, the client selects a random value between zero and the calculated wait.
+
+<Figure name="retry-jitter">Requests that failed at the same moment. Without jitter they return in groups, and with jitter they are distributed over time.</Figure>
+
+<WorkedExample>
+4,000 clients fail at the same moment and each waits for 1 second.
+
+Without jitter, all of them return within about 50 milliseconds, which corresponds to a rate of 4,000 ÷ 0.05 = **80,000 requests per second**.
+
+If each selects a random wait between 0 and 1 second, the rate is about **4,000 per second**.
+</WorkedExample>
+
+The number of requests is the same, but the second rate is below the 6,200 that Pantry's instances can process. The average wait is also halved.
+
+The same technique is useful whenever many machines perform an action periodically. Scheduled jobs, cache expiry and reconnections after a deployment should not all occur at the same second.

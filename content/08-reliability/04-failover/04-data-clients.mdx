@@ -1,0 +1,17 @@
+export const page = { id: "failover-data-clients", title: "Data and connections" };
+
+## Choosing the replica
+
+A replica can contain only the changes that it received before the failure. With asynchronous replication, the most recent orders may be missing after the promotion. Pantry waits for one of two replicas, so every confirmed order exists on at least one of them, but not necessarily on both. The failover must compare the log positions and promote the replica that is further ahead. Selecting the other one could lose confirmed orders even though replication was synchronous.
+
+## Redirecting the clients
+
+The service must find the new primary without a change to its configuration. Usually it connects to a stable name or address that the failover updates, and an existing connection to the old server is then closed or stops responding.
+
+This has consequences for the application:
+
+- Queries in progress fail, and the result of an interrupted `COMMIT` is unknown. The order must be looked up by its idempotency key before it is attempted again.
+- The connections in the pool are no longer valid. The pool should discard a connection after an error, and verify older ones before using them.
+- A DNS result that the process has cached continues to point to the old address, as Section 2.3 explained. Some runtimes keep such results longer than the TTL.
+
+A service that retries for less time than the failover takes will return errors to customers, although no engineer needs to intervene.

@@ -1,0 +1,15 @@
+export const page = { id: "canary-limits", title: "What a canary can detect" };
+
+A canary provides reliable information only about operations that occur frequently.
+
+<WorkedExample>
+At 6 orders per second, a share of 5% contains 0.3 orders per second, or **180 orders** in 10 minutes.
+
+If the normal failure rate of checkout is 0.5%, about 1 failure is expected. If the new version doubles the rate to 1%, about 2 failures occur.
+</WorkedExample>
+
+A difference between one and two failures can easily be a coincidence. The small canary would therefore not reveal that checkout fails twice as often, although this is a serious defect. A longer observation or a larger share is needed for such operations, and the important flows must be measured separately instead of being combined into one error rate.
+
+Some defects also appear only after a long time or under full load. Memory leaks may need hours, and a new query may be fast at 5% of the traffic and overload the database at 100%. The share is therefore increased in several steps, with an observation period at each one.
+
+Technical metrics do not detect every problem either. If the button for placing an order is no longer visible, the service returns no errors at all. The number of orders per minute is a useful additional signal, because it decreases regardless of the technical cause.

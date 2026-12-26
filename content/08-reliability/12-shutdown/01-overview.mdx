@@ -1,0 +1,10 @@
+export const page = { id: "graceful-shutdown" };
+export const concept = { title: "Graceful shutdown", depth: "D2" };
+
+Instances are stopped far more often by the team itself than by failures. Every deployment replaces all of them, and autoscaling removes some each night. In a **graceful shutdown**, an instance stops accepting new work, completes the work in progress and then exits. A customer should not be able to detect that it has happened.
+
+The platform announces its intention with the signal `SIGTERM`. If the process has not ended after a certain period, it is terminated with `SIGKILL`, which cannot be handled. In Kubernetes, this period is 30 seconds by default.
+
+<Figure name="shutdown-sequence">The instance continues to accept requests until the load balancer has stopped sending them.</Figure>
+
+If the instance closed its port immediately after the signal, the load balancer would continue to send requests until its next checks had failed, and customers would receive errors. The instance therefore first reports that it is not ready, and still processes the requests that arrive. If the platform informs the load balancer directly, this phase can be shorter, but a wait of several seconds is normally still required.

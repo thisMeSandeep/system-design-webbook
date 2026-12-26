@@ -1,0 +1,16 @@
+export const page = { id: "circuit-breakers" };
+export const concept = { title: "Circuit breakers", depth: "D2" };
+
+Timeouts limit the duration of each failed call. If a dependency is unavailable for ten minutes, however, every request during that time still waits for the timeout, although the previous thousand calls have shown that it will fail.
+
+A **circuit breaker** is a component in the caller that observes the results of calls to one dependency. When too many fail, it stops sending requests and returns an error immediately. The name comes from the electrical device that interrupts a circuit when the current is too high.
+
+<Figure name="breaker-states">The three states of a circuit breaker.</Figure>
+
+- **Closed.** Calls are sent normally, and the breaker records their results.
+- **Open.** Calls fail immediately, without a request to the dependency.
+- **Half-open.** After a waiting period, a small number of calls are permitted as a test. If they succeed, the breaker closes. If they fail, it opens again.
+
+This has two benefits. The caller responds without delay and does not accumulate waiting requests. The dependency receives almost no traffic, which gives it an opportunity to recover from an overload.
+
+A circuit breaker complements a timeout and does not replace it. Without a timeout, a call to a dependency that never responds would never be recorded as a failure, and the breaker would remain closed.

@@ -1,0 +1,15 @@
+export const page = { id: "bulkhead-cost", title: "The cost of separation" };
+
+Resources that have been divided cannot be shared when they are idle. If four connections are reserved for checkout and no orders are being placed, the product pages cannot use them. The total must therefore be larger than with a single shared pool, or some requests must wait although connections are available.
+
+The separation should follow the importance of the operations and not their number. For Pantry, it is sufficient to distinguish between checkout, browsing and reports. A separate pool for each of 40 endpoints would leave every pool too small to absorb normal variation.
+
+<WorkedExample>
+An instance sends 0.19 charges per second. If each waits for the full timeout of 3 seconds, 0.19 × 3 ≈ **0.6 charges** are in progress on average.
+
+A limit of 10 is far above this, and is reached only if something is seriously wrong. Further charges are then rejected immediately, and the memory and connections of the instance remain available for browsing.
+</WorkedExample>
+
+A bulkhead must also reject or limit the requests that exceed it. If they wait in an unlimited queue in front of the limit, they occupy memory as before.
+
+Timeouts, circuit breakers and bulkheads address different aspects of the same problem. A timeout limits how long one call occupies resources, a bulkhead limits how many calls do so at once, and a circuit breaker stops the calls when they are unlikely to succeed.

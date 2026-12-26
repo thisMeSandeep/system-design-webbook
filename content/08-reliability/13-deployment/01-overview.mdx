@@ -1,0 +1,18 @@
+export const page = { id: "deployment-strategies" };
+export const concept = { title: "Deployment strategies", depth: "D2" };
+
+Changes to the software and its configuration are among the most frequent causes of outages. Unlike hardware failures, they occur at a time that the team selects, so their effect can be limited by the way in which a new version is introduced.
+
+In a **rolling deployment**, the instances are replaced in small groups. Each group is stopped gracefully, and the next one follows only after the new instances have reported that they are ready.
+
+<Figure name="rolling-deployment">A rolling deployment replaces the instances in groups while the others continue to serve customers.</Figure>
+
+<WorkedExample>
+Pantry replaces 3 of its 31 instances at a time, and each group takes 2 minutes. This requires 11 groups, or about **22 minutes**.
+
+During the deployment, 28 instances process 4,340 requests per second, or 155 each. The utilisation increases from 70% to about **78%**.
+</WorkedExample>
+
+Alternatively, new instances can be started before old ones are stopped, which temporarily increases the number of database connections.
+
+A rolling deployment needs few additional resources. Its main weakness is that readiness confirms only that an instance can start. A version that calculates delivery costs incorrectly is ready, and will be installed on every instance.

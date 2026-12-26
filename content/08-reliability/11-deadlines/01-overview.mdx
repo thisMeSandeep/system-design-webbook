@@ -1,0 +1,12 @@
+export const page = { id: "deadline-propagation" };
+export const concept = { title: "Deadline propagation", depth: "D1" };
+
+Fixed timeouts at each service do not take into account how much time has already been used. Suppose the client waits for 2 seconds and the first service needs 1.5 seconds before it calls a second one, which has a timeout of 1 second. The second service may work for up to 1 second, although the client stops waiting after half of that time.
+
+With **deadline propagation**, each request carries the time that remains for the entire operation. Every service subtracts the time that it has used, and passes the rest to the services that it calls.
+
+<Figure name="deadline-chain">The time that remains decreases at each step of the call chain.</Figure>
+
+A service that receives a request with too little remaining time can reject it immediately instead of beginning work that cannot be completed. This is particularly useful during an overload, when many requests have already waited in a queue for most of their time. Processing them would delay the requests that can still succeed.
+
+The effect of an individual service becoming slow is then limited for the complete chain, and no separate set of nested timeouts has to be maintained for each possible path.

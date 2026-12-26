@@ -1,0 +1,25 @@
+export const page = { id: "implementing-health-checks", title: "Implementing the checks" };
+
+Both checks can be simple, because most of their value lies in when they are allowed to fail.
+
+```js
+let started = false;
+let stopping = false; // set during shutdown, see Section 8.12
+
+app.get("/live", (req, res) => res.sendStatus(200));
+
+app.get("/ready", (req, res) => {
+  res.sendStatus(started && !stopping ? 200 : 503);
+});
+
+await loadConfiguration(); // an error here stops the process
+await db.query("SELECT 1");
+await products.warmUp(); // fill the local cache
+started = true;
+```
+
+The handler for `/live` contains no logic, but it is still a meaningful test. It uses the same thread as all other requests, so if the process is blocked by an endless loop, the check receives no response and fails.
+
+The connection to the database is verified once, before the instance reports that it is ready. This prevents the problem from Section 7.3, in which an instance with an incorrect password returned errors quickly and attracted a large share of the traffic. It also stops a faulty deployment, because the new instances never become ready and the old ones are not removed.
+
+If starting takes longer than the liveness check allows, the platform restarts the process before it has finished. Kubernetes provides a separate **startup probe** for this purpose, which delays the other checks until the first success.

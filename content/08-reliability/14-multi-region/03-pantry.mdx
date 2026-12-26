@@ -1,0 +1,13 @@
+export const page = { id: "multi-region-decision", title: "Deciding whether it is needed" };
+
+A second region is justified when an outage of the first would cost more than operating both, or when customers are far apart. It also has less visible costs. Every deployment, schema change and test must include both regions, and a defect that is introduced in both at once affects them together.
+
+Pantry does not operate in a second region. Its target of 99.9% permits 8.8 hours of downtime per year, its customers are in one part of the world, and its images are already distributed by a CDN. The loss of a zone is covered by the arrangement in Section 8.2. The remaining risk is a rare failure of the entire region, for which Pantry stores its backups in another region and can create the system there.
+
+If the store expanded to a distant market, the first step would be a replica and several instances near those customers for browsing, while orders would continue to be processed in the original region. An additional 100 to 200 milliseconds is acceptable for a checkout that may take 2 seconds.
+
+<CommonMistakes>
+- Adding a region before the system can tolerate the loss of a zone.
+- Assuming that the second region can support the full load without testing it.
+- Depending on a component in the first region, such as the login service or the secret store, from the second.
+</CommonMistakes>

@@ -1,0 +1,15 @@
+export const page = { id: "blue-green-deployment", title: "Blue-green deployment" };
+
+A **blue-green deployment** uses two complete environments. One of them, for example blue, serves all customers. The new version is installed in the other, green, where it can be tested without affecting anyone. The load balancer then directs all requests to green.
+
+<Figure name="blue-green">All traffic changes to the new environment at once, and can be directed back in the same way.</Figure>
+
+The main advantage is a fast return to the previous version. Blue continues to run after the change, so a problem can be corrected within seconds by directing the requests back to it. A rolling deployment, in contrast, would have to replace all the instances again.
+
+The method has several costs.
+
+- Twice the number of instances is needed during the deployment. For Pantry, this is 62 instead of 31.
+- All customers receive the new version at the same moment, so a defect that the tests did not reveal affects everyone until it is detected.
+- The local caches of the new environment are empty when the full traffic arrives, unless they are filled in advance.
+
+The two environments normally share the same database. The new version must therefore use a schema that the old one also understands, as Section 5.8 explained. If green has stored orders in a format that blue cannot read, directing the requests back does not restore the service.

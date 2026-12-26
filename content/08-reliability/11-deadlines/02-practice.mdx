@@ -1,0 +1,12 @@
+export const page = { id: "deadlines-in-practice", title: "Passing the deadline on" };
+
+The deadline can be sent in two forms. An absolute time, such as 14:03:07.250, is easy to compare, but is correct only if the clocks of the machines agree. A remaining duration, such as 480 milliseconds, does not depend on the clocks, but does not include the time that the message spends in the network. The second form is more common between machines, because network delays within a region are small, whereas clocks can differ by a larger amount.
+
+gRPC supports deadlines directly. The client sets one, the protocol transmits the remaining time in the `grpc-timeout` header, and the server can determine whether the call has expired. Whether the deadline is automatically applied to further calls depends on the language, so this should be verified. For HTTP, no standard header exists. Teams define their own and process it in shared middleware.
+
+Two cases require care:
+
+- **Work that must be completed.** After a card has been charged, recording the result should not be cancelled because the customer's time has expired. Such steps need their own limit, or must be continued by a background job.
+- **Values from clients.** A public client could send a very long duration. The first service should therefore apply its own maximum.
+
+Pantry is a single service, so the limit of 8 seconds that is passed to each function during checkout has the same purpose. The technique becomes important when requests pass through three or more services.

@@ -1,0 +1,15 @@
+export const page = { id: "redundancy-levels", title: "Redundancy at each level" };
+
+A redundant service provides little protection if all its instances depend on one database or run on one physical machine. Each level needs its own arrangement.
+
+| Level | Redundancy in Pantry | Failure that it covers |
+|---|---|---|
+| Application | 31 stateless instances | A process or a machine stops |
+| Database | One primary and two replicas | A database server is destroyed |
+| Session store | One primary and one replica | A Redis server stops |
+| Load balancer | Two, sharing one address | A load balancer stops |
+| Infrastructure | Three availability zones | A data centre loses power or network |
+
+An **availability zone** is one or more data centres with a separate power supply and network. The zones of one region are close enough for a round trip of about a millisecond, so the synchronous replication from Section 5.1 can be used between them.
+
+Dividing the components between the zones requires more than an even number of instances. If the primary database is in zone A and both of its replicas are in zone B, the loss of zone B leaves no replica to confirm the commits, and orders stop although zone A is not affected. Pantry places the primary and the two replicas in three different zones, so that the loss of any one leaves at least two copies.

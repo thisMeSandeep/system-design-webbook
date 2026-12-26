@@ -1,0 +1,15 @@
+export const page = { id: "multi-region" };
+export const concept = { title: "Multi-region architecture", depth: "D1" };
+
+A **region** is a geographic area that contains several availability zones. A system in one region can tolerate the loss of a zone, but not a failure of the entire region, such as a natural disaster or a fault in a central service of the cloud provider. A **multi-region architecture** operates the system in two or more regions.
+
+There are three reasons for doing so: to continue after the failure of a region, to reduce the latency for distant customers, and to store data in the country that the law requires.
+
+| Arrangement | Normal operation | If the main region fails |
+|---|---|---|
+| Backups in a second region | One region | The system is created again, within hours |
+| Active-passive | The second region receives a copy of the data | It is activated within minutes |
+| Active-active, writes in one region | Both answer reads | Writes move to the second region |
+| Active-active, writes in all regions | Both accept all requests | The other continues |
+
+The cost and complexity increase with each row. The last arrangement is considerably more difficult than the others, because the same data can be changed in two places at the same time.

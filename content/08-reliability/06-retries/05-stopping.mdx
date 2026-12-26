@@ -1,0 +1,20 @@
+export const page = { id: "stopping-retries", title: "When to stop" };
+
+Retries must be limited in number and in time. The number protects the dependency, and the time protects the caller, because an attempt that begins after the customer has left has no value.
+
+For requests from customers, two or three attempts in total are usually sufficient. The benefit decreases rapidly with each one. If failures are independent, the second attempt already corrects most of them, and if they are not, a tenth attempt is no more likely to succeed than the third.
+
+Before each new attempt, the caller should compare the remaining time with the time that the attempt needs. If Pantry has used 7 of its 8 seconds, another charge with a timeout of 3 seconds cannot be completed. It is better to respond immediately while there is still time to do so.
+
+## After the last attempt
+
+The code must also define what happens when all attempts have failed.
+
+| Situation | Final action |
+|---|---|
+| Optional data, such as recommendations | Omit it from the page |
+| Required data, such as the product | Return 503 |
+| Charge with an unknown result | Keep the order pending, and continue in the background |
+| Email job in a worker | Move it to a separate queue for examination |
+
+The third row transfers the responsibility from the request to a background process, which can continue for much longer than a customer would wait. Chapter 9 explains the fourth.

@@ -1,0 +1,25 @@
+export const page = { id: "retry-budgets", title: "Limiting the total number of retries" };
+
+A limit of three attempts applies to each request separately and does not restrict their total. A **retry budget** limits retries to a proportion of all requests, for example 10%. When only a few requests fail, all of them can be repeated. When most fail, the budget is used up quickly, and further failures are returned without a retry.
+
+```js
+class RetryBudget {
+  tokens = 10;
+  recordRequest() {
+    this.tokens = Math.min(10, this.tokens + 0.1); // 10% of requests
+  }
+  allowRetry() {
+    if (this.tokens < 1) return false;
+    this.tokens -= 1;
+    return true;
+  }
+}
+```
+
+This is the token bucket from Section 3.7, but it is filled by requests instead of by time. Each instance keeps one budget in memory for each dependency.
+
+<WorkedExample>
+With a budget of 10%, the load of 1,050 queries per second can increase to at most 1,050 × 1.1 = **1,155** during a long failure. This is below the capacity of 1,500, so the database recovers when the disturbance ends.
+
+If three layers each have such a budget, the load is multiplied by at most 1.1³ ≈ **1.33** instead of 27.
+</WorkedExample>

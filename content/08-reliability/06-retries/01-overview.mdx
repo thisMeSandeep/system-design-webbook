@@ -1,0 +1,18 @@
+export const page = { id: "retries" };
+export const concept = { title: "Retries, backoff and jitter", depth: "D3" };
+
+Many failures last only for a short time. A connection may be interrupted, an instance may be stopping during a deployment, or a database may be completing a failover. A **retry** repeats a failed operation in the expectation that the next attempt succeeds.
+
+<WorkedExample>
+Suppose each attempt fails with a probability of 1%, independently of the others.
+
+With one retry, both attempts fail with a probability of 0.01 × 0.01 = **0.01%**.
+
+At 100,000 orders per day, this reduces the number of failures from **1,000 to 10**.
+</WorkedExample>
+
+The assumption of independence is essential. It is reasonable for a lost connection, because the second attempt uses a different one. If the server is overloaded or contains a defect, however, the second attempt probably fails for the same reason, and the retry only adds load.
+
+A retry policy therefore has to answer three questions, which the following pages discuss: which failures should be repeated, how long to wait before the next attempt, and when to stop.
+
+Retries also conceal problems. If 5% of the first attempts fail and nearly all of the second ones succeed, the error rate appears normal while the latency increases. The number of retries should be recorded as a separate metric, so that the original failure remains visible.

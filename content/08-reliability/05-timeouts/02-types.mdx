@@ -1,0 +1,16 @@
+export const page = { id: "timeout-types", title: "Different timeouts for one call" };
+
+A single call consists of several stages, and client libraries usually provide a separate limit for each of them.
+
+| Timeout | Limits the time for | Typical value within one region |
+|---|---|---|
+| Pool wait | Obtaining a connection from the pool | 1 second |
+| Connection | Establishing TCP and TLS | 0.5 to 1 second |
+| Request | Receiving the response to one attempt | Depends on the operation |
+| Operation | All attempts and the waits between them | Depends on the caller |
+
+The connection timeout can be short, because establishing a connection requires only a few round trips and does not depend on the amount of work. If a server in the same region has not accepted a connection within a second, waiting longer rarely helps. The result is also certain, since the request has not been sent and can safely be directed to another server.
+
+A request timeout is different, because the server may have processed the request. The caller must treat the result as unknown.
+
+Some libraries define the request timeout as the longest pause between two pieces of data instead of the total duration. A server that sends one byte every few seconds then never exceeds it, and the call can continue for hours. The documentation should be checked, and a limit for the whole operation should be set in addition.

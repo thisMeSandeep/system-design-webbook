@@ -1,0 +1,21 @@
+export const page = { id: "load-shedding", title: "Rejecting excess load" };
+
+Degradation is also necessary when nothing has failed but the traffic exceeds the capacity. If an overloaded service accepts every request, the waiting time grows until all responses arrive after their timeouts. **Load shedding** means rejecting some requests immediately, so that the others can be completed in a normal time.
+
+<WorkedExample>
+The advertisement from Section 7.1 increases the traffic to 6,510 requests per second. The 31 instances can process 6,200, and remain responsive up to about 90%, or 5,580.
+
+6,510 − 5,580 = **930 requests per second**, or 14%, are rejected. The other 86% are answered normally.
+</WorkedExample>
+
+An instance can recognise an overload from the number of requests in progress. At full capacity, it has 200 × 0.05 = 10 on average. With a limit of 20, further requests receive a 503 response with `Retry-After` before any significant work is performed.
+
+The requests should not be selected at random, because they differ in value.
+
+| Priority | Requests | Under overload |
+|---|---|---|
+| High | Checkout, payment results, health checks | Accepted as long as possible |
+| Normal | Product pages, search | Rejected when the limit is reached |
+| Low | Recommendations, reports, crawlers | Rejected first |
+
+Checkout amounts to only about 6 requests per second, so accepting all of it has almost no effect on the capacity.

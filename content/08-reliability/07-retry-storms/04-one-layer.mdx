@@ -1,0 +1,19 @@
+export const page = { id: "retrying-at-one-layer", title: "Choosing the layer that retries" };
+
+The simplest protection is to perform retries at only one layer of a call chain. The most suitable one is usually directly above the component that failed, because it repeats only the failed step. If the browser repeats the entire order instead, all the previous steps are executed again.
+
+The layers above must then recognise that a retry is no longer useful. The orders service can return 503 with a `Retry-After` header, or an error code that states that the attempts have been exhausted, and the client does not repeat the request immediately.
+
+An exception is the connection between the browser and the store, where only the browser can detect a failure. It should therefore retry connection errors, but not the errors that the service has already handled.
+
+Overloaded servers can also contribute by rejecting excess requests early, which requires much less work than processing them. Section 8.9 describes this technique.
+
+<KeyIdea>
+Retries should be performed at one layer and limited to a small proportion of the traffic, so that a failing component receives only slightly more load than a healthy one.
+</KeyIdea>
+
+<CommonMistakes>
+- Adding retries in the service without checking whether the client library or the proxy already performs them.
+- Limiting the attempts per request, but not the total.
+- Testing retries only with a single failed request.
+</CommonMistakes>

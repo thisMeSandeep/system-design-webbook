@@ -1,0 +1,22 @@
+export const page = { id: "breaker-settings", title: "Deciding when to open" };
+
+The breaker needs a rule that distinguishes a failing dependency from a few isolated errors. A common rule is a proportion of failures within a period, combined with a minimum number of calls.
+
+| Setting | Purpose | Value for Pantry's cache |
+|---|---|---|
+| Failure rate | Opens the breaker | 50% |
+| Period | Limits the results that are considered | 10 seconds |
+| Minimum number of calls | Prevents a decision based on very few results | 20 |
+| Open period | Time before the next test | 5 seconds |
+
+The minimum number is important when calls are infrequent, because one failure out of one call would otherwise be a rate of 100%.
+
+<WorkedExample>
+Each of the 31 instances reads the cache 140 times per second, or **1,400 times** in 10 seconds. The rule can be evaluated reliably.
+
+Charges are less frequent. At 6 orders per second, one instance sends 6 ÷ 31 ≈ 0.19 charges per second, or about **2** in 10 seconds. The minimum of 20 would never be reached.
+</WorkedExample>
+
+For the payment provider, a longer period or a rule such as "5 consecutive failures" is more suitable. The instances could also share their results through Redis, although the breaker would then have a dependency of its own.
+
+Only failures of the dependency should be counted. A declined card or a 404 response shows that the dependency is working, and must not open the breaker.

@@ -1,0 +1,24 @@
+export const page = { id: "verifying-single-points", title: "Verifying the analysis" };
+
+Whether the system behaves as the analysis predicts can be determined only by stopping components deliberately, first in a test environment and later, with suitable precautions, in production.
+
+1. Select one component, and write down which operations should continue.
+2. Generate normal traffic, so that the effect on customers can be measured.
+3. Stop the component, and separately make it slow, since the two failures often have different results.
+4. Compare the result with the expectation, and record the recovery time.
+
+Such tests often reveal a forgotten dependency or a missing timeout. The practice is known as **chaos engineering** when it is performed regularly on a running system.
+
+<KeyIdea>
+A component is a single point of failure for a particular operation if the operation cannot continue without it, including during the time needed to activate a replacement.
+</KeyIdea>
+
+<CommonMistakes>
+- Counting copies without examining how the system changes to them.
+- Examining only servers, and omitting certificates, configuration and external services.
+- Allowing an optional step, such as an email, to cancel an order.
+</CommonMistakes>
+
+<Interview>
+After drawing a design, name its remaining single points of failure before you are asked. For each one, state the affected operation, the recovery time, and whether you would accept it.
+</Interview>

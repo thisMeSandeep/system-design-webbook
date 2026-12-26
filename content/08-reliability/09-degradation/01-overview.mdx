@@ -1,0 +1,16 @@
+export const page = { id: "graceful-degradation" };
+export const concept = { title: "Fallbacks and graceful degradation", depth: "D2" };
+
+When a dependency is unavailable, the entire request does not always have to fail. **Graceful degradation** means that the system continues to provide its essential functions while less important ones are reduced or omitted. The alternative response that replaces a failed operation is called a **fallback**.
+
+The first step is to classify the dependencies of each page or operation. This is a decision about the product as well as about the technology, so it should be made together with the people responsible for the store.
+
+| Part of the product page | Importance | Behaviour if it fails |
+|---|---|---|
+| Name, price, description | Essential | Use an older copy, otherwise return 503 |
+| Stock label | Useful | Omit it, and check the stock at checkout |
+| Images | Useful | Display a placeholder |
+| Recommendations | Optional | Omit the section |
+| Number of items in the cart | Optional | Omit the number |
+
+The classification must be reflected in the code. If the handler waits for all five parts and any error causes a 500 response, recommendations are as essential as the price. Optional parts should have a short timeout and their own error handling, or be requested separately by the browser after the main content has been displayed.

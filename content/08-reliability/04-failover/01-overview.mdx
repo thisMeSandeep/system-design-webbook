@@ -1,0 +1,14 @@
+export const page = { id: "failover" };
+export const concept = { title: "Failover", depth: "D2" };
+
+**Failover** is the process of transferring the work of a failed component to a healthy one. For stateless instances it is simple, because the load balancer selects another instance and no data has to be moved. For a component with state, such as the database primary, the replacement must have the correct data, and the old primary must stop accepting writes.
+
+<Figure name="failover-steps">A monitor detects the failure, prevents the old primary from continuing, and promotes a replica.</Figure>
+
+1. **Detect** that the primary has failed, usually through several missed checks.
+2. **Select** the replica that has received the latest changes.
+3. **Isolate** the old primary, so that it can no longer accept writes.
+4. **Promote** the selected replica, which then accepts writes.
+5. **Redirect** the clients and the other replicas to the new primary.
+
+An engineer who performs these steps manually can avoid unnecessary failovers, but needs minutes or hours. Pantry uses the automatic failover of a managed database service. The team must still understand the steps, because they determine how the application behaves during the change.

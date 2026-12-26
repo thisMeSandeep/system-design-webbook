@@ -1,0 +1,12 @@
+export const page = { id: "retrying-payments", title: "Retrying a charge in Pantry" };
+
+The charge during checkout shows how timeouts, retries and idempotency depend on one another.
+
+<Figure name="charge-retry">The first response is lost. The second attempt has the same key, so the provider returns the original result.</Figure>
+
+1. The service stores the pending order in the database, so that the operation can be continued after a failure.
+2. It requests the charge with the key `order-8812-charge` and a timeout of 3 seconds.
+3. After a timeout, it waits for a random period of up to 0.5 seconds and repeats the request with the **same key**.
+4. If the second attempt succeeds, the order is marked as paid.
+
+The order of the first two steps matters. If the charge were requested before the order was stored, a failure of the instance would leave a payment without any record of the purchase in Pantry's database.

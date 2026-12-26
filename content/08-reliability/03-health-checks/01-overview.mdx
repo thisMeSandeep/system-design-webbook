@@ -1,0 +1,18 @@
+export const page = { id: "health-checks" };
+export const concept = { title: "Health checks", depth: "D2" };
+
+Section 7.3 explained how a load balancer uses health checks to exclude an instance. The platform that runs the instances also uses them, to determine whether a process must be restarted. These are different decisions, and they require different checks.
+
+A **liveness check** determines whether the process is still able to work. If it fails repeatedly, the platform stops the process and starts a new one. A **readiness check** determines whether the instance should receive requests at this moment. If it fails, the instance continues to run but is excluded until the check succeeds again.
+
+<Figure name="health-check-types">The same instance answers two checks, and each result leads to a different action.</Figure>
+
+| Situation | Liveness | Readiness |
+|---|---|---|
+| The instance is loading its configuration | Succeeds | Fails |
+| Normal operation | Succeeds | Succeeds |
+| The instance is shutting down | Succeeds | Fails |
+| The process is blocked and answers nothing | Fails | Fails |
+| The database is unavailable | Succeeds | Usually succeeds |
+
+A restart is useful only if a new process would work better than the old one. This is true for a deadlock or a corrupted state in memory, but not for an instance that is waiting for a database.

@@ -1,0 +1,18 @@
+export const page = { id: "timeouts" };
+export const concept = { title: "Timeouts", depth: "D3" };
+
+A **timeout** is the longest period for which a caller waits before it treats an operation as failed. Without one, a request to a server that has stopped responding can wait indefinitely, since the caller cannot distinguish a slow response from one that will never arrive.
+
+The purpose of a timeout is to protect the caller. While it waits, it keeps the request in memory and may hold a connection that other requests need. Little's law, introduced in Section 1.4, shows how quickly this accumulates.
+
+<WorkedExample>
+Pantry receives about 6 orders per second at the peak, and a charge normally takes 0.4 seconds. About 6 × 0.4 = **2.4 charges** are in progress at any time.
+
+The provider stops responding. The built-in `fetch` function of Node.js waits up to 300 seconds for a response by default, so the number increases to 6 × 300 = **1,800**.
+
+With a timeout of 3 seconds, it remains at 6 × 3 = **18**.
+</WorkedExample>
+
+The customers cannot pay in either case. With the timeout, however, they receive an answer after a few seconds, and the waiting orders do not occupy the resources that other customers need for browsing.
+
+Every operation that leaves the process needs a timeout. This includes calls to internal services, the cache, the database and object storage, as well as waiting for a connection from a pool.

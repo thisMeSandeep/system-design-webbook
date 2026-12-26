@@ -1,0 +1,15 @@
+export const page = { id: "shutdown-other-work", title: "Workers and sudden termination" };
+
+A background worker has no load balancer in front of it. After the signal, it stops taking new jobs from the queue and completes the current one. If the job would take longer than the permitted period, it should save its progress or return the job to the queue, so that another worker can continue it.
+
+Connections that remain open for a long time do not finish by themselves. The instance should inform the client, if the protocol permits it, or close the connection, and the client then connects to another instance. As Section 8.6 explained, the clients should add a random delay so that they do not all reconnect together.
+
+A graceful shutdown reduces the number of interrupted requests, but correctness must not depend on it. A machine can lose power, and the platform can terminate a process that uses too much memory, in both cases without a warning. An order must therefore be recoverable from the database at every step. The shutdown procedure improves the experience of customers during planned changes, whereas transactions and idempotency protect the data during unplanned ones.
+
+<CommonMistakes>
+- Starting the service through a shell script that receives `SIGTERM` but does not forward it.
+- Closing the port immediately after `SIGTERM`.
+- Allowing more time for the requests than the platform allows for the process.
+- Closing the database connections before the last request has finished.
+- Relying on the shutdown code to save data that would otherwise be lost.
+</CommonMistakes>

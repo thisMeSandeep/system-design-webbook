@@ -1,0 +1,19 @@
+export const page = { id: "disaster-recovery" };
+export const concept = { title: "Disaster recovery", depth: "D1" };
+
+The mechanisms described so far keep the system available when a component fails. **Disaster recovery** concerns events that they cannot absorb, such as the loss of a region, an incorrect command that deletes the orders, or an attacker who encrypts all data. The system must then be restored from what remains.
+
+Two objectives describe the requirement.
+
+- The **recovery point objective**, or RPO, is the longest period of recent data that may be lost.
+- The **recovery time objective**, or RTO, is the longest time that may pass until the system works again.
+
+<Figure name="rpo-rto">The RPO is measured backwards from the event, and the RTO forwards.</Figure>
+
+<WorkedExample>
+With one backup every night, an event shortly before the next backup destroys almost 24 hours of data. For Pantry, this is up to **100,000 orders**.
+
+If the write-ahead log is also copied to another location every minute, the loss is limited to about one minute, or 6 × 60 = **360 orders** at the peak.
+</WorkedExample>
+
+Both objectives are decisions of the business, because shorter values cost more. Different data can have different objectives. The product cache needs no backup at all, whereas orders and payments require the strictest values.

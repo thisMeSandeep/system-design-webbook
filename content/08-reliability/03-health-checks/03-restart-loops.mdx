@@ -1,0 +1,22 @@
+export const page = { id: "restart-loops", title: "Checks that cause outages" };
+
+A liveness check that includes a shared dependency can turn a brief disturbance into a long outage.
+
+<WorkedExample>
+Suppose `/live` executes a database query, and the database is slow for one minute. The platform checks every 10 seconds and restarts an instance after 3 failures.
+
+After about 30 seconds, all 31 instances are restarted together. Each needs 60 seconds to start.
+
+The database recovers after one minute, but the store is unavailable until at least 30 + 60 = **90 seconds**. The instances then return with empty local caches and open up to **310 connections** at the same time.
+</WorkedExample>
+
+The additional load may make the database slow again, which causes the next restart. The team observes instances that restart continuously and may search for a defect in the service, although the check is the cause.
+
+If a dependency is unavailable, the service should continue to run, answer what it can, and report the problem through its metrics. A dependency belongs in the readiness check only when it affects a single instance, or when the instance cannot perform any useful work without it and another instance could.
+
+<CommonMistakes>
+- Using one endpoint for both liveness and readiness.
+- Including the database in the liveness check.
+- Using a time limit so short that a brief pause of the process causes a restart.
+- Treating successful checks as proof that customers can place orders, which requires external monitoring of the complete flow.
+</CommonMistakes>

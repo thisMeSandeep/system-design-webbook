@@ -1,0 +1,19 @@
+export const page = { id: "persistent-overload", title: "An overload that does not end" };
+
+A retry storm can keep a system in failure after the original cause has disappeared.
+
+<WorkedExample>
+Pantry's database receives 1,050 queries per second and has a capacity of 1,500. A disturbance of a few seconds causes the queries to time out.
+
+Each failed query is attempted 3 times, so the load increases to 1,050 × 3 = **3,150 queries per second**, more than twice the capacity.
+
+The disturbance ends, but the load does not decrease. Most queries still time out, and are therefore still repeated.
+</WorkedExample>
+
+The normal load and the overload are both stable conditions. The system does not return to the first by itself, because the retries that result from the overload are sufficient to maintain it. Failures of this type are described as **metastable**.
+
+Work that has been abandoned makes the situation worse. The database continues to process queries whose callers have already stopped waiting, so it is fully occupied but completes almost nothing useful.
+
+To recover, the load must be reduced below the level at which requests succeed again. An operator may have to block part of the traffic, disable the retries or stop some instances, and then increase the traffic gradually. Adding capacity can also help, but the additional capacity must exceed the increased load and not only the original one.
+
+It is preferable to limit the retries in advance, as the next page describes.

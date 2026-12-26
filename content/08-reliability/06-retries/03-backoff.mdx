@@ -1,0 +1,19 @@
+export const page = { id: "exponential-backoff", title: "Waiting between attempts" };
+
+An immediate retry is suitable for a single broken connection, but not for a server that needs time to recover. Increasing the wait after each failure is called **backoff**. With **exponential backoff**, the wait is doubled each time until it reaches a maximum:
+
+`wait = min(maximum, base × 2^(attempt − 1))`
+
+<WorkedExample>
+With a base of 100 milliseconds and a maximum of 2 seconds, the waits are:
+
+100, 200, 400, 800, 1,600, 2,000, 2,000 milliseconds, and so on.
+
+Six attempts have five waits between them, with a total of 100 + 200 + 400 + 800 + 1,600 = **3.1 seconds**.
+</WorkedExample>
+
+The first waits are short, so a brief disturbance causes little delay. If the failure continues, the attempts become less frequent, and the load on the failing component decreases. The maximum prevents a caller from waiting for many minutes after a long outage has ended.
+
+The values depend on who is waiting. When a customer is waiting for a page, only one or two short waits are acceptable. A background worker that sends emails can begin with several seconds and continue for hours, because the target of 5 minutes applies to normal operation and a late email is better than none.
+
+If the server provides a `Retry-After` header, the client should wait for at least this time, since the server has better information than a general formula.

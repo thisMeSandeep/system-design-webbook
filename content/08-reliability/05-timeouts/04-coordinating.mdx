@@ -1,0 +1,17 @@
+export const page = { id: "coordinating-timeouts", title: "Timeouts along the request path" };
+
+Several components wait for the same request at once. If an outer component stops waiting before an inner one, the inner one continues work whose result nobody will receive. Each timeout should therefore be longer than all the work that it encloses.
+
+<Figure name="nested-timeouts">The limits for placing an order. The outer ones are longer than the work inside them.</Figure>
+
+<WorkedExample>
+The service permits two charge attempts of 3 seconds each, with a wait of up to 0.5 seconds between them: 3 + 0.5 + 3 = **6.5 seconds**.
+
+The two database transactions have a limit of 0.5 seconds each, giving 6.5 + 1 = **7.5 seconds**.
+
+The service limits the complete operation to 8 seconds, the load balancer waits 10, and the browser waits 15.
+</WorkedExample>
+
+With this order, the service always has the opportunity to respond first. It can report that the payment is still being confirmed, and include the order ID. If the load balancer had a limit of 5 seconds, the customer would receive a general 504 error while the service was still processing the charge.
+
+The calculation should be repeated whenever a retry is added. A third attempt of 3 seconds would exceed the limit of the service, and the limits outside it would no longer be sufficient either.

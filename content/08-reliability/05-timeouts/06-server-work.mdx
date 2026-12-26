@@ -1,0 +1,25 @@
+export const page = { id: "work-after-timeout", title: "Work that continues after a timeout" };
+
+When a client stops waiting, the server is not necessarily informed. A database, for example, usually continues to execute a query whose client has disconnected. If the client repeats the request, the database executes the same slow query twice.
+
+The server should therefore have limits of its own. In PostgreSQL, a limit can be configured for the user with which the service connects:
+
+```sql
+ALTER ROLE pantry_service SET statement_timeout = '500ms';
+ALTER ROLE pantry_reports SET statement_timeout = '10min';
+```
+
+The database cancels a statement that exceeds the limit and returns an error. Separate roles allow the reports to run longer than customer requests. This limit applies to each statement, so a transaction with several statements also needs a limit for its total duration, such as `transaction_timeout` in PostgreSQL 17 and later.
+
+## Unknown results
+
+A timeout during a read can be handled by repeating it or by returning an error. A timeout during a write leaves the result unknown, as Section 2.2 explained. The response depends on whether the state can be determined.
+
+| Operation | After a timeout |
+|---|---|
+| Read a product | Repeat, or use another copy |
+| Store an order | Look up the idempotency key, then repeat if necessary |
+| Charge a card | Repeat with the same key, and keep the order pending |
+| Add an email job | Repeat, and accept that two emails may be sent |
+
+The state "unknown" must be represented in the data model. An order that can only be paid or failed forces the code to select one of them without evidence.

@@ -1,0 +1,27 @@
+export const page = { id: "using-a-breaker", title: "Using the circuit breaker" };
+
+Each instance creates one breaker for each dependency, and all calls to that dependency pass through it. For the product cache, a rejected call can be treated as a miss:
+
+```js
+const callCache = createBreaker({ maxFailures: 5, openMs: 5000 });
+
+async function readFromCache(key) {
+  try {
+    return await callCache(() => cache.get(key)); // timeout: 50 ms
+  } catch {
+    return null; // treated as a miss, with limited database access
+  }
+}
+```
+
+<WorkedExample>
+The cache does not respond for 10 minutes. Each instance receives 140 product requests per second.
+
+Without a breaker, every request waits 50 ms for the timeout, and 140 × 600 = **84,000 calls** fail.
+
+With the breaker, one test call is sent about every 5 seconds, so approximately 600 ÷ 5 = **120 calls** fail. All other requests continue without the delay.
+</WorkedExample>
+
+The operation must throw an error only for failures that should be counted. A missing key is a normal result, for which `cache.get` returns `null`.
+
+The caller of the payment provider should handle `CircuitOpenError` separately, because no request was sent in this case. If there was no earlier attempt, the order can be cancelled immediately.

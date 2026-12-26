@@ -1,0 +1,15 @@
+export const page = { id: "multi-region-challenges", title: "Distance and data" };
+
+The main difficulty is the time that data needs to travel between regions. Section 5.1 assumed 100 milliseconds for a round trip between continents, and this is determined largely by the distance.
+
+<WorkedExample>
+A product page executes 3 queries, one after another. If the instances in the second region use the database in the first, the queries alone take 3 × 100 = **300 ms**, which exceeds the target of 200 ms.
+
+With a replica in the second region, each query takes a few milliseconds.
+</WorkedExample>
+
+Reads can therefore be served locally, provided that slightly outdated results are acceptable. For writes, there is no equivalent solution. Waiting for a confirmation from the other region adds at least 100 milliseconds to each commit. Without waiting, the most recent orders are lost if the region is destroyed. Section 10.3 returns to this choice.
+
+If both regions accept writes for the same stock row, each can sell the last item. This can be avoided by assigning each customer or product to one region that processes all its changes.
+
+Failover between regions is also more difficult to decide. The two regions cannot easily distinguish a failure of the other from an interruption of the connection between them, so an incorrect decision leads to the split brain described in Section 8.4. Clients must be directed to the other region through DNS or a global load balancer, and that region must have enough capacity for all the traffic.

@@ -1,0 +1,16 @@
+export const page = { id: "redundancy" };
+export const concept = { title: "Redundancy", depth: "D2" };
+
+**Redundancy** means operating more components than the normal load requires, so that the remaining ones can continue after a failure. The additional components can be used in two ways.
+
+In an **active-active** arrangement, all copies process requests at the same time. Pantry's service instances work in this way. In an **active-passive** arrangement, one copy performs the work and another, called the **standby**, waits to replace it. The database primary and its replicas follow this arrangement for writes.
+
+| | Active-active | Active-passive |
+|---|---|---|
+| Normal operation | All copies share the load | The standby is idle or has limited work |
+| After a failure | The others receive more requests | The standby must be activated |
+| Interruption | Short, until the failed copy is excluded | Longer, until the failover is complete |
+| Main difficulty | Copies must not have conflicting state | The standby may not work when it is needed |
+| Suitable for | Stateless services, caches of public data | Databases with one primary |
+
+Active-active is preferable where it is possible, because every copy is continuously tested by real traffic. A standby that has not processed a request for a year may have an outdated configuration, an expired password or insufficient capacity, and this becomes apparent only during the failure. It should therefore be activated regularly as part of a planned test.

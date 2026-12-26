@@ -1,0 +1,14 @@
+export const page = { id: "unresolved-charges", title: "When the result remains unknown" };
+
+If the second attempt also ends without a result, the request from the customer should not continue any longer. The responsibility then passes to a background process.
+
+1. The service leaves the order in the pending state and returns `202 Accepted` with the order ID.
+2. The page informs the customer that the payment is being confirmed, and requests the state of the order at intervals.
+3. The background job repeats the charge with the same key and with increasing waits, until the provider returns a definite result.
+4. The order is marked as paid, or it is cancelled and its stock is released.
+
+If the provider is still processing the first attempt, it may answer the second with 409. This is a temporary result, and the service should treat it like a timeout and not as a declined payment.
+
+The stock remains reserved while the result is unknown. The process that releases expired reservations must therefore not release those of an order whose charge is unresolved. Otherwise, the item could be sold to another customer before the first payment is confirmed.
+
+The background job also needs a limit. If the provider has not given a result after several hours, for example, the order should be presented to an employee, who can contact the provider. The job must stop before the provider deletes the idempotency key, because a later attempt with the same key would be treated as a new charge.

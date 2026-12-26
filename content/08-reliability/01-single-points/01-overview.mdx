@@ -1,0 +1,10 @@
+export const page = { id: "single-points-of-failure" };
+export const concept = { title: "Single points of failure", depth: "D3" };
+
+A **single point of failure** is a component whose failure stops the system, because no other component can perform its function. Section 1.6 identified the database as one in the first version of Pantry. The design has changed considerably since then, so the analysis must be repeated.
+
+<Figure name="failure-points">Components drawn once in this design have no replacement when they fail.</Figure>
+
+The definition depends on which operation is considered. The payment provider is a single point of failure for checkout, but not for browsing, because product pages do not need it. The question should therefore be asked separately for each important flow, and the answer compared with the target for that flow.
+
+It also depends on time. The database has two replicas, so the data survives the loss of the primary. Until one of the replicas has been promoted, however, no orders can be stored. A component with a copy is still a single point of failure if the change to the copy requires an engineer who must first be woken up. Copies and the mechanism that activates them have to be examined together.

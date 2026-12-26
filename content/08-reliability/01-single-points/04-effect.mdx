@@ -1,0 +1,23 @@
+export const page = { id: "failure-impact", title: "Estimating the effect" };
+
+Not every single point of failure deserves the same effort. Its importance can be estimated from how often the component fails and how long the recovery takes.
+
+`downtime per year = failures per year × duration of each failure`
+
+<WorkedExample>
+Pantry's target of 99.9% permits 8.8 hours of downtime per year.
+
+Assume that the primary database fails twice a year. If an engineer must be notified, investigate and promote a replica, this may take 3 hours:
+
+2 × 3 hours = **6 hours**, or about 68% of the permitted downtime.
+
+If the promotion is automatic and takes one minute:
+
+2 × 1 minute = **2 minutes**.
+</WorkedExample>
+
+The number of failures is the same in both cases. The improvement results entirely from the shorter recovery, which is often easier to influence than the reliability of the hardware.
+
+The formula also shows why rare failures can still be important. An event that occurs once in five years but takes two days to repair corresponds to 9.6 hours per year on average, which is more than the entire allowance. Such cases are the subject of Section 8.15.
+
+These values are estimates, and the actual history of incidents should replace them as soon as it is available.

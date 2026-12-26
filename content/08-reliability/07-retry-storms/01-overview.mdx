@@ -1,0 +1,18 @@
+export const page = { id: "retry-storms" };
+export const concept = { title: "Retry storms and retry budgets", depth: "D2" };
+
+A retry policy that is reasonable for one component can be harmful when several components use it at once. A request in a larger system passes through several layers, and if each of them repeats failed calls independently, the numbers of attempts are multiplied.
+
+<Figure name="retry-layers">Three layers with three attempts each can send 27 queries to the database for one action of a customer.</Figure>
+
+<WorkedExample>
+The browser, the orders service and the stock service each make up to 3 attempts. The database fails every query.
+
+The stock service sends 3 queries for each request that it receives. The orders service sends 3 requests to it, and the browser sends 3 to the orders service.
+
+3 × 3 × 3 = **27 queries** for one order.
+</WorkedExample>
+
+The additional load arrives when the database is already in difficulty, and only then, because almost no retries occur during normal operation. This increase in traffic caused by the failure itself is called a **retry storm**. Load tests rarely reveal it, since they usually examine a system in which all dependencies work.
+
+Customers contribute as well. When a page does not load, many of them reload it, which adds another layer that the design cannot control.

@@ -1,0 +1,21 @@
+export const page = { id: "restore-testing", title: "Testing the restoration" };
+
+A backup that has never been restored provides no reliable protection. The file may be incomplete, a permission may be missing, or the procedure may take much longer than expected.
+
+<WorkedExample>
+Pantry's database occupies 300 GB, and the backup is restored at 100 MB per second.
+
+300,000 MB ÷ 100 = 3,000 seconds, or **50 minutes**. Applying the archived log and verifying the data take additional time.
+</WorkedExample>
+
+This alone exceeds the 43 minutes that the target of 99.9% permits in 30 days, and an RTO of 30 minutes could not be achieved in this way. The calculation can be made in advance, but only a test includes the steps that nobody considered.
+
+A restoration should be performed at regular intervals, preferably automatically, into a separate environment. The test should verify the number of recent orders, start the service with the restored database and measure the total time. The written procedure should be followed by someone who did not write it.
+
+After a real event, the restored data must also be compared with external systems. The payment provider may have charges for orders that no longer exist in the database, and these customers must be identified.
+
+<CommonMistakes>
+- Confirming that backups were created, but not that they can be restored.
+- Storing backups with the same credentials as the database.
+- Defining an RTO without measuring the duration of a restoration.
+</CommonMistakes>

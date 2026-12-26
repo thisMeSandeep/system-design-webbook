@@ -1,0 +1,14 @@
+export const page = { id: "backups", title: "Backups" };
+
+A replica is not a backup, because an incorrect change reaches it within milliseconds. A backup is a separate copy from an earlier time. PostgreSQL and many other databases combine a complete copy with the archived write-ahead log. The database can then be restored to any chosen moment, which is called **point-in-time recovery**. If an incorrect `DELETE` was executed at 14:05, the database can be restored to its state at 14:04.
+
+The backups must be protected from the event that destroys the original.
+
+- **Another region** protects them from the loss of the first.
+- **A separate account** with different credentials protects them from an attacker or an administrator's error in the main account.
+- **A retention lock**, which prevents deletion for a certain period, protects them even if those credentials are stolen.
+- **Several generations** are needed because damage may be noticed only after days or weeks.
+
+Other data must be included as well. Object storage contains the product images, and may need versioning or a copy. The configuration, the infrastructure definitions and the encryption keys are also necessary, since an encrypted backup without its key cannot be read.
+
+Backups contain the same personal data as the production database, and therefore require the same access restrictions and encryption.

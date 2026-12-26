@@ -1,0 +1,15 @@
+export const page = { id: "failover-limits", title: "After the failover" };
+
+A completed failover restores the service, but not the original protection. Pantry then has one primary and one replica instead of two. If the remaining replica also stops, commits wait for a confirmation and the store accepts no orders. A new replica must therefore be created promptly, and copying the data can take a considerable time.
+
+The old primary cannot simply be started again. It may contain changes that were never replicated, and its history then differs from that of the new primary. It must be reset to a common state or created again from a copy before it can join as a replica.
+
+Failover also does not correct every type of fault. If the primary fails because of excessive load, the promoted replica receives the same load and is likely to fail as well. If a defect in a query causes the server to stop, the query will reach the new primary too. A system that fails over repeatedly should therefore stop after a limited number of attempts and notify an engineer.
+
+Because the procedure is used rarely, it should be rehearsed. A planned failover during a quiet period measures the real interruption and confirms that the service reconnects without a restart.
+
+<CommonMistakes>
+- Promoting a replica without ensuring that the old primary has stopped.
+- Setting the detection time so low that brief delays cause a failover.
+- Testing the database failover, but not the reconnection of the service.
+</CommonMistakes>

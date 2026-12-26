@@ -1,0 +1,15 @@
+export const page = { id: "redundancy-capacity", title: "Capacity after a failure" };
+
+Redundancy is effective only if the remaining components can support the entire load. The calculation must consider the largest group that can fail together, which for Pantry is an availability zone rather than a single instance.
+
+<Figure name="zone-capacity">The share of capacity in use before and after the loss of one of three zones.</Figure>
+
+<WorkedExample>
+31 instances are distributed over three zones as 11, 10 and 10. If the first zone fails, 20 instances remain, which can process 20 × 200 = **4,000 requests per second**. The peak of 4,340 exceeds this.
+
+To keep the utilisation at or below 85% after the loss of a zone, the other two need 4,340 ÷ (200 × 0.85) = 25.5, or 26 instances. This is 13 in each zone, and **39 instances** in total.
+</WorkedExample>
+
+The eight additional instances are the cost of tolerating the loss of a zone at the evening peak. With only two zones, each would need all 26 instances, giving 52. A larger number of zones therefore reduces the reserve that is required. Pantry operates the additional instances during the evening. The other calculations in this chapter continue to use 31, the number that the traffic alone requires.
+
+Autoscaling could add the missing instances after the failure instead. This is less expensive, but the store would be overloaded until they are ready. The provider may also have no free machines at that moment.

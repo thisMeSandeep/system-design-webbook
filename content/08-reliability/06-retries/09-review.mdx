@@ -1,0 +1,21 @@
+export const page = { id: "reviewing-retries", title: "Reviewing a retry policy" };
+
+A complete policy can be described in one sentence for each dependency. For Pantry's charge, it is: two attempts with the same idempotency key, 3 seconds each, separated by a random wait of up to 0.5 seconds, only after timeouts, connection errors, 409, 429 and 5xx responses, and then a background job.
+
+The policy should be tested with a dependency that fails in different ways. Useful cases are an error on the first attempt only, an error on every attempt, a response that is lost after the operation was performed, and a `Retry-After` value longer than the remaining time.
+
+<KeyIdea>
+A retry is appropriate when the failure is probably temporary, the operation is safe to repeat and enough time remains. Backoff and jitter reduce the load that the attempts create.
+</KeyIdea>
+
+<CommonMistakes>
+- Repeating a POST request without an idempotency key.
+- Generating a new key for the second attempt.
+- Repeating validation errors, which can never succeed.
+- Using the same fixed wait for all clients.
+- Hiding failures by recording only the final result.
+</CommonMistakes>
+
+<Interview>
+When you mention retries, also state what makes the operation idempotent, the maximum number of attempts, and the use of backoff with jitter. Then explain what happens after the last attempt.
+</Interview>

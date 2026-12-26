@@ -1,0 +1,15 @@
+export const page = { id: "related-failures", title: "Failures that affect every copy" };
+
+Section 1.3 calculated a theoretical availability of 99.9999% for two independent copies with 99.9% each. The calculation is valid only if the copies fail independently, which copies of the same software rarely do.
+
+An incorrect configuration, a software defect or an expired certificate is present in all instances. A request that causes one instance to crash will crash the next one as well when the load balancer or the client repeats it. In the database, an incorrect `DELETE` is applied to every replica. More copies do not help in any of these cases.
+
+These failures are reduced by introducing changes gradually, so that at any moment only some of the copies have the new version. Section 8.13 describes this for deployments, and the same principle applies to configuration changes, certificates and updates of the operating system.
+
+Redundancy also has a cost of its own. Each additional copy must be monitored and updated, and the mechanism that detects failures and switches between copies can itself fail. For a small internal tool, one server that can be recreated from a script in ten minutes may be more reliable in practice than a cluster that nobody on the team fully understands.
+
+<CommonMistakes>
+- Placing all copies in one zone.
+- Calculating the capacity for the loss of one instance when an entire zone can fail.
+- Multiplying the availability of copies that share the same software and configuration.
+</CommonMistakes>

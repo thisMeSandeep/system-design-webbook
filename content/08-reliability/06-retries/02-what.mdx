@@ -1,0 +1,17 @@
+export const page = { id: "what-to-retry", title: "What can be repeated" };
+
+Two conditions must be satisfied. The failure must be temporary, and repeating the operation must be safe.
+
+| Result | Repeat it? | Reason |
+|---|---|---|
+| Connection refused | Yes | The request was not processed |
+| Timeout or lost connection | Only if the operation is idempotent | It may have been processed |
+| 429 Too Many Requests | After the time in `Retry-After` | The limit is temporary |
+| 502, 503 or 504 | Only if the operation is idempotent | Usually temporary, but the result may be unknown |
+| 500 Internal Server Error | At most once, if idempotent | May be a defect that occurs every time |
+| 400, 401, 403, 404 or 422 | No | The same request produces the same result |
+| Card declined | No | This is a valid answer and not a failure |
+
+Reads can always be repeated safely. For writes, safety must be established by the design, for example with an idempotency key or a conditional update. A method that is idempotent by definition, such as PUT, is safe only if the server implements it accordingly.
+
+Database transactions can fail for reasons that make a retry appropriate. After a deadlock, or a conflict under serializable isolation, the database has rolled the transaction back, so its result is known. The whole transaction must be repeated, including its reads, because the values on which it was based may have changed.

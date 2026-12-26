@@ -1,0 +1,17 @@
+export const page = { id: "bulkheads" };
+export const concept = { title: "Bulkheads", depth: "D1" };
+
+A **bulkhead** is a wall that divides a ship into sections, so that a leak fills only one of them. In software, the term describes the separation of resources, so that a problem with one dependency or type of request cannot consume the resources of the others.
+
+Suppose all operations of an instance share a pool of 10 database connections. A few slow reports occupy all ten, and checkout must wait although its own queries are fast. With separate limits, the reports can use at most their own share.
+
+<Figure name="bulkheads">With a shared pool, reports can occupy every connection. With separate pools, four remain available for checkout.</Figure>
+
+The separation can be applied at different levels:
+
+- **Concurrency limits** for each dependency within a process, such as at most 10 charges in progress.
+- **Separate connection pools** for checkout and for other queries.
+- **Separate groups of instances**, as Section 7.4 described for customer requests and reports.
+- **Separate databases** for functions that must not affect one another at all.
+
+A more complete separation provides better protection, but requires more resources. Section 6.10 already used this principle when it limited the product loads and reserved separate connections for checkout.

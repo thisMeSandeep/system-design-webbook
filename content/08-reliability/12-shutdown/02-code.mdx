@@ -1,0 +1,31 @@
+export const page = { id: "shutdown-code", title: "Implementing the shutdown" };
+
+The following code uses the variable `stopping` from Section 8.3, which causes `/ready` to return 503.
+
+```js
+const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
+
+process.once("SIGTERM", async () => {
+  stopping = true;
+  await sleep(15_000); // until the load balancer has excluded us
+
+  // exit in any case if the remaining requests take too long
+  setTimeout(() => process.exit(1), 10_000).unref();
+
+  // connections that are kept alive would otherwise delay the exit
+  setInterval(() => server.closeIdleConnections(), 500).unref();
+  await new Promise((done) => server.close(done));
+  await db.end();
+  process.exit(0);
+});
+```
+
+The method `server.close` stops accepting connections and waits until the existing ones have ended. As the load balancer reuses its connections, those without a current request are closed regularly. The database connections are closed last, because the last requests still need them.
+
+<WorkedExample>
+The load balancer checks every 5 seconds and excludes an instance after 3 failures, which takes up to **15 seconds**.
+
+The longest permitted operation takes 8 seconds, so **10 seconds** are allowed for the remaining requests.
+
+15 + 10 = **25 seconds**, which is below the limit of 30.
+</WorkedExample>

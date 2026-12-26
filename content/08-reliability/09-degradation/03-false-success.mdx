@@ -1,0 +1,16 @@
+export const page = { id: "false-success", title: "Avoiding false success" };
+
+A fallback is harmful if it presents a failure as a success. Suppose the payment provider does not respond, and the service returns "Your order is confirmed" in the expectation that the charge will succeed later. If the card is then declined, the customer has been given incorrect information and may have stopped looking for the product elsewhere.
+
+| Failure | Misleading response | Correct response |
+|---|---|---|
+| The charge has an unknown result | "Your order is confirmed" | "We are confirming your payment" |
+| The order list cannot be loaded | An empty list | "Your orders cannot be displayed at the moment" |
+| The stock is unknown | "In stock" | No label, with a check during checkout |
+| A search fails | "No products found" | "Search is temporarily unavailable" |
+
+The empty list is a particularly common error, because a function that catches an exception often returns an empty array. A customer who sees no orders may believe that the order was lost and place it again. The absence of data and the inability to read it must remain distinguishable at every level, including the API response.
+
+Permissions require special care. If the service cannot determine whether a customer may view an order, it must refuse the request. A fallback that grants access would turn a temporary failure into a security problem.
+
+Fallback responses should also be recorded in the metrics. Otherwise all requests appear successful, and the team may not notice that customers have received reduced pages for several days.

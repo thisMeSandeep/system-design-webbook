@@ -1,0 +1,33 @@
+export const page = { id: "breaker-code", title: "A minimal implementation" };
+
+The following version opens after a number of consecutive failures. Established libraries also support failure rates, metrics and several test calls.
+
+```js
+function createBreaker({ maxFailures = 5, openMs = 5000 } = {}) {
+  let failures = 0;
+  let openUntil = 0;
+  let testing = false;
+
+  return async function call(operation) {
+    const isOpen = failures >= maxFailures;
+    if (isOpen && (testing || Date.now() < openUntil)) {
+      throw new CircuitOpenError();
+    }
+    if (isOpen) testing = true; // half-open: one call as a test
+
+    try {
+      const result = await operation();
+      failures = 0;
+      return result;
+    } catch (error) {
+      failures++;
+      if (failures >= maxFailures) openUntil = Date.now() + openMs;
+      throw error;
+    } finally {
+      if (isOpen) testing = false;
+    }
+  };
+}
+```
+
+The variable `testing` ensures that only one request tests the dependency after the open period. Without it, all waiting requests would be sent at once and could overload a server that has just recovered.

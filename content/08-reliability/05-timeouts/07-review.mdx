@@ -1,0 +1,22 @@
+export const page = { id: "reviewing-timeouts", title: "Reviewing the timeouts" };
+
+Timeouts are easily omitted, because their absence has no effect while all dependencies are fast. A useful review lists every outgoing call of the service with its limit, the measured p99.9 and the behaviour after the limit has been reached.
+
+The configuration should then be tested with a dependency that accepts connections but never responds. This is different from a stopped server, which usually refuses the connection immediately. The test should confirm that the caller responds within the expected time, and that the number of requests in progress remains stable.
+
+In operation, the number of timeouts should be recorded for each dependency. An increase is often the first indication that a dependency is becoming slower.
+
+<KeyIdea>
+A timeout limits the resources that a failing dependency can occupy. It provides no information about whether the operation was performed.
+</KeyIdea>
+
+<CommonMistakes>
+- Relying on the default value of a library, which may be several minutes or unlimited.
+- Using the same timeout for every dependency.
+- Configuring an outer timeout that is shorter than the inner ones.
+- Returning after the timeout without cancelling the operation.
+</CommonMistakes>
+
+<Interview>
+For each arrow that leaves your service, be prepared to state a timeout, the reason for the value and what the service does when it expires. For a payment, explain that the result is unknown and how it is determined.
+</Interview>

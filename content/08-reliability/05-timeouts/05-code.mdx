@@ -1,0 +1,24 @@
+export const page = { id: "timeouts-in-code", title: "Setting timeouts in code" };
+
+In JavaScript, an `AbortSignal` can limit the time for a request:
+
+```js
+async function requestCharge(order, signal) {
+  const response = await fetch(PAYMENT_URL, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "Idempotency-Key": `"order-${order.id}-charge"`,
+    },
+    body: JSON.stringify({ amount: order.total }),
+    // the attempt, or the complete operation, whichever ends first
+    signal: AbortSignal.any([AbortSignal.timeout(3000), signal]),
+  });
+  if (!response.ok) throw new PaymentError(response.status);
+  return response.json();
+}
+```
+
+The signal applies to the entire exchange, including the time needed to read the body. The parameter `signal` represents the 8-second limit of the whole order, so that a second attempt cannot continue beyond it.
+
+A common error is to stop waiting without stopping the work. If a function uses `Promise.race` to return after 3 seconds, the original request continues in the background and keeps its connection. Under load, these abandoned requests accumulate in the same way as if no timeout existed. The timeout must cancel the operation and release its resources.

@@ -1,0 +1,18 @@
+export const page = { id: "testing-degradation", title: "Maintaining the fallbacks" };
+
+The code of a fallback is executed only during failures. Errors in it can therefore remain undetected for a long time, and may then turn a partial failure into a complete one. The team should activate each fallback regularly, for example by disabling the recommendations in the test environment and verifying that the product page is still displayed.
+
+A manual switch is useful in addition to the automatic behaviour. If recommendations place an unexpected load on the database before a sale, an operator can disable them without a deployment. As Section 7.2 noted, such a setting must be stored centrally so that all instances apply it.
+
+The number of fallbacks should remain small. Each one is a variation of the system that must be designed, tested and explained to customers. For a function that is seldom used, a clear error message is often sufficient.
+
+<KeyIdea>
+Decide in advance which functions are essential. When a dependency fails, omit or simplify the others, and inform the customer accurately about anything that has not been completed.
+</KeyIdea>
+
+<CommonMistakes>
+- Returning an empty result when the data could not be read.
+- Confirming an operation whose result is unknown.
+- Using a fallback that depends on the component that has failed.
+- Accepting all requests during an overload, so that none is completed in time.
+</CommonMistakes>

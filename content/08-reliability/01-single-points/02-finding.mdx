@@ -1,0 +1,16 @@
+export const page = { id: "finding-single-points", title: "Examining each flow" };
+
+A systematic method is to trace an operation through the diagram, as in Section 1.5, and to consider the failure of every component and connection that it uses.
+
+| Component used by checkout | If it fails | Single point of failure? |
+|---|---|---|
+| Load balancer | The second one takes over | No |
+| Service instance | The other 30 continue | No |
+| Session store | Its replica is promoted | Only until the promotion |
+| Database primary | A replica is promoted | Only until the promotion |
+| Payment provider | Customers cannot pay | Yes, for checkout |
+| Email queue | Emails are delayed | No, if the order can still be stored |
+
+The last row depends on the implementation. If the service adds the email job during checkout and treats an error from the queue as a failed order, a component that is unimportant to the customer stops all sales. The diagram alone does not reveal this, so the analysis must include the code that handles the error.
+
+The product cache also requires attention. Section 6.10 showed that the database cannot support the traffic without it. Although the code contains a fallback for a missing value, the cache as a whole is necessary for browsing, and it must be analysed like any other required component.

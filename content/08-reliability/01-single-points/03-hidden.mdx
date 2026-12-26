@@ -1,0 +1,14 @@
+export const page = { id: "hidden-single-points", title: "Dependencies missing from the diagram" };
+
+Architecture diagrams normally show servers and databases. Several other dependencies can stop the entire system, although they are rarely drawn.
+
+- **Certificates and domain names.** An expired TLS certificate or domain registration makes every instance unreachable at the same moment.
+- **Configuration.** If all instances read their settings from one place, an incorrect value affects all of them.
+- **Secrets and identity.** An instance that must obtain its database password from a secret store cannot start while that store is unavailable, even if the running instances continue.
+- **Location.** Thirty-one instances in one data centre share its power supply and its network.
+- **Third-party services.** An address lookup or a fraud check that is called during checkout has the same effect on it as the payment provider.
+- **People.** If only one engineer knows how to promote a replica, the recovery depends on whether that person can be reached.
+
+Many of these are used only occasionally, for example when an instance starts. They may therefore remain unnoticed until a failure requires many new instances at once, which is when the system can least tolerate another problem.
+
+A useful exercise is to list everything that a new instance needs before it can serve its first request, and then everything outside the team's control that must be renewed or paid for.

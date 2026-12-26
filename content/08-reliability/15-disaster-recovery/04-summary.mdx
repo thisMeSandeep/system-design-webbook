@@ -1,0 +1,14 @@
+export const page = { id: "chapter-8-summary", title: "Chapter summary" };
+
+Reliability results from several measures that limit one another's weaknesses. Redundant components and failover replace a part that has failed. Timeouts, circuit breakers and bulkheads prevent a slow dependency from occupying all resources. Retries correct brief failures, and backoff, jitter and budgets prevent them from increasing the load. When a dependency remains unavailable, the system continues with its essential functions.
+
+Pantry can now lose an availability zone, a database server or the payment provider and continue to serve product pages. New versions reach 5% of the traffic first, and orders can be restored to within about a minute of a disaster.
+
+Several solutions depended on work that continues after the response, such as confirming a payment or sending an email. Chapter 9 explains how such work is organised.
+
+<TryIt>
+1. A service needs 40 instances at its peak and runs in four zones. Calculate the total number that allows it to lose one zone. The result should be 14 per zone, or 56.
+2. Three layers each make up to 4 attempts. Calculate the largest number of calls to the last component for one request, and the factor with a retry budget of 20% at each layer. The results should be 64 and about 1.73.
+3. A dependency has a timeout of 2 seconds, and the caller makes 3 attempts with waits of up to 0.2 and 0.4 seconds. Calculate the time that the caller must allow. The result should be 6.6 seconds.
+4. For a service that you work on, list its dependencies. Record the timeout of each one, and what a customer sees when it does not respond.
+</TryIt>

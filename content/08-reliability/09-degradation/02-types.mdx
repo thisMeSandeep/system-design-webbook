@@ -1,0 +1,15 @@
+export const page = { id: "fallback-types", title: "Types of fallback" };
+
+Several alternatives can replace a missing result, and they differ in how much the customer notices.
+
+- **An older copy.** The service returns a cached product after its normal expiry. This is often the best choice for data that changes slowly.
+- **A default value.** If the personalised list is unavailable, the page displays the most popular products, which are stored with the service.
+- **An omitted part.** The page is displayed without its recommendations.
+- **Delayed processing.** The request is stored and completed later, as with emails.
+- **A clear error.** The function is temporarily unavailable, and the page says so.
+
+If payments are unavailable, Pantry uses the last of these for checkout. Browsing and the cart continue to work, and the checkout page explains that payments are temporarily not possible and that the cart has been saved.
+
+A fallback should have fewer dependencies than the operation that it replaces. If the older copy is stored in the same Redis server that has just failed, it is not available when it is needed.
+
+The capacity of the fallback must also be calculated. Section 6.10 showed that reading from the database is not a valid fallback for the entire cache, because the load would be almost nine times its capacity. A fallback that is suitable for one request in a hundred may be impossible for all of them.

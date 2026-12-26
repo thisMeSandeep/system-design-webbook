@@ -1,0 +1,21 @@
+export const page = { id: "choosing-timeouts", title: "Choosing a value" };
+
+A timeout that is too long provides little protection, and one that is too short interrupts requests that would have succeeded. The starting point is the measured distribution of the response times, and in particular the high percentiles.
+
+<WorkedExample>
+The payment provider's response times are p50 = 0.4 seconds, p99 = 1.2 seconds and p99.9 = 2.5 seconds. Pantry processes 100,000 orders per day.
+
+| Timeout | Interrupted charges per day |
+|---|---|
+| 1.2 seconds | 1%, or **1,000** |
+| 2.5 seconds | 0.1%, or **100** |
+| 3 seconds | Fewer than 100 |
+</WorkedExample>
+
+Pantry selects 3 seconds. Each interrupted charge has an unknown result that must be resolved later, so a longer limit is justified here. For the product cache, a miss is inexpensive, and Section 6.10 selected 50 milliseconds.
+
+The timeout is not the same as the latency target. The target of 2 seconds for an order describes normal operation, whereas the timeout defines when an unusual case is abandoned.
+
+The caller's own limit must also be considered. A value derived from percentiles is of no use if the customer has already left. When the p99.9 of a dependency is longer than the caller can wait, the correct response is to improve the operation or to move it to a background job.
+
+The values should be reviewed when the response times change, because a dependency that becomes gradually slower eventually exceeds a limit that was once generous.

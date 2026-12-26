@@ -1,0 +1,7 @@
+export const page = { id: "reliability" };
+export const chapter = {
+  title: "Reliability",
+  question: "What happens when a part fails?",
+};
+
+Pantry now consists of 31 service instances, several database servers, a cache, a load balancer and an external payment provider. With this number of components, some part of the system will regularly be slow, unreachable or restarting. This chapter explains how to design the system so that such a failure remains limited to a few requests or to one feature, and how to recover when it does not.
