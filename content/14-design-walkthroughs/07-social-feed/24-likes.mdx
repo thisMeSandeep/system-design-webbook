@@ -1,0 +1,21 @@
+export const page = { id: "feed-likes", title: "Counting the likes" };
+
+## Step 7: Deep dive into popular posts
+
+Each user likes 20 posts per day, which gives 400 million likes per day, or 23,148 per second at the peak. Two facts must be stored: who liked a post, and how many likes it has.
+
+The first is a row for each like, with the post and the user as the key. It prevents a second like and answers whether the current user has already liked the post. These rows are stored in the wide-column database, since no other rows are changed at the same time.
+
+The second is a number that is displayed very often. If it were counted from the rows each time, a post with a million likes would be very expensive. If it were a column in the row of the post, a popular post would become a hot row, as in Section 5.5.
+
+<WorkedExample>
+A popular post receives 5,000 likes per second.
+
+**A row in the database:** with 5 milliseconds for each update, at most 200 per second are possible.
+
+**Combined in memory:** 20 workers each count the likes for one second, and then add the sum. This results in **20 updates per second**.
+</WorkedExample>
+
+The likes are therefore sent to a stream. Workers combine them for each post during one second and add the sum to a counter in the cache and in the database.
+
+The workers can process an event twice after a failure, so the number may be slightly too high. For a post with 1.2 million likes, this is not relevant. A job counts the rows of recent posts once per day and corrects the counter.

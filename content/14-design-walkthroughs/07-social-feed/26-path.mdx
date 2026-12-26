@@ -1,0 +1,19 @@
+export const page = { id: "feed-path", title: "Following one post" };
+
+Ben has 240 followers, of whom 100 are active. He publishes a post at 18:00:00.
+
+1. The post service creates an ID with the shard of Ben, and stores the post and an event in one transaction.
+2. Ben receives the answer. His own feed shows the post, because his latest posts are read directly.
+3. The planner finds 240 followers and creates one job.
+4. At 18:00:02, a worker inserts the ID into the feeds of the 100 active followers.
+5. At 18:05, Asha opens the application. The feed service reads her stored feed, adds the posts of 8 popular accounts from memory, and obtains 430 candidates.
+6. It removes 60 posts that Asha has already seen, calculates the numbers and stores the order for 30 minutes.
+7. It loads the first 20 posts from the cache. Ben's post is at the third position, since Asha often reacts to him.
+
+The entire request takes about 80 milliseconds. The largest parts are the two requests to Redis and the cache.
+
+## The post is deleted
+
+At 18:10, Ben deletes the post. The row receives the time of the deletion, and the entry in the cache is replaced by a mark. The ID remains in 100 feeds and in Asha's stored order.
+
+When Asha scrolls back and the page is loaded again, the service finds the mark and omits the post. The IDs disappear from the feeds later, when newer posts displace them.

@@ -1,0 +1,21 @@
+export const page = { id: "feed-stored-order", title: "The stored order" };
+
+The cursor contains the ID of this list and the next position. The list consists only of IDs and is deleted after 30 minutes.
+
+<WorkedExample>
+**Memory:** 5,787 visits per second × 1,800 seconds × 500 IDs × 8 bytes ≈ **42 GB**.
+
+**Work:** the ranking is calculated once for each visit and not for each of the 4 pages.
+</WorkedExample>
+
+The content of the posts is loaded separately for each page. The number of likes is thus current, and a post that has been deleted in the meantime is omitted.
+
+If the list has expired, the service creates a new one. The client sends the IDs of the last displayed posts, so that they can be excluded.
+
+## What the list does not contain
+
+New posts that arrive during the visit are not added to the list. They would change the positions of the others. The user receives them through the note that the next page describes.
+
+The numbers from the scoring are not stored either. They are needed only to determine the order, and have no meaning after that. For the analysis of the ranking, a sample of 1% of the visits is written to a log, together with the signals that were used. This makes it possible to explain later why a post appeared at a certain position.
+
+If the Redis server with the lists fails, the pages that are open at this moment cannot be continued. The service treats this like an expired list. No replica is therefore necessary for this data.

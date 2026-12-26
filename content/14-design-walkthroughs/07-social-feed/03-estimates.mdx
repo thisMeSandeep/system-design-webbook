@@ -1,0 +1,21 @@
+export const page = { id: "feed-estimates", title: "Estimates" };
+
+## Step 3: Estimates
+
+Each active user publishes one post every two days on average. A user opens the feed 5 times per day and views 4 pages of 20 posts each time. The peak is five times the average.
+
+<WorkedExample>
+**Posts:** 20,000,000 × 0.5 = 10 million per day, or 116 per second on average and **579 per second** at the peak.
+
+**Pages of the feed:** 20,000,000 × 5 × 4 = 400 million per day, or **23,148 per second** at the peak.
+
+**Displayed posts:** 23,148 × 20 ≈ **463,000 per second**.
+
+**Storage:** 10 million posts × 1 KB = 10 GB per day, or **3.7 TB per year** for one copy.
+</WorkedExample>
+
+Pages of the feed are requested 40 times as often as posts are written. Such a ratio normally suggests that the work should be performed when writing.
+
+The followers must also be considered. A user follows 150 accounts on average. Accounts with many followers publish more often, so a post has more followers than an average account. We assume that a post is distributed to 300 active followers on average.
+
+This average conceals a large difference. Most accounts have fewer than 200 followers, but a few have 50 million. The design must support both, and the average alone would lead to a wrong decision.

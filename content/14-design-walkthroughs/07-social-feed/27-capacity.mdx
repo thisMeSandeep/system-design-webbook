@@ -1,0 +1,17 @@
+export const page = { id: "feed-capacity", title: "Capacity of the components" };
+
+## Step 8: Bottlenecks and failures
+
+<WorkedExample>
+**Feed service:** 23,148 pages and 33,000 small requests per second. If a page needs 5 milliseconds of processor time and a small request 0.5, this is 116 + 17 = 133 cores. With a reserve for a failed zone, 133 ÷ 0.85 ÷ ⅔ ≈ **235 cores**.
+
+**Fan-out:** at 5,000 insertions per second for each worker process, 174,000 ÷ 5,000 ≈ 35 are needed at the peak. We operate **50**, so that a backlog can be reduced.
+
+**Databases for posts:** 579 reads and about 72 new posts per second for each of the 8 databases.
+</WorkedExample>
+
+The reserve of the fan-out workers can be verified with the method from Section 9.8. If all workers stop for 10 minutes at the peak, 174,000 × 600 ≈ 104 million insertions are waiting. The surplus is 250,000 − 174,000 = 76,000 per second, so the backlog is processed after 104,000,000 ÷ 76,000 ≈ 1,370 seconds, or 23 minutes.
+
+During this time, the feeds are less current but complete in all other respects. If this is not acceptable, further workers can be started, until the Redis servers become the limit. With 24 primaries at 60,000 operations per second, up to 1.4 million insertions per second are possible.
+
+The memory for the feeds remains the largest cost. It should therefore be examined first if the system must become less expensive.

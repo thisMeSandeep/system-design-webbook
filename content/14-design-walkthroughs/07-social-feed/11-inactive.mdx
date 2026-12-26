@@ -1,0 +1,19 @@
+export const page = { id: "feed-inactive", title: "Followers who are not active" };
+
+Of the 100 million registered users, 40 million have opened the application within the last 30 days. The others would receive entries that nobody reads.
+
+A post is therefore distributed only to followers who were active during this period. If 60% of the followers are inactive, a distribution to all of them would cause 174,000 ÷ 0.4 = 435,000 insertions per second instead of 174,000. The memory for the feeds would increase in the same proportion.
+
+When an inactive user returns, no stored feed exists. It is calculated once with the pull method:
+
+1. Load the followed accounts.
+2. Request the latest 20 post IDs of each from the databases, in parallel and with a time limit.
+3. Combine the results, store the latest 500 as the feed, and mark the user as active.
+
+This takes longer than a normal request, perhaps one second. For somebody who returns after a month, this is acceptable. Answers that do not arrive within the time limit are omitted, since an incomplete feed is better than an error.
+
+<KeyIdea>
+The stored feed is a cache of a calculation that can be repeated at any time. It may therefore be incomplete, be limited in size, or be deleted.
+</KeyIdea>
+
+This function has a further use. It also creates the feeds again after the failure of a Redis server.

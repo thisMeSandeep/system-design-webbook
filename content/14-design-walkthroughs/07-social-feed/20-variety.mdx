@@ -1,0 +1,28 @@
+export const page = { id: "feed-variety", title: "Variety and evaluation" };
+
+If an author has published five good posts, the sorting could place all of them at the beginning. An additional rule limits the number of successive posts of one author:
+
+```js
+// posts: sorted by score. At most two in a row by one author.
+function arrange(posts) {
+  const open = [...posts];
+  const result = [];
+  while (open.length > 0) {
+    const [a, b] = result.slice(-2);
+    const blocked = b && a.author === b.author ? a.author : null;
+    const next = open.findIndex((post) => post.author !== blocked);
+    result.push(...open.splice(Math.max(next, 0), 1));
+  }
+  return result;
+}
+```
+
+If only posts of the blocked author remain, they are displayed nevertheless.
+
+## Is the ranking better?
+
+The quality of a ranking cannot be determined from the code. It is tested with an experiment: 5% of the users receive the new formula, and their behaviour is compared with that of the others over several weeks.
+
+The selected measurement influences the result strongly. A formula that is optimised for the number of likes may prefer content that provokes strong emotions. Measurements such as hidden posts, ended follows and the return of users after a month should therefore be included. This is a decision about the product, for which the engineers provide the data.
+
+Many users also want to understand their feed. An option that sorts by time is inexpensive, since the first step already provides this list.

@@ -1,0 +1,30 @@
+export const page = { id: "feed-data-model", title: "The data model" };
+
+## Step 5: Data model
+
+```sql
+CREATE TABLE posts (
+  id         bigint PRIMARY KEY,
+  author_id  bigint NOT NULL,
+  text       text NOT NULL,
+  created_at timestamptz NOT NULL,
+  deleted_at timestamptz
+);
+CREATE INDEX posts_by_author ON posts (author_id, created_at DESC);
+
+CREATE TABLE follows (
+  follower_id bigint NOT NULL,
+  followed_id bigint NOT NULL,
+  created_at  timestamptz NOT NULL,
+  PRIMARY KEY (follower_id, followed_id)
+);
+CREATE INDEX followers ON follows (followed_id, follower_id);
+```
+
+The posts are divided between eight relational databases according to the author. All posts of one account are then stored together, and the list for a profile requires only one database.
+
+The relation `follows` is needed in both directions. The primary key answers which accounts a user follows, and the second index answers who follows an account. With 100 million users and 150 followed accounts each, the table contains 15 billion rows.
+
+At this size, the two directions are stored as separate tables in a wide-column database, one divided by the follower and the other by the followed account. The SQL shows the logical structure.
+
+The feed itself does not appear here, since it can be calculated from these tables.

@@ -1,0 +1,21 @@
+export const page = { id: "feed-review", title: "Reviewing the design" };
+
+The feed is a calculated view of posts and follows. For most accounts, it is calculated when a post is written, and for a few popular ones when it is read. As it can be created again at any time, the design may simplify, delay or discard it, as long as the posts themselves are safe.
+
+<Interview>
+Calculate the insertions for an average post and for one of a very popular account. The combination of push and pull then follows from the numbers. Explain afterwards how a deleted post disappears, and why a ranked feed needs a stored order.
+</Interview>
+
+<CommonMistakes>
+- Deciding for push or pull on the basis of the average number of followers only.
+- Removing deleted posts from millions of feeds.
+- Calculating the ranking again for each page.
+- Counting likes in the row of the post.
+</CommonMistakes>
+
+<TryIt>
+1. 200 posts per second are distributed to 450 followers each. Calculate the insertions per second. The result should be 90,000.
+2. A post of an account with 8 million followers is distributed at 100,000 insertions per second. Calculate the duration. The result should be 80 seconds.
+3. Calculate the freshness of a post after 36 hours with the formula from this section. The result should be 0.125.
+4. Describe what a user sees who follows a new account, before and after the job has inserted its posts.
+</TryIt>

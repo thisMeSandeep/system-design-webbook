@@ -1,0 +1,19 @@
+export const page = { id: "feed-targets", title: "Non-functional requirements" };
+
+## Step 2: Non-functional requirements
+
+| Quality | Target |
+|---|---|
+| Latency of the feed | 95% of the pages within 300 milliseconds |
+| Latency of publishing | 95% within 500 milliseconds |
+| Freshness | A post appears in the feeds of 95% of the followers within 10 seconds |
+| Own posts | Visible to the author immediately |
+| Availability of the feed | 99.95% |
+| Deleted posts | Not displayed after a few seconds |
+| Durability | A published post is not lost |
+
+The requirements for consistency are weak. If a follower sees a post five seconds later than another, neither of them notices. A feed is also not expected to be complete, since hardly anybody reads all posts. A missing post is a small error, whereas an empty start page is a large one.
+
+This is a difference from the chat in Section 14.6, in which every message had to arrive exactly once and in order. The feed can therefore use methods that would not be acceptable there, such as storing it only in memory.
+
+Two rows are stricter than the others. Authors expect to see their own post at once, because they would otherwise publish it again. A deleted post must disappear quickly, since the author may have an important reason for the deletion.

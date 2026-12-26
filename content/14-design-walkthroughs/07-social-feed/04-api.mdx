@@ -1,0 +1,28 @@
+export const page = { id: "feed-api", title: "The API" };
+
+## Step 4: APIs
+
+```http
+GET /feed?limit=20
+
+200 OK
+{ "posts": [
+    { "id": "7301...", "author": { "id": 12, "name": "Ben" },
+      "text": "The lake this morning", "images": ["https://..."],
+      "likes": 1840, "likedByMe": false } ],
+  "nextCursor": "f81c...:20" }
+```
+
+| Operation | Request |
+|---|---|
+| Publish a post | `POST /posts` with an idempotency key |
+| Delete a post | `DELETE /posts/{id}` |
+| Follow an account, or end this | `PUT`, `DELETE /me/following/{userId}` |
+| Like a post, or withdraw it | `PUT`, `DELETE /posts/{id}/like` |
+| Posts of one account | `GET /users/{id}/posts` |
+
+The response contains everything that is needed to display the page. If the client had to request the author and the number of likes for each post, 20 posts would cause 40 further requests over a mobile network.
+
+The likes use `PUT` and not `POST`, because a user can like a post only once. A repeated request has no further effect, so no idempotency key is necessary.
+
+The cursor consists of an identifier and a position. A later page explains why the cursor from Section 3.4, which contained a time, is not sufficient for this feed.

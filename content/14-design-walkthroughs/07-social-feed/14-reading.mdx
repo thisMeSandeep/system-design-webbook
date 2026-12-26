@@ -1,0 +1,24 @@
+export const page = { id: "feed-reading", title: "Combining the sources" };
+
+When a feed is opened, up to three sources are combined: the stored feed, the popular accounts, and the user's own latest posts.
+
+```js
+// Each source is a list of { id, time }. The result is newest first.
+function combine(sources, limit) {
+  const byId = new Map();
+  for (const source of sources) {
+    for (const entry of source) byId.set(entry.id, entry);
+  }
+  return [...byId.values()]
+    .sort((a, b) => b.time - a.time || (a.id < b.id ? 1 : -1))
+    .slice(0, limit);
+}
+```
+
+The own posts are read directly from the database of the user. A post is therefore visible to its author immediately, even if the distribution is delayed. This provides read-your-writes consistency from Section 10.1 for the one case in which it matters.
+
+The result contains at most 1,050 entries before it is limited: 500 from the stored feed, 10 × 50 from popular accounts and 50 own ones. Sorting them takes less than a millisecond.
+
+If one of the sources does not respond in time, the others are used. The page then lacks some posts but is not empty. Only if all three fail does the client keep showing its last stored page.
+
+The comparison also considers the ID if two posts have the same time. Without this rule, the order of such posts could differ between two requests, and one of them could be displayed twice or not at all.

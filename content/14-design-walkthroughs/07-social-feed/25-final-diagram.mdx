@@ -1,0 +1,16 @@
+export const page = { id: "feed-final-diagram", title: "The complete design" };
+
+<Figure name="feed-design">The complete design. The upper path distributes new posts, and the lower path assembles a feed.</Figure>
+
+| Component | Reason |
+|---|---|
+| Post service with 8 databases | 10 million posts per day, stored reliably |
+| Queue and fan-out workers | 174,000 insertions per second, independent of publishing |
+| Redis with the feeds | One read for each visit |
+| Memory in the feed service | Popular accounts, and signals of recent posts |
+| Cache for posts and authors | 463,000 displayed posts per second |
+| Stream and workers for likes | Combines the changes of popular posts |
+
+Writing and reading are connected only through the stored data. If the fan-out workers stop, feeds can still be displayed, but contain no new posts of normal accounts.
+
+Only the databases for posts, follows and likes contain data that cannot be calculated again.

@@ -1,0 +1,24 @@
+export const page = { id: "feed-storage", title: "Storing the feeds" };
+
+Each feed is a sorted set in Redis, as described in Section 6.11:
+
+```text
+ZADD feed:51 1795169670123 "7301559283741696"
+ZREMRANGEBYRANK feed:51 0 -501
+```
+
+The first command inserts the post. The score is the time in milliseconds, and the member is the ID as text. The second command removes everything except the 500 newest entries.
+
+The ID itself is not suitable as a score. Redis stores scores as floating-point numbers, which are exact only up to 2⁵³. Two posts with neighbouring IDs could receive the same score.
+
+<WorkedExample>
+**Memory:** 40 million active users × 500 entries × 60 bytes = **1.2 TB**.
+
+**Servers for the memory:** with 50 GB of data for each, 1,200 ÷ 50 = **24 primaries**.
+
+**Servers for the operations:** (174,000 + 23,148) ÷ 60,000 ≈ **4 primaries**.
+</WorkedExample>
+
+The memory determines the number of servers. It could be reduced considerably. Most users view only 80 posts during a visit, so 500 entries are needed mainly to have a sufficient selection for the ranking. The value should be chosen together with the ranking.
+
+If the list ends, older posts are loaded with the pull method. Only few users scroll so far.

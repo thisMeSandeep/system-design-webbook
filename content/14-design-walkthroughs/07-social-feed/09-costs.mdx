@@ -1,0 +1,21 @@
+export const page = { id: "feed-costs", title: "Calculating the costs" };
+
+<WorkedExample>
+**Push:** 579 posts per second × 300 followers ≈ **174,000 insertions per second**, and 23,148 reads of one list.
+
+**Pull:** 23,148 pages per second × 150 followed accounts ≈ **3.5 million reads per second**.
+
+If the pull result is stored for the 4 pages of one visit, a quarter remains: 5,787 × 150 ≈ **868,000 reads per second**.
+</WorkedExample>
+
+For the average user, push requires about a fifth of the operations. More importantly, it moves them away from the moment at which the user is waiting. An insertion that takes two seconds is not noticed by anybody, whereas reading 150 lists within 300 milliseconds is difficult. The slowest of the 150 answers determines the total time.
+
+The calculation is different for an account with 50 million followers.
+
+<WorkedExample>
+One post causes 50 million insertions. If 200,000 per second are possible in addition to the normal load, this takes 50,000,000 ÷ 200,000 = **250 seconds**.
+
+The target of 10 seconds is missed, and the posts of all other users wait in the same queue.
+</WorkedExample>
+
+Several popular accounts often write at the same time, for example during a football match. For them, the pull method is clearly better, because their posts are the same for all followers and can be kept in memory.

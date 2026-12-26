@@ -1,0 +1,20 @@
+export const page = { id: "feed-changes", title: "Deleting, unfollowing and blocking" };
+
+With push, copies of an ID are stored in many feeds. When a post is deleted, it would be possible to remove all of them. This would require as many operations as the original distribution, and feeds could still contain the ID for some time.
+
+The copies are therefore not removed. Instead, each entry is checked when the page is assembled.
+
+| Event | Check when reading |
+|---|---|
+| Post deleted | The cache contains a mark for the deleted post, and the entry is omitted |
+| Account no longer followed | The author is not in the current list of followed accounts |
+| User blocked | The author is in the list of blocked users, in either direction |
+| Account became private | The user is not an approved follower |
+
+The lists of followed and blocked accounts are loaded once for each visit. The checks themselves need no further requests.
+
+As some entries are omitted, the service requests more IDs than it needs, for example 30 for a page of 20. If too few remain, it continues with the next ones.
+
+When a user follows a new account, the opposite problem occurs. Its earlier posts are not in the stored feed. The latest 20 are inserted once by a job, so that the effect of the action is visible.
+
+The rule applies to every place that displays posts. A check that exists only in the feed would be missing in the search or in a notification. It therefore belongs to the function that loads posts, and not to the feed.

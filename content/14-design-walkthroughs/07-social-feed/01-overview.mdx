@@ -1,0 +1,17 @@
+export const page = { id: "social-feed" };
+export const concept = { title: "Social Feed", depth: "D3" };
+
+In a social application, users publish posts and follow other users. The start page shows each user a personal list of posts from the accounts that they follow, which is called the **feed**. The application has 100 million registered users, of whom 20 million are active on a normal day.
+
+A post is written once but appears in the feeds of many people. The central question of the design is when this distribution takes place: when the post is written, or when a feed is opened.
+
+## Step 1: Functional requirements
+
+1. Users publish posts with text and references to images.
+2. Users follow other accounts, and can end this at any time.
+3. The feed shows posts of the followed accounts, with the most interesting ones first.
+4. Users can scroll through the feed without seeing a post twice.
+5. Users can like a post, and the number of likes is displayed.
+6. Authors can delete their posts, and users can block each other.
+
+The following are excluded: comments, advertisements, the recommendation of unknown accounts, and the upload of images, which is the subject of Section 14.9.

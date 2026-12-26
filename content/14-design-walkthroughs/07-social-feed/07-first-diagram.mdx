@@ -1,0 +1,30 @@
+export const page = { id: "feed-first-diagram", title: "The first diagram" };
+
+## Step 6: High-level diagram
+
+The simplest feed is a query that combines the two tables:
+
+```sql
+SELECT p.id, p.author_id, p.text, p.created_at
+FROM follows f JOIN posts p ON p.author_id = f.followed_id
+WHERE f.follower_id = 51 AND p.deleted_at IS NULL
+ORDER BY p.created_at DESC
+LIMIT 20;
+```
+
+<Figure name="feed-first">The first design. The feed is calculated completely whenever it is opened.</Figure>
+
+| Requirement | Result in this design |
+|---|---|
+| Freshness and deletion | Met, since the current data is read |
+| 23,148 pages per second | Not met |
+| 300 milliseconds | Not met for users who follow many accounts |
+| Interesting posts first | Only sorted by time |
+
+For a small application, this query is sufficient and has great advantages. It is always correct, and no additional data has to be maintained. It should be replaced only when measurements show that it is too slow.
+
+At the assumed size, three areas need a detailed design:
+
+1. When is a post distributed to the followers?
+2. How are the most interesting posts selected, and how can the user scroll through them?
+3. How are frequently viewed posts and their likes processed?

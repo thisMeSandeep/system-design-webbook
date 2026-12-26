@@ -1,0 +1,17 @@
+export const page = { id: "feed-loading-posts", title: "Loading the content" };
+
+The feed contains only IDs. For each page, the content of 20 posts must be loaded, which gives 463,000 posts per second at the peak. They are read from a cache with a single request for all IDs of a page.
+
+<WorkedExample>
+With a hit ratio of 99%, 463,000 × 0.01 = **4,630 queries per second** reach the databases.
+
+Divided between 8 databases, these are **579 for each**, which is about 40% of the capacity.
+</WorkedExample>
+
+A high ratio is realistic, because most displayed posts are recent. The posts of three days need 30 million × 1 KB = 30 GB of memory.
+
+A post of a popular account is displayed by millions of users within a few minutes. Its entry is stored on one cache server, which then receives a disproportionate share of the requests. The solutions from Section 6.9 apply: the content of the latest posts of popular accounts is kept in the memory of each instance, together with their IDs.
+
+The names and pictures of the authors are stored in a separate cache, with the user as the key. If they were copied into every post, a change of the name would have to be performed in thousands of entries.
+
+Images are not transferred by our service. The response contains addresses, and the files are delivered by the CDN.

@@ -1,0 +1,21 @@
+export const page = { id: "feed-failures", title: "The effect of failures" };
+
+| Failure | Effect | Reaction |
+|---|---|---|
+| One Redis primary | About 4% of the feeds are missing | Replica takes over, or pull method |
+| Queue | No distribution | The outbox keeps the events |
+| Fan-out workers | Feeds become outdated | Backlog is processed later |
+| Cache for posts | Databases receive too many queries | Limited load, older pages |
+| One database for posts | Posts of an eighth of the authors are missing | They are omitted, failover to a replica |
+| Ranking signals | No relationship values | Sort by time |
+
+The failure of the cache is the most dangerous. The databases can process about 8 × 1,500 = 12,000 queries per second, but 463,000 would be requested. The measures from Section 6.10 apply. The number of simultaneous loads is limited, and the other requests receive a reduced page or an error with a short waiting time.
+
+For each failure, a simpler feed exists:
+
+1. The complete feed with the ranking
+2. The combined list, sorted by time
+3. The latest posts of popular accounts, which are in the memory of the service
+4. The last page that the client has stored
+
+The service selects the best variant that is possible at the moment. A user may notice that the feed is less interesting, but the start page is never empty. This is the principle of degradation from Section 8.9.

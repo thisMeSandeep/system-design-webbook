@@ -1,0 +1,21 @@
+export const page = { id: "feed-large-events", title: "A large event" };
+
+During the final of a tournament, many users write and read at the same moment. The number of posts is ten times the normal peak, and nearly all concern the same few accounts.
+
+| Part | Effect | Why the design supports it |
+|---|---|---|
+| Posts of popular accounts | Read by millions within seconds | They are in the memory of all instances |
+| Posts of normal users | 5,790 per second, or 1.7 million insertions | A backlog is formed and reduced later |
+| Likes on one post | Up to 50,000 per second | Combined before they are stored |
+| Opening the feed | A multiple of the normal rate | The service is stateless and can be extended |
+
+The second row exceeds the capacity of the workers and approaches that of Redis. The feeds of normal accounts are then delayed by some minutes. The posts of the event itself are not affected, because they are obtained with the pull method.
+
+Several settings can reduce the load for such an evening:
+
+- The distribution is limited to followers who were active during the last 3 days instead of 30.
+- The limit between push and pull is reduced from 100,000 to 20,000 followers.
+- The request for new posts is sent every 5 minutes.
+- The ranking uses 200 candidates instead of 500.
+
+All of them can be changed without a new version. They are prepared and tested before the event, and not invented during it.

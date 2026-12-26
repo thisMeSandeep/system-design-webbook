@@ -648,4 +648,114 @@ export const walkthroughs: Record<string, Figure> = {
       </>
     ),
   },
+  "feed-first": {
+    height: 60,
+    alt: "The application requests the feed from the service, which runs a query over the posts and follows in the database.",
+    draw: () => (
+      <>
+        <Box at={[14, 8]} size={[104, 42]} label="Application" />
+        <Arrow path={[[120, 29], [165, 29]]} />
+        <Box at={[168, 8]} size={[104, 42]} label="Service" filled />
+        <Arrow path={[[274, 29], [319, 29]]} />
+        <Store at={[322, 2]} size={[104, 54]} label="Database" sub="posts, follows" />
+      </>
+    ),
+  },
+  "feed-push-pull": {
+    height: 150,
+    alt: "Push: a new post is copied to the feeds of three followers. Pull: the feed of a reader is assembled from the posts of three accounts.",
+    draw: () => (
+      <>
+        <Label at={[104, 12]}>Push</Label>
+        <Box at={[4, 62]} size={[70, 38]} label="Post" filled />
+        {[0, 1, 2].map((i) => (
+          <g key={i}>
+            <Arrow path={[[76, 81], [117, 39 + i * 42]]} />
+            <Box at={[120, 24 + i * 42]} size={[84, 30]} label={`Feed ${i + 1}`} />
+          </g>
+        ))}
+        <path d="M220 6V146" strokeDasharray="3 5" />
+        <Label at={[336, 12]}>Pull</Label>
+        {[0, 1, 2].map((i) => (
+          <g key={i}>
+            <Box at={[236, 24 + i * 42]} size={[84, 30]} label={`Posts ${i + 1}`} />
+            <Arrow path={[[322, 39 + i * 42], [363, 81]]} />
+          </g>
+        ))}
+        <Box at={[366, 62]} size={[70, 38]} label="Feed" filled />
+      </>
+    ),
+  },
+  "feed-hybrid": {
+    height: 118,
+    alt: "Posts of normal accounts are inserted into the stored feed by workers. Posts of popular accounts are kept in memory. Both are combined when the feed is opened.",
+    draw: () => (
+      <>
+        <Box at={[4, 6]} size={[108, 40]} label="Normal" sub="up to 100,000" />
+        <Arrow path={[[114, 26], [171, 26]]} />
+        <Label at={[142, 18]} size={12}>push</Label>
+        <Store at={[174, 2]} size={[110, 48]} label="Stored feed" />
+        <Box at={[4, 70]} size={[108, 40]} label="Popular" sub="over 100,000" />
+        <Arrow path={[[114, 90], [171, 90]]} />
+        <Box at={[174, 70]} size={[110, 40]} label="Latest posts" sub="in memory" />
+        <Arrow path={[[286, 28], [343, 50]]} />
+        <Arrow path={[[286, 88], [343, 66]]} />
+        <Label at={[322, 92]} size={12}>pull</Label>
+        <Box at={[346, 38]} size={[90, 40]} label="Combined" sub="when opened" filled />
+      </>
+    ),
+  },
+  "feed-ranking": {
+    height: 76,
+    alt: "About 500 candidates are collected. After filtering, 400 remain. They are scored and arranged, and the first 20 are displayed.",
+    draw: () => (
+      <>
+        {[["Collect", "500 posts"], ["Filter", "400 posts"], ["Score", "400 posts"], ["Arrange", "first 20"]].map(([name, count], i) => (
+          <g key={name}>
+            <Box at={[4 + i * 113, 12]} size={[92, 48]} label={name} sub={count} filled={i === 2} />
+            {i < 3 && <Arrow path={[[98 + i * 113, 36], [114 + i * 113, 36]]} />}
+          </g>
+        ))}
+      </>
+    ),
+  },
+  "feed-paging": sequence(
+    "The first request calculates the order and stores it as list f81c. The response contains the posts 1 to 20 and the cursor f81c:20. The second request reads the positions 21 to 40 from the list.",
+    ["Application", "Feed service", "Redis"],
+    [
+      [0, 1, "first page"],
+      [1, 2, "store order f81c"],
+      [1, 0, "posts, cursor f81c:20", true],
+      [0, 1, "cursor f81c:20"],
+      [1, 2, "positions 21 to 40"],
+      [1, 0, "posts, cursor f81c:40", true],
+    ],
+  ),
+  "feed-design": {
+    height: 204,
+    alt: "The application publishes posts through the post service, which stores them in the databases with an outbox. Events pass through a queue to the fan-out workers, which insert IDs into the feeds in Redis. The feed service reads the feeds and loads posts from the cache, which is filled from the databases.",
+    draw: () => (
+      <>
+        <Box at={[4, 80]} size={[78, 44]} label="Application" />
+        <Arrow path={[[84, 90], [115, 40]]} />
+        <Label at={[80, 56]} size={12}>publish</Label>
+        <Box at={[118, 10]} size={[84, 44]} label="Post service" filled />
+        <Arrow path={[[204, 32], [225, 32]]} />
+        <Store at={[228, 4]} size={[88, 56]} label="Databases" sub="with outbox" />
+        <Arrow path={[[318, 32], [339, 32]]} />
+        <Box at={[342, 10]} size={[94, 44]} label="Queue" />
+        <Arrow path={[[389, 56], [389, 77]]} />
+        <Box at={[342, 80]} size={[94, 44]} label="Workers" sub="fan-out" filled />
+        <Arrow path={[[389, 126], [389, 145]]} />
+        <Store at={[342, 146]} size={[94, 54]} label="Feeds" sub="Redis" />
+        <Arrow path={[[84, 112], [115, 164]]} />
+        <Label at={[80, 152]} size={12}>open</Label>
+        <Box at={[118, 150]} size={[84, 44]} label="Feed service" sub="ranking" filled />
+        <Arrow path={[[204, 182], [339, 182]]} />
+        <Arrow path={[[190, 148], [229, 115]]} />
+        <Box at={[232, 84]} size={[80, 36]} label="Post cache" />
+        <Arrow path={[[272, 62], [272, 81]]} />
+      </>
+    ),
+  },
 };

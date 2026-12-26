@@ -1,0 +1,9 @@
+export const page = { id: "feed-paging", title: "Scrolling through a changing feed" };
+
+The cursor from Section 3.4 contained the time of the last item. This requires an order that does not change. With a ranking, the numbers change continuously, because a post becomes older and receives further likes.
+
+If the feed were calculated again for the second page, a post from position 18 might now be at position 25. The user would see it twice. Another one could move from position 22 to 15 and would never be displayed.
+
+The order is therefore determined once for each visit and then stored:
+
+<Figure name="feed-paging">The first request stores the complete order. All further pages read from it.</Figure>

@@ -1,0 +1,18 @@
+export const page = { id: "feed-push-pull", title: "Distributing when writing or reading" };
+
+## Step 7: Deep dive into the distribution
+
+Section 14.6 introduced the two possible methods for large groups. For a feed, they are also called **push** and **pull**.
+
+<Figure name="feed-push-pull">With push, a post is copied into the feeds of the followers. With pull, a feed is assembled from the posts of the followed accounts.</Figure>
+
+| | Push, fan-out on write | Pull, fan-out on read |
+|---|---|---|
+| When a post is written | One entry for each follower | One entry |
+| When a feed is opened | Read one list | Read one list for each followed account |
+| Storage | One feed for each user | None |
+| Post of a very popular account | Millions of entries | No difference |
+| User who never opens the feed | Unnecessary work | No work |
+| Unfollowing and deleting | Must be considered in every copy | Effective immediately |
+
+Only the ID of the post is copied and never the text, so a change affects a single place.

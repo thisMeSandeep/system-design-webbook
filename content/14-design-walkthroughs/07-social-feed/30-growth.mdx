@@ -1,0 +1,21 @@
+export const page = { id: "feed-growth", title: "Growth and observation" };
+
+If the number of users increases tenfold, the feeds, the posts and the workers can be divided between more servers. The structure does not change. Two values need attention, because they do not increase proportionally.
+
+- **Popular accounts.** With more users, more accounts exceed the limit. If 100,000 accounts are kept in memory, 80 MB for the IDs are still small, but a user may follow 40 of them instead of 10.
+- **Followed accounts.** Older applications have users who follow more accounts. The number of insertions then grows faster than the number of posts.
+
+## Important measurements
+
+| Measurement | Indicates |
+|---|---|
+| Time from publishing to the insertion for 95% of the followers | Freshness |
+| Age of the oldest job in the fan-out queue | Backlog |
+| Share of pages that use a simplified feed | Hidden failures |
+| Hit ratio of the posts and the feeds | Load on the databases |
+| Entries that are omitted when reading | Many deletions, or errors in the filter |
+| Difference between counted and stored likes | Losses in the stream |
+
+The third measurement is particularly important. The simplified feeds hide failures from the users, and therefore also from the team. If 5% of the pages are sorted by time, something is wrong, although no error has been recorded.
+
+An artificial account with some followers publishes a post every minute. A test verifies when it appears in their feeds, and that it disappears after its deletion.

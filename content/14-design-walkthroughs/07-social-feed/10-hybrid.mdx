@@ -1,0 +1,20 @@
+export const page = { id: "feed-hybrid", title: "Combining both methods" };
+
+The decision can be made for each author, according to the number of followers.
+
+- **Up to 100,000 followers:** push. The ID is inserted into the feed of every active follower.
+- **More than 100,000 followers:** pull. The post is only stored, and is added when a follower opens the feed.
+
+<Figure name="feed-hybrid">The feed is combined from the stored list and the latest posts of the popular accounts that the user follows.</Figure>
+
+<WorkedExample>
+We assume that 10,000 accounts exceed the limit, and that a user follows 10 of them on average.
+
+The latest 50 posts of each, with 16 bytes for the ID and the time, need 10,000 × 50 × 16 bytes = **8 MB**.
+</WorkedExample>
+
+This amount fits into the memory of every service instance. Each instance loads the list again every 5 seconds, so no request to another server is needed for the popular accounts.
+
+The limit is a compromise. If it is lower, more accounts have to be combined when reading. If it is higher, individual posts cause more insertions.
+
+When an account exceeds the limit, its posts may be found in both places for some time. The combination therefore removes duplicate IDs.

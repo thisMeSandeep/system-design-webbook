@@ -1,0 +1,18 @@
+export const page = { id: "feed-post-ids", title: "The IDs of the posts" };
+
+The posts are divided by author, but the feed requests them by their ID. The service must therefore be able to determine the database from the ID alone. Otherwise, it would have to ask all eight.
+
+A time-ordered ID, as described in Section 5.7, can contain this information. We divide the 64 bits as follows:
+
+| Part | Bits | Content |
+|---|---|---|
+| Unused | 1 | Always 0, so that the number is positive |
+| Time | 41 | Milliseconds since a fixed date, sufficient for 69 years |
+| Shard | 10 | Logical database of the author |
+| Sequence | 12 | Distinguishes up to 4,096 posts in the same millisecond |
+
+The shard is a logical one. With 10 bits, 1,024 logical shards are possible, and each of the eight databases contains 128 of them. If a database becomes too large, some of its logical shards are moved, and the IDs remain valid.
+
+The IDs have a second useful property. They increase with time, so sorting by the ID corresponds to sorting by the time of publication. A list of IDs can therefore be sorted without loading the posts.
+
+A detail must be observed in browsers. JavaScript represents numbers exactly only up to 2⁵³, and these IDs are larger. The API therefore returns them as text. The same limit applies to the scores of a sorted set in Redis, as a later page explains.

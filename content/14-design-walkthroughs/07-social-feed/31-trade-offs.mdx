@@ -1,0 +1,24 @@
+export const page = { id: "feed-trade-offs", title: "The trade-offs" };
+
+## Step 9: Trade-offs
+
+| Decision | Advantage | Cost |
+|---|---|---|
+| Push for normal accounts | A feed is read with one operation | 174,000 insertions per second, 1.2 TB of memory |
+| Pull for popular accounts | No mass insertions | Two methods must be maintained |
+| Only active followers | Less than half of the work | Slow first page after a long absence |
+| Checks when reading | Deletions are effective quickly | Additional entries must be loaded |
+| Stored order for each visit | No repeated or missing posts | 42 GB of memory |
+| Combined counting | Popular posts do not cause contention | Numbers are delayed and approximate |
+
+## The order of development
+
+The complete design is not the right beginning. An application with 100,000 users can proceed in the following order.
+
+1. The SQL query from the first design, with the correct indexes.
+2. A cache for the result, with a lifetime of one minute.
+3. Stored feeds with push for all accounts, as soon as the query becomes too slow.
+4. Pull for popular accounts, as soon as single posts delay the queue.
+5. A ranking, as soon as users miss interesting posts.
+
+Each step solves a problem that has been measured. The API with an opaque cursor remains the same in all of them, so the applications on the phones do not have to be changed.

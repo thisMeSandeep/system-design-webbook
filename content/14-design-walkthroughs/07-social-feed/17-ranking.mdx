@@ -1,0 +1,25 @@
+export const page = { id: "feed-ranking", title: "Selecting interesting posts" };
+
+## Step 7: Deep dive into the ranking
+
+A user who follows 150 accounts receives about 75 new posts per day and may read only 20 of them. If the feed is sorted by time, an account that publishes every hour displaces a friend who writes once a month.
+
+The **ranking** assigns a number to each post, which estimates how interesting it is for this user. It is usually divided into steps.
+
+<Figure name="feed-ranking">The number of posts decreases with each step, and the effort for each post increases.</Figure>
+
+1. **Collecting candidates.** The combined list from the previous pages contains up to 500 posts.
+2. **Filtering.** Deleted, blocked and already viewed posts are removed.
+3. **Scoring.** Each remaining post receives a number.
+4. **Arranging.** The posts are sorted, and rules ensure variety.
+
+The scoring uses a few properties, called **signals**.
+
+| Signal | Meaning |
+|---|---|
+| Relationship | How often the user has reacted to this author |
+| Reactions | How many people liked the post, compared with its views |
+| Age | How long ago it was published |
+| Type | Whether the user prefers images, videos or text |
+
+Large companies calculate the number with models that have been trained on the behaviour of the users. A simple formula is a reasonable beginning, and the structure around it remains the same when it is replaced.

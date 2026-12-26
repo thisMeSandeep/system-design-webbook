@@ -1,0 +1,28 @@
+export const page = { id: "feed-scoring", title: "A simple formula" };
+
+```js
+const HALF_LIFE_HOURS = 12;
+
+function score(post, relationship, now) {
+  const ageHours = (now - post.time) / 3_600_000;
+  const freshness = 0.5 ** (ageHours / HALF_LIFE_HOURS);
+  const reactions = (post.likes + 1) / (post.views + 20);
+  return (0.2 + relationship) * (0.1 + reactions) * freshness;
+}
+```
+
+`relationship` is a value between 0 and 1, which a job calculates once per day from the reactions of the last weeks.
+
+**Freshness** is halved every 12 hours. A post that was published yesterday needs a value about four times as high from the other signals to appear at the same position as a new one.
+
+**Reactions** are divided by the views. Otherwise, posts of large accounts would always win. The constants 1 and 20 prevent a post with one view and one like from receiving the highest possible value.
+
+<WorkedExample>
+**Post A,** a close friend, relationship 0.8, 2 hours old, 5 likes and 80 views: 1.0 × (0.1 + 0.06) × 0.89 ≈ **0.14**.
+
+**Post B,** a distant account, relationship 0.05, 1 hour old, 9,000 likes and 100,000 views: 0.25 × (0.1 + 0.09) × 0.94 ≈ **0.045**.
+</WorkedExample>
+
+The post of the friend is displayed first, although the other one has 1,800 times as many likes.
+
+The calculation itself is fast. At one microsecond for each post, 500 candidates need half a millisecond.

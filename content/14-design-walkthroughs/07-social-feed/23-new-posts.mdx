@@ -1,0 +1,21 @@
+export const page = { id: "feed-new-posts", title: "New posts while reading" };
+
+New posts are not inserted automatically into the visible page. The content would move while the user is reading. Instead, a note such as "12 new posts" appears, and the user decides when to load them.
+
+The number is determined by a request every 60 seconds, which counts the entries of the stored feed after a certain time. In Redis, this is a single operation:
+
+```text
+ZCOUNT feed:51 (1795169670123 +inf
+```
+
+<WorkedExample>
+At the peak, 2 million users have the feed open. One request every 60 seconds gives 2,000,000 ÷ 60 ≈ **33,000 requests per second**.
+</WorkedExample>
+
+This is more than the number of pages, although each request is very small. A connection with SSE would avoid the requests, but would require 2 million open connections. An interval of two minutes halves the effort without a noticeable disadvantage. The decision follows the comparison in Section 11.4: polling is sufficient, because a delay of a minute is acceptable.
+
+If the application already maintains a connection for other purposes, such as a chat, the note can be sent through it at almost no additional cost.
+
+## Already viewed posts
+
+When the feed is opened again after an hour, posts that have been viewed should not appear first. The client reports in groups which posts were visible for at least one second. Their IDs are stored for each user for a few days, and the ranking omits them.

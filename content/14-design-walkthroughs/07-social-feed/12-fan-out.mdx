@@ -1,0 +1,16 @@
+export const page = { id: "feed-fan-out", title: "The process of the distribution" };
+
+The distribution takes place after the post has been stored and the author has received the answer.
+
+1. The service stores the post together with an event in the outbox, as in Section 9.11.
+2. A planner receives the event and reads the number of followers. If it exceeds the limit, nothing further has to be done.
+3. Otherwise, it creates a job for each group of 1,000 followers. A post with 80,000 followers leads to 80 jobs, which different workers process at the same time.
+4. A worker reads the followers of its group, removes the inactive ones and adds the ID to the feeds of the others.
+
+The division into groups has two advantages. A post with many followers does not occupy one worker for a long time, and after a failure only a small part must be repeated.
+
+A repetition has no harmful effect. The feed is a sorted set, and adding an ID that already exists changes nothing. The consumer is therefore idempotent without any additional record.
+
+The order of the jobs is not important either, because each entry contains the time of the post. If an older post is inserted after a newer one, it still appears at the correct position.
+
+A backlog delays the posts but does not lose them. During a very large event, posts of accounts with few followers can be preferred, since they complete quickly and their authors expect a response from friends. For this purpose, a second queue receives the jobs of posts with more than 10,000 followers.

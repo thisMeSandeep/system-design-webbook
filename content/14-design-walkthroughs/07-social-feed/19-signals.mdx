@@ -1,0 +1,25 @@
+export const page = { id: "feed-signals", title: "Providing the signals" };
+
+The formula needs the author, the time, the likes and the views of every candidate, and not only of the 20 posts that are displayed.
+
+<WorkedExample>
+**Candidates:** 5,787 visits per second × 500 posts ≈ **2.9 million per second**.
+
+**Displayed posts:** 463,000 per second.
+</WorkedExample>
+
+If the candidates were read from the post cache, its load would increase to about seven times the previous value. Most of the transferred data would be text that the ranking does not use.
+
+The signals are therefore stored separately from the content, in a short record of 50 bytes. The posts of one week are sufficient for nearly all candidates.
+
+<WorkedExample>
+10 million posts per day × 7 days × 50 bytes = **3.5 GB**
+</WorkedExample>
+
+This amount fits into the memory of each instance of the feed service. The ranking then needs no request to another server. When an instance starts, it loads a copy of the records from object storage, and afterwards receives the changes through a stream. It accepts requests only when the copy is complete.
+
+The numbers of likes and views are sent at most every 30 seconds for each post. They are thus slightly outdated, which has almost no effect on the order. The displayed number of likes comes from the cache and is more current.
+
+The filter uses the same records. A deleted post is marked in them, and the author can be compared with the lists of followed and blocked accounts.
+
+If a candidate is older than a week, its record is missing in memory. It is then read from the cache, together with the other missing ones in a single request.
