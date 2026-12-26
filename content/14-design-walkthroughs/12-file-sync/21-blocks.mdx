@@ -1,0 +1,19 @@
+export const page = { id: "syncing-blocks", title: "Dividing files into blocks" };
+
+## Step 7: Deep dive into the contents
+
+The simplest method uses blocks of a fixed size, for example 5 MB. If a user changes a few bytes in the middle of a file, only one block has a different hash.
+
+The method fails if something is inserted. All following bytes move, and every block after this position has a different content.
+
+<Figure name="files-blocks">After an insertion near the beginning, all fixed blocks change. If the limits depend on the content, only the affected block changes.</Figure>
+
+The limits should therefore move together with the content. A function examines the last bytes at each position and sets a limit if they satisfy a certain condition. The same sequence of bytes then produces the same limit, wherever it is located in the file. This is called **content-defined chunking**.
+
+| | Fixed size | Limits from the content |
+|---|---|---|
+| Change without a move | 1 block | 1 or 2 blocks |
+| Insertion at the beginning | All blocks | 1 or 2 blocks |
+| Calculation | Very fast | Slower, each byte is examined |
+
+Some formats benefit from neither method. A compressed or encrypted file often changes completely after a small modification. Files that consist of one block, which are the great majority, are also always transferred as a whole.

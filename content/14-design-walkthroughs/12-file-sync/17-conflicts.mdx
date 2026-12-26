@@ -1,0 +1,21 @@
+export const page = { id: "syncing-conflicts", title: "Resolving conflicts" };
+
+Asha edits `plan.docx` on her laptop in a train without a connection. At the same time, Ben changes the same document in the shared folder. Both changes are based on version 7. Ben's change arrives first and becomes version 8.
+
+When the laptop is connected again, the server answers with 409. The service does not know the format of the document and cannot combine the two contents. The three possibilities from Section 10.1 have the following effects:
+
+| Method | Effect for the user |
+|---|---|
+| The later change wins | The work of one person disappears without notice |
+| Both versions are retained | Somebody must combine them |
+| Automatic combination | Possible only for known formats |
+
+We retain both. The laptop performs three steps:
+
+1. It renames its own file to `plan (conflict, Asha's laptop, 2026-12-27).docx`.
+2. It downloads version 8 as `plan.docx`.
+3. It uploads the renamed file as a new file.
+
+All devices now have both files, and the users can compare them. The name states where the second file comes from.
+
+Conflicts are rare for private files, because one person seldom uses two devices at the same time. In shared folders, they occur more often. The client can reduce them by displaying that another person has the file open, but this is only a hint and not a lock.

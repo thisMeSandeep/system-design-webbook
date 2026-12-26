@@ -1,0 +1,18 @@
+export const page = { id: "syncing-failures", title: "The effect of failures" };
+
+## Step 8: Bottlenecks and failures
+
+| Failure | Effect | Reaction |
+|---|---|---|
+| Synchronisation service | Changes remain on the devices | Transfer afterwards |
+| One database | A sixteenth of the spaces is not synchronised | Failover, about 30 seconds |
+| Gateway | Its devices are not informed | New connection, then a request |
+| Object storage | No contents are transferred | Repetition with increasing intervals |
+| Local database is damaged | The base is missing | Complete comparison |
+| Disk of the device is full | Changes cannot be applied | Message to the user |
+
+If the base is missing, the client cannot know who has changed a file. It treats every difference as a conflict and deletes nothing.
+
+## Return after an interruption
+
+After a failure of an hour, all 5 million devices want to synchronise at the same time. Each one waits for a random time of up to 10 minutes before its first request, as described for retries in Section 8.6. The load is then at most 5,000,000 ÷ 600 ≈ 8,300 requests per second.

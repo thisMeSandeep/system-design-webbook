@@ -1,0 +1,18 @@
+export const page = { id: "syncing-mass-deletion", title: "Protection against large mistakes" };
+
+A synchronisation distributes every change to all devices, including mistakes. A user may delete a folder by accident, a program may damage files, or malicious software may encrypt the entire disk. Within a minute, all copies are affected. Synchronisation is therefore not a backup, in the same way as the replication in Section 8.15.
+
+Several measures limit the damage.
+
+- **Versions.** Deleted and changed files can be restored for 30 days.
+- **A question before large deletions.** If a client finds that more than 1,000 files or half of the folder is missing, it asks the user before it sends the deletions.
+- **A missing folder is not an empty folder.** If the external disk with the folder is not connected, the client stops. Otherwise, it would interpret all files as deleted.
+- **Restoring a time.** The service can return an entire space to its state at a certain time.
+
+The last function uses the table `file_versions`. For each file, the service selects the latest version before this time and creates a new version with the same blocks. No content has to be transferred, because all blocks still exist.
+
+The restoration is itself a normal change with new numbers. The devices receive it like every other change, and it can be reversed as well.
+
+<WorkedExample>
+100,000 files in groups of 100 changes need 1,000 transactions. At 20 transactions per second, the restoration of a space takes **50 seconds**.
+</WorkedExample>

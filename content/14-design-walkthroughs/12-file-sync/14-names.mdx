@@ -1,0 +1,16 @@
+export const page = { id: "syncing-names", title: "Names on different systems" };
+
+The devices use different operating systems, whose rules for names differ.
+
+| Difference | Example | Consequence |
+|---|---|---|
+| Upper and lower case | `Plan.docx` and `plan.docx` are different files on Linux, but usually the same on Windows and macOS | One file would replace the other |
+| Forbidden characters | `a:b.txt` is not permitted on Windows | The file cannot be created |
+| Different encoding of accents | `é` as one or two characters | Two files appear to have the same name |
+| Length of the path | Limits on some systems | The file cannot be created |
+
+The server stores the name as the user wrote it, and additionally a uniform form in the column `name_key`. It is written in lower case with a uniform encoding. The unique index refers to this form, so two names that differ only in their case cannot exist in the same folder.
+
+If a device wants to create a second file with an equivalent name, the server rejects it. The client then adds a number, for example `plan (1).docx`.
+
+A file whose name is not permitted on a device is not renamed for all others. The affected client displays a message and omits the file. A silent change of the name would be transferred to the other devices as a change made by the user.

@@ -1,0 +1,20 @@
+export const page = { id: "syncing-reading", title: "Reading the changes" };
+
+```sql
+SELECT id, parent_id, name, version, change_no, deleted_at
+FROM nodes
+WHERE space_id = 51 AND change_no > 4652
+ORDER BY change_no LIMIT 500;
+```
+
+The index on the space and the number makes this query fast, independently of the size of the space. The device processes the result and requests the next page with the highest number that it has received.
+
+A file may change while the device reads the pages. It then receives a higher number and appears again on a later page. The device may see it twice, but cannot miss it.
+
+A file can also appear before its folder, if the folder was changed later. The device then does not know the parent yet. It keeps such entries until all pages have been read, and creates the folders first.
+
+## After a long absence
+
+Tombstones are removed after 90 days, since they would otherwise accumulate. A device that was offline for longer cannot learn which files were deleted. For each space, the service stores the highest number whose tombstone has been removed. If a device asks for changes after a smaller number, it receives the answer 410.
+
+The device then requests a complete list and compares it with its base. A file that is in the base but not in the list has been deleted on the server. The three states are sufficient for this decision as well.

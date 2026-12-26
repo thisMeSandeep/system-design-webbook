@@ -1,0 +1,31 @@
+export const page = { id: "syncing-nodes", title: "The table of the files" };
+
+## Step 5: Data model
+
+```sql
+CREATE TABLE spaces (
+  id        bigint PRIMARY KEY,
+  change_no bigint NOT NULL DEFAULT 0
+);
+CREATE TABLE nodes (
+  id         bigint PRIMARY KEY,
+  space_id   bigint NOT NULL REFERENCES spaces (id),
+  parent_id  bigint REFERENCES nodes (id),   -- NULL: top level
+  name       text NOT NULL,
+  name_key   text NOT NULL,                  -- for comparisons
+  is_folder  boolean NOT NULL,
+  version    int NOT NULL,
+  change_no  bigint NOT NULL,                -- last change
+  deleted_at timestamptz
+);
+CREATE INDEX nodes_changes ON nodes (space_id, change_no);
+CREATE UNIQUE INDEX nodes_names
+  ON nodes (space_id, coalesce(parent_id, 0), name_key)
+  WHERE deleted_at IS NULL;
+```
+
+Files and folders are identified by an ID and not by their path. If a folder with 10,000 files is renamed, only its own row changes. With paths, 10,000 rows would have to be changed and transmitted.
+
+The table contains the present state and not a list of all events. A file that was changed 50 times since the last contact of a device appears only once in the answer, with its latest state.
+
+A deleted file keeps its row, in which `deleted_at` is set. Without this mark, a device that was offline could not distinguish a deleted file from one that the server has never known. Such a mark is called a **tombstone**.

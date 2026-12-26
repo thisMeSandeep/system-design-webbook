@@ -1,0 +1,16 @@
+export const page = { id: "file-sync" };
+export const concept = { title: "File Sync", depth: "D3" };
+
+A program on the computer keeps a folder identical on all devices of a user. If Asha changes a document on her laptop, the new version appears on her desktop computer and her phone. She does not upload anything herself, and the files are also available without an internet connection.
+
+Section 14.9 designed the transfer and storage of individual files. This section uses that design and adds a different problem. Each device has its own copy, all copies can be changed, and some devices are disconnected for days.
+
+## Step 1: Functional requirements
+
+1. New, changed, moved and deleted files are transferred to all devices of the user.
+2. Files can be changed while a device is offline.
+3. If the same file was changed on two devices, no change is lost.
+4. Folders can be shared with other users.
+5. Earlier versions and deleted files can be restored for 30 days.
+
+The following are excluded: the simultaneous editing of a document by several people in the browser, and the search in the contents of the files.

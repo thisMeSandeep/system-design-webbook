@@ -1,0 +1,18 @@
+export const page = { id: "design-patterns-review", title: "Ideas that appear repeatedly" };
+
+The twelve designs of this chapter concern different products, but use the same small set of ideas.
+
+| Idea | Used in |
+|---|---|
+| Find the part that determines the design by an estimate | Redirects (14.1), short prefixes (14.11), unknown payments (14.8) |
+| Choose one unit in which the order is defined | Conversation (14.6), queue (14.10), space (14.12) |
+| Protect a rule with a condition in one database | Stock (14.4), seats (14.5), planned runs (14.10) |
+| Store the intention before an external effect | Payments (14.8), messages (14.3), uploads (14.9) |
+| Make repetition harmless with a stable key | Orders (14.4), operations (14.8), runs (14.10) |
+| Let the receiver ask for what it has missed | Messages (14.6), file changes (14.12) |
+| Prepare frequent answers, calculate rare ones | Feeds (14.7), proposals (14.11) |
+| Compare independent records regularly | Stock (14.4), payments (14.8), files (14.9) |
+
+None of these ideas belongs to one technology. The same rule can be implemented in different databases or brokers, and it remains valid when a product is replaced.
+
+The designs also differ in what they may lose. A rate limiter may forget its counters, and a feed can be calculated again. A payment or a saved document must never disappear. This question should be answered at the beginning, because it determines how much effort is justified for each part.

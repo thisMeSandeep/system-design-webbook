@@ -1,0 +1,33 @@
+export const page = { id: "syncing-api", title: "The API" };
+
+## Step 4: APIs
+
+A device asks for the changes after its known number:
+
+```http
+GET /spaces/51/changes?after=4652&limit=500
+
+{ "changes": [
+    { "number": 4653, "id": 7001, "parent": 12, "name": "plan.docx",
+      "version": 8, "blocks": ["a91f...", "04be..."] },
+    { "number": 4655, "id": 7010, "deleted": true } ],
+  "upTo": 4718, "more": false }
+```
+
+It sends its own changes with the version on which they are based:
+
+```http
+POST /spaces/51/changes
+Idempotency-Key: "laptop-3-1842"
+
+{ "id": 7001, "baseVersion": 7, "size": 7340032,
+  "blocks": ["a91f...", "77c2..."] }
+```
+
+| Answer | Meaning |
+|---|---|
+| 200 with the new version | The change has been stored |
+| 409 with the current version | Another device was faster |
+| 422 with a list of blocks | These blocks must be uploaded first |
+
+A file is described by a list of **blocks**, which are its parts, each identified by the hash of its content. The blocks themselves are transferred directly to object storage, with signed addresses as in Section 14.9.

@@ -1,0 +1,20 @@
+export const page = { id: "syncing-sharing", title: "Shared folders" };
+
+A shared folder is a space of its own. On the devices of each member, it appears at a place that this member can choose. The private space contains only a reference to it.
+
+| Consequence | Explanation |
+|---|---|
+| One change number for all members | A change is stored once, and not once for each member |
+| Permissions for the entire space | One check for each request |
+| Different places and names | Each member has their own reference |
+| Moving a file between spaces | A deletion in one and a new file in the other |
+
+If the changes were copied into the space of each member, a folder with 1,000 members would cause 1,000 writes for each change. The devices instead ask several spaces for changes. This is the question of fan-out from Section 14.7, and here the reading side is chosen, since a user has only a few spaces.
+
+## Withdrawing the access
+
+If a member is removed, the service rejects all further requests of this person for the space. The client receives the information and deletes the local folder.
+
+This deletion cannot be enforced. The person had the files on their own disk and may have copied them. The product should state this clearly, as in Section 14.9.
+
+A member who has only the permission to read may still change the local files. The client recognises such changes, moves the changed file to a separate folder, and restores the version of the server.

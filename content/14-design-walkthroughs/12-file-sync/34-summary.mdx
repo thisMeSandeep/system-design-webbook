@@ -1,0 +1,14 @@
+export const page = { id: "chapter-14-summary", title: "Chapter summary" };
+
+Each design in this chapter began with requirements and numbers, and with the simplest diagram that could work. Further components were added only where a calculation or a failure showed that they were needed. Most sections ended with a case in which the simple version is sufficient, and Pantry nearly always belongs to it.
+
+The process is more valuable than the individual results. With other numbers, the same steps would lead to other designs. A good explanation therefore states the assumptions, the decision, its cost and the condition under which it would change.
+
+This also completes the book. The first chapter asked how to approach a system whose form is still unknown. The following chapters supplied the methods, and this one applied them. The next step is practice: describe a system that you use every day, estimate its load, design it, and look for the first part that would fail.
+
+<TryIt>
+1. A system receives 8 million writes per day, and each needs 5 statements. Calculate the statements per second at five times the average, and the number of databases at 1,050 for each. The results should be about 2,310 and 3.
+2. For this system, 900 requests per second arrive at a service whose instances process 200 each. Calculate the number of instances for three zones with the rule 85% and the loss of one zone. The result should be 8, or 9 with an equal number in each zone.
+3. Select one design of this chapter and multiply its load by ten. Find the first component that reaches its limit.
+4. Select a system that you work on, and write its nine steps on two pages. Mark each statement that is an assumption.
+</TryIt>

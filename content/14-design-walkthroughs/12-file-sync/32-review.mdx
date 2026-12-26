@@ -1,0 +1,21 @@
+export const page = { id: "syncing-review", title: "Reviewing the design" };
+
+Each device compares three states and thereby knows who has changed a file. The server assigns an uninterrupted number to every change of a space and rejects changes that are based on an old version. In a conflict, both contents are retained.
+
+<Interview>
+Begin with the question of why two states are not sufficient, and introduce the base. Then explain the change number and how a device continues after an absence. Describe the conflict of two offline devices in detail.
+</Interview>
+
+<CommonMistakes>
+- Interpreting a missing file as deleted without a comparison with the base.
+- Deciding by the time of the device which change is newer.
+- Publishing a new version before its blocks have been stored.
+- Identifying files by their path.
+</CommonMistakes>
+
+<TryIt>
+1. 2 million devices are connected and ask for changes every 5 minutes. Calculate the requests per second. The result should be about 6,700.
+2. A file of 400 MB is divided into blocks of 5 MB, and 3 blocks change. Calculate the share of the file that is transferred. The result should be 3.75%.
+3. Use the function `decide` for a file that was changed on the laptop and deleted on the server. The result should be "send local".
+4. Describe what happens if a device receives the message about change 4,719 twice, or not at all.
+</TryIt>

@@ -1,0 +1,20 @@
+export const page = { id: "syncing-final-diagram", title: "The complete design" };
+
+<Figure name="files-design">The complete design. The gateway only announces changes. The contents do not pass through the service.</Figure>
+
+| Component | Reason |
+|---|---|
+| Client with a local database | Three states, decision, safe replacement |
+| Synchronisation service | Order of the changes, detection of conflicts |
+| 16 databases, divided by space | 17,400 statements per second |
+| Gateways | 5 million connections, about 50,000 for each |
+| Object storage | Blocks |
+| Jobs | Old versions, tombstones and unused blocks |
+
+<WorkedExample>
+17,400 ÷ 16 ≈ 1,090 statements per second for each database, or 73% of the assumed 1,500.
+
+3 TB ÷ 16 ≈ 190 GB of file entries for each database.
+</WorkedExample>
+
+If a file is moved between two spaces, the client creates the new file before it deletes the old one. An interruption cannot cause a loss.

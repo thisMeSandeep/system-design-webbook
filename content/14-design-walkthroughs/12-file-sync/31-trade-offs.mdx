@@ -1,0 +1,20 @@
+export const page = { id: "syncing-trade-offs", title: "The trade-offs" };
+
+## Step 9: Trade-offs
+
+| Decision | Advantage | Cost |
+|---|---|---|
+| Both versions are retained in a conflict | Nothing is lost | Users must combine them |
+| One change number for each space | No missed changes, simple comparison | Limited rate for each space |
+| Messages without content | Losses have no effect | An additional request |
+| Limits of blocks from the content | Insertions are inexpensive | Calculation on the device |
+| Identical blocks only within a space | Confidentiality | More storage |
+| Tombstones for 90 days | Deletions reach all devices | Complete comparison after a long absence |
+
+## When less is sufficient
+
+If only one device changes the files, for example for a backup, there are no conflicts. A program that compares the hashes and transfers the differences is sufficient, and tools such as `rsync` have done this for a long time.
+
+If a company wants to exchange files between its employees, it should use an existing product. The client is by far the largest part of the effort, since it must work correctly on every operating system.
+
+For the notes of an application or the cart of an online store, the ideas can be used without the blocks: a number for each user, a base on the device, and a version for each entry. Pantry could synchronise the shopping lists of its customers in this way with two tables.

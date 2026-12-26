@@ -1,0 +1,18 @@
+export const page = { id: "syncing-targets", title: "Non-functional requirements" };
+
+## Step 2: Non-functional requirements
+
+| Quality | Target |
+|---|---|
+| Safety of the data | A change that a user has saved is never lost silently |
+| Delay | 95% of small changes appear on connected devices within 10 seconds |
+| Traffic | Only the changed parts of large files are transferred |
+| Offline use | Unlimited, with a complete comparison after 90 days |
+| Availability | 99.9% for the synchronisation |
+| Agreement | All connected devices reach the same state |
+
+The first target is more important than all others. A delay of a minute is a small inconvenience, whereas a lost document destroys trust in the product. When the system is uncertain, it therefore keeps both versions, even if the user has to remove one of them later.
+
+The availability is less critical than in most systems. If the service fails, all files remain on the devices, and the users continue their work. The changes are transferred afterwards.
+
+The last target describes eventual consistency, as defined in Section 10.1. The devices may differ for some time, but they must become equal when no further changes are made.

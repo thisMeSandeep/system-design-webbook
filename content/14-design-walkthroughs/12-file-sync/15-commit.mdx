@@ -1,0 +1,28 @@
+export const page = { id: "syncing-commit", title: "Storing a change" };
+
+## Step 7: Deep dive into the order of the changes
+
+```sql
+BEGIN;
+UPDATE spaces SET change_no = change_no + 1
+WHERE id = 51 RETURNING change_no;          -- 4719
+
+UPDATE nodes SET version = 8, change_no = 4719
+WHERE id = 7001 AND space_id = 51
+  AND version = 7 AND deleted_at IS NULL;
+-- No row changed: ROLLBACK, answer 409.
+
+INSERT INTO file_versions
+VALUES (7001, 8, 7340032, 3, now());
+INSERT INTO version_blocks
+VALUES (7001, 8, 0, 'a91f'), (7001, 8, 1, '77c2');
+COMMIT;
+```
+
+The condition `version = 7` is the optimistic locking from Section 4.12. If another device has already created version 8, no row is changed.
+
+The first statement locks the row of the space until the commit. This has an important effect. The changes of a space are committed in the order of their numbers. If a device sees number 4,719, all smaller numbers are visible as well.
+
+With a sequence for the whole database, this would not be guaranteed. A transaction could receive 4,718 and be slower than the one with 4,719. A device that asked in between would record 4,719 as known, and would never receive the change 4,718.
+
+The lock limits a space to about 200 transactions per second. Since one request can contain 100 changes, this is also sufficient for a large folder. The databases use synchronous replication, because a number would be assigned twice if the last change were lost in a failover.

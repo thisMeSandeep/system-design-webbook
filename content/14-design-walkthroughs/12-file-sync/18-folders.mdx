@@ -1,0 +1,23 @@
+export const page = { id: "syncing-folders", title: "Conflicts between folders" };
+
+Folders can contradict each other in ways that do not concern the content of a file.
+
+**A folder is deleted while a file is added to it.** Asha deletes the folder `old`, and Ben stores a new file in it. The service finds that the parent of the new file is deleted. It restores the folder with this one file, because no change may be lost.
+
+**Two folders are moved into each other.** On one device, A is moved into B, and on another, B is moved into A. Each change is valid by itself. Together, they would form a cycle that is no longer connected to the top level, and all the files in it would disappear.
+
+Before each move, the service therefore examines the parents of the new location:
+
+```sql
+WITH RECURSIVE parents AS (
+  SELECT id, parent_id FROM nodes WHERE id = 20   -- new parent
+  UNION ALL
+  SELECT n.id, n.parent_id
+  FROM nodes n JOIN parents p ON n.id = p.parent_id
+)
+SELECT 1 FROM parents WHERE id = 10;              -- moved folder
+```
+
+If the query returns a row, the move is rejected, and the device returns the folder to its place on the server.
+
+The examination is reliable because the row of the space is locked. Without the lock, both moves could be examined at the same time, and both would be permitted. This is an example of the write skew that Section 4.10 described.

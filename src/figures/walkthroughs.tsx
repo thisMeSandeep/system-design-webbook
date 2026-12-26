@@ -1160,4 +1160,87 @@ export const walkthroughs: Record<string, Figure> = {
       </>
     ),
   },
+  "files-first": {
+    height: 96,
+    alt: "Two devices send and request changes at the synchronisation service, which uses a database. The contents are exchanged directly with object storage.",
+    draw: () => (
+      <>
+        <Box at={[4, 26]} size={[104, 44]} label="Devices" sub="own copies" />
+        <TwoWay path={[[110, 38], [167, 24]]} />
+        <TwoWay path={[[110, 58], [329, 76]]} />
+        <Label at={[210, 86]} size={12}>blocks</Label>
+        <Box at={[170, 2]} size={[104, 44]} label="Sync service" sub="changes" filled />
+        <TwoWay path={[[276, 24], [329, 24]]} />
+        <Store at={[332, 0]} size={[104, 46]} label="Database" />
+        <Store at={[332, 52]} size={[104, 44]} label="Storage" />
+      </>
+    ),
+  },
+  "files-three": {
+    height: 76,
+    alt: "The base has version 7, the server also has version 7, and the local file has a different content. Only the local file has changed.",
+    draw: () => (
+      <>
+        <Box at={[4, 14]} size={[112, 46]} label="Local" sub="new content" filled />
+        <TwoWay path={[[118, 37], [161, 37]]} />
+        <Label at={[140, 26]} size={13}>≠</Label>
+        <Box at={[164, 14]} size={[112, 46]} label="Base" sub="version 7" dashed />
+        <TwoWay path={[[278, 37], [321, 37]]} />
+        <Label at={[300, 26]} size={13}>=</Label>
+        <Box at={[324, 14]} size={[112, 46]} label="Server" sub="version 7" />
+      </>
+    ),
+  },
+  "files-commit": sequence(
+    "The device sends a change with a list of blocks. The service answers that one block is missing. The device uploads it to the storage and repeats the change, which is then stored as version 8.",
+    ["Device", "Service", "Storage"],
+    [
+      [0, 1, "change, blocks A, C"],
+      [1, 0, "C is missing", true],
+      [0, 2, "content of C"],
+      [0, 1, "change, blocks A, C"],
+      [1, 0, "version 8", true],
+    ],
+  ),
+  "files-blocks": {
+    height: 128,
+    alt: "Fixed blocks: after an insertion, all four blocks are different. Blocks with limits from the content: only the first block is different, and the other three remain the same.",
+    draw: () => (
+      <>
+        <Label at={[4, 16]} anchor="start" size={12}>Fixed size</Label>
+        {[0, 1, 2, 3].map((i) => (
+          <Box key={i} at={[4 + i * 109, 24]} size={[105, 30]} label="changed" dashed />
+        ))}
+        <Label at={[4, 82]} anchor="start" size={12}>Limits from the content</Label>
+        <Box at={[4, 90]} size={[126, 30]} label="changed" dashed />
+        <Box at={[134, 90]} size={[84, 30]} label="same" filled />
+        <Box at={[222, 90]} size={[120, 30]} label="same" filled />
+        <Box at={[346, 90]} size={[90, 30]} label="same" filled />
+      </>
+    ),
+  },
+  "files-design": {
+    height: 182,
+    alt: "Devices send changes to the synchronisation service, which stores them in 16 databases divided by space. The service informs the gateways, which announce the change number to the devices. The devices exchange blocks with the object storage. Jobs remove old versions and unused blocks.",
+    draw: () => (
+      <>
+        <Box at={[4, 66]} size={[100, 50]} label="Client" sub="files, base" />
+        <Box at={[172, 4]} size={[100, 44]} label="Gateways" sub="connections" filled />
+        <Arrow path={[[170, 26], [54, 26], [54, 63]]} />
+        <Label at={[112, 18]} size={12}>number</Label>
+        <TwoWay path={[[106, 91], [169, 91]]} />
+        <Label at={[138, 81]} size={12}>changes</Label>
+        <Box at={[172, 68]} size={[100, 46]} label="Sync service" filled />
+        <Arrow path={[[222, 66], [222, 51]]} />
+        <TwoWay path={[[274, 91], [333, 91]]} />
+        <Store at={[336, 62]} size={[100, 58]} label="16 databases" sub="by space" />
+        <TwoWay path={[[54, 118], [54, 156], [169, 156]]} />
+        <Label at={[112, 174]} size={12}>blocks</Label>
+        <Store at={[172, 132]} size={[100, 48]} label="Storage" />
+        <Box at={[336, 136]} size={[100, 40]} label="Jobs" sub="removal" filled />
+        <Arrow path={[[334, 156], [275, 156]]} />
+        <Arrow path={[[386, 134], [386, 123]]} />
+      </>
+    ),
+  },
 };

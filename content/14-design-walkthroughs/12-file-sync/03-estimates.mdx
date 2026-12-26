@@ -1,0 +1,25 @@
+export const page = { id: "syncing-estimates", title: "Estimates" };
+
+## Step 3: Estimates
+
+We assume 10 million users with 1,000 files each. Five million devices are connected at the same time, and each user causes 5 changes per day.
+
+<WorkedExample>
+**Changes:** 50 million per day, or 579 per second on average and **2,900 per second** at five times the average
+
+**SQL statements:** 6 for each change, or 2,900 × 6 = **17,400 per second**
+
+**File entries:** 10 million × 1,000 × 300 bytes = **3 TB**
+</WorkedExample>
+
+The contents depend mainly on a small number of large files. We assume that 95% of the changes concern files of 0.5 MB, and 5% concern files of 100 MB, of which only a small part has changed.
+
+<WorkedExample>
+**Transfer of complete files:** 47.5 million × 0.5 MB + 2.5 million × 100 MB = 24 TB + 250 TB = **274 TB per day**
+
+**Transfer of the changed parts:** 24 TB + 2.5 million × 10 MB = **49 TB per day**
+</WorkedExample>
+
+The division of large files into parts thus saves 82% of the traffic and of the additional storage.
+
+If each connected device asked for changes every 10 seconds, 5,000,000 ÷ 10 = 500,000 requests per second would arrive. Almost all answers would be empty. The devices should therefore be informed when something has changed.

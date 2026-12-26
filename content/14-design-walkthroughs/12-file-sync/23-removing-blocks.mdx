@@ -1,0 +1,26 @@
+export const page = { id: "syncing-removing-blocks", title: "Removing unused blocks" };
+
+When a version is older than 30 days, it is removed, unless it is the current one. A block can be deleted when no remaining version contains it.
+
+A dangerous situation can occur. The job finds that a block is not used. At the same moment, a device creates a new version that contains this block, and the service confirms that it exists. The job then deletes it, and the new version is damaged.
+
+The deletion therefore takes place in two stages:
+
+1. The job marks the block with `unused_since`.
+2. After 7 days, it removes the row if the block is still unused, and then deletes the object.
+
+```sql
+-- When a change is stored, in the same transaction:
+UPDATE blocks SET unused_since = NULL
+WHERE space_id = 51 AND hash IN ('a91f', '77c2');
+-- Fewer rows than expected: answer 422 with the missing blocks.
+
+-- The job, before it deletes the object:
+DELETE FROM blocks
+WHERE space_id = 51 AND hash = 'a91f'
+  AND unused_since < now() - interval '7 days';
+```
+
+Both statements lock the same row, so one of them is first. If the change is first, the condition of the job is no longer true. If the job is first, the change finds that the block is missing, and the device uploads it again.
+
+The new upload uses a new object key, which contains a random part. Otherwise, the job could delete the object that has just been uploaded.

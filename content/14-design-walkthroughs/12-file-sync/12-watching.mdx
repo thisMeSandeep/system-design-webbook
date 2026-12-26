@@ -1,0 +1,20 @@
+export const page = { id: "syncing-watching", title: "Recognising local changes" };
+
+Operating systems inform a program when a file in a folder changes. These messages arrive quickly, but they are not reliable. Some are lost when many files change at the same time, and none arrive while the program is not running.
+
+The client therefore uses two methods:
+
+- The **messages** of the operating system start an examination of the affected files within seconds.
+- A **complete scan** compares all files with the base after each start, and once per day.
+
+The scan would be slow if the content of each file had to be read. The base therefore contains the size and the time of the last change. Only if one of them differs is the hash calculated.
+
+<WorkedExample>
+Reading the attributes of 100,000 files takes about 5 seconds. Reading 50 GB of contents from a disk with 500 MB per second would take **100 seconds**, and would slow down the computer during this time.
+</WorkedExample>
+
+## Files that are still being written
+
+A program may need several seconds to save a large file. If the client read it during this time, it would transfer an incomplete version. It therefore waits until the file has not changed for 2 seconds. After reading, it compares the size and the time again, and discards the result if they are different.
+
+Temporary files of other programs, such as `~$plan.docx`, are ignored by means of a list of patterns.

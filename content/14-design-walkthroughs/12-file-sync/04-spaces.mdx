@@ -1,0 +1,19 @@
+export const page = { id: "syncing-spaces", title: "Spaces and change numbers" };
+
+Before the interfaces are defined, two terms are needed.
+
+A **space** is a folder tree that is synchronised as a unit. Each user has a private space, and each shared folder is a space of its own. A space has a list of users with permissions.
+
+Each space has a **change number**, which begins at zero and is increased by one with every change. A device stores the number up to which it knows all changes.
+
+| Device | Known number | State |
+|---|---|---|
+| Laptop | 4,718 | Current |
+| Desktop computer | 4,718 | Current |
+| Phone, offline since yesterday | 4,652 | 66 changes are missing |
+
+With this number, a device can state precisely what it knows. The server does not need to store what each device has received. This is the principle of the numbers in a conversation, which Section 14.6 used for messages.
+
+The space is also the unit of order. Changes in different spaces are independent, and can be processed by different databases.
+
+A clock would not be suitable instead of the number. The clocks of the devices differ, and two changes can have the same time. A number that is assigned by the server in one place is unique and has no gaps.

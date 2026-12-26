@@ -1,0 +1,21 @@
+export const page = { id: "syncing-three-states", title: "Three states of a file" };
+
+## Step 7: Deep dive into the device
+
+Suppose that a file exists on the server but not on the device. There are two explanations. Either the file is new and must be downloaded, or the user has deleted it and it must be deleted on the server. A comparison of the two states cannot distinguish these cases.
+
+The device therefore remembers a third state, which is called the **base**. It is the state after the last successful synchronisation, and is stored in a small database on the device.
+
+<Figure name="files-three">The base shows which side has changed. Here, only the local file differs from it, so it is uploaded.</Figure>
+
+| Base | Local | Server | Explanation |
+|---|---|---|---|
+| Missing | Missing | Present | New on the server, download |
+| Present | Missing | Present | Deleted locally, delete on the server |
+| Present | Present | Missing | Deleted on the server, delete locally |
+
+<KeyIdea>
+Two states show that something is different. Only the comparison with the last common state shows who has changed it.
+</KeyIdea>
+
+The same principle is used by version control systems such as Git when two branches are merged.

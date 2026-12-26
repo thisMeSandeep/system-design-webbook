@@ -1,0 +1,25 @@
+export const page = { id: "syncing-versions", title: "Versions and blocks" };
+
+```sql
+CREATE TABLE file_versions (
+  node_id    bigint NOT NULL REFERENCES nodes (id),
+  version    int NOT NULL,
+  size       bigint NOT NULL,
+  device_id  bigint NOT NULL,
+  created_at timestamptz NOT NULL,
+  PRIMARY KEY (node_id, version)
+);
+CREATE TABLE version_blocks (
+  node_id    bigint NOT NULL,
+  version    int NOT NULL,
+  position   int NOT NULL,
+  hash       text NOT NULL,
+  PRIMARY KEY (node_id, version, position)
+);
+```
+
+A version is a list of blocks. Two versions of a file normally have most of their blocks in common, and these are stored only once. An earlier version therefore needs little additional storage, and can be restored by creating a new version with the old list.
+
+The column `position` states the order of the blocks. The content of a file is obtained by loading the blocks in this order and joining them.
+
+Each version records the device that created it. If two versions contradict each other, the user can see where each of them comes from. The old versions also protect against mistakes, which are considered later in this section.

@@ -1,0 +1,9 @@
+export const page = { id: "syncing-growth", title: "Growth" };
+
+**More users.** The spaces are independent, so further databases can be added. The assignment of spaces to databases is stored in a table, and a space can be moved individually. During the move, its changes are rejected for a short time, and the clients repeat them.
+
+**Very large spaces.** A shared folder of a company may contain millions of files. The limit of 200 transactions per second is then reached when many people work at the same time. The folder can be divided into several spaces, for example one for each department. A limit for the number of files in a space, which is communicated from the beginning, prevents surprises.
+
+**More data than the device can store.** A user may have 2 TB in the service and a laptop with 256 GB. The client can create a placeholder that shows the name and size of a file, and download the content when it is opened. The operating systems offer interfaces for this purpose. The comparison remains the same, but a further state is needed: known, but not present on this device. It must never be confused with a deleted file.
+
+**Costs.** At 49 TB per day, the contents grow by about 18 PB per year, less the removed versions. The storage classes from Section 14.9 are also useful here. The period of 30 days for old versions has a direct influence on the costs and can be a part of the price of the product.

@@ -1,0 +1,23 @@
+export const page = { id: "syncing-decide", title: "The decision for each file" };
+
+```js
+// Each value is the hash of the content, or null if missing
+function decide(base, local, server) {
+  if (local === server) return "in sync";
+  if (local === base) return "apply server";
+  if (server === base) return "send local";
+  if (server === null) return "send local";
+  if (local === null) return "apply server";
+  return "conflict";
+}
+```
+
+The function covers all combinations. The first three lines concern the normal cases, in which at most one side has changed. The next two concern a file that was deleted on one side and changed on the other. The change is retained in both cases, because a restored file is a smaller problem than a lost one.
+
+Only the last line is a real conflict: both sides contain a different new content.
+
+The name and the folder of a file are compared separately in the same way. If the laptop renames a file and the desktop computer changes its content, the two changes do not contradict each other, and both are applied.
+
+The function has no side effects and needs no network. It can be tested with all combinations, and this is where the tests are most valuable. An error in this function could delete files on every device of a user.
+
+After each successful action, the base is updated. If the program stops in between, the old base remains. The next comparison then finds the same difference again, or finds that both sides are already equal.

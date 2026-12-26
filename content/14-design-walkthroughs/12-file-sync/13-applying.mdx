@@ -1,0 +1,17 @@
+export const page = { id: "syncing-applying", title: "Applying changes from the server" };
+
+The client changes files that the user may be working with. Each step must therefore be safe if the computer is switched off at any moment.
+
+1. Download the missing blocks into a hidden folder on the same disk.
+2. Create the new file there and verify its hash.
+3. Verify that the local file is still equal to the base. If not, begin the decision again.
+4. Replace the local file by renaming the new one.
+5. Update the base.
+
+The renaming in step 4 is a single operation of the file system. Another program sees either the old file or the new one, but never a part of both. If the client wrote directly into the existing file, an interruption would leave a destroyed file.
+
+A very short time remains between the third and the fourth step. If the user saved the file at exactly this moment, the change would be overwritten. The client therefore moves the previous file into a local folder for deleted files, where it remains for several days.
+
+## Avoiding a cycle
+
+The operating system reports the replaced file as a change, although the client itself has caused it. The client calculates the hash and finds that it is equal to the base. It therefore sends nothing. No special mark for its own changes is necessary, which is a further advantage of the three states.

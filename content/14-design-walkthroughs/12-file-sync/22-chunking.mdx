@@ -1,0 +1,30 @@
+export const page = { id: "syncing-chunking", title: "Limits that depend on the content" };
+
+```js
+// GEAR: 256 fixed random 32-bit numbers, the same on all devices
+function cut(bytes, { min, max, shift }) {
+  const ends = [];
+  let start = 0;
+  let hash = 0;
+  for (let i = 0; i < bytes.length; i++) {
+    hash = ((hash << 1) + GEAR[bytes[i]]) >>> 0;
+    const length = i + 1 - start;
+    const isLimit = length >= min && hash >>> shift === 0;
+    if (isLimit || length >= max) {
+      ends.push(i + 1);
+      start = i + 1;
+      hash = 0;
+    }
+  }
+  if (start < bytes.length) ends.push(bytes.length);
+  return ends;
+}
+```
+
+Each step moves the hash by one bit to the left, so it depends only on the last 32 bytes.
+
+<WorkedExample>
+With `shift = 10`, the upper 22 bits must be zero. This happens on average once in 2²² ≈ 4.2 million bytes. With a minimum of 1 MB, the average is about **5 MB**.
+</WorkedExample>
+
+As soon as two versions have one limit in common, all the following ones are the same as well. If the table `GEAR` or the parameters are changed, all large files are transferred again.

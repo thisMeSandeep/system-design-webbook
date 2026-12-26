@@ -1,0 +1,25 @@
+export const page = { id: "syncing-operating", title: "Operating and testing" };
+
+The most serious errors in this system are silent. A missing file causes no error message, and the user notices it months later.
+
+| Measurement | Indicates |
+|---|---|
+| Time from the change on one device to its arrival on another | The delay that users experience |
+| Share of connected devices that know the latest number | Devices that do not progress |
+| Conflicts for each 1,000 changes | Defects in the comparison, or a change in use |
+| Deletions for each version of the client | A defect in a new version |
+| Complete comparisons per day | Lost local databases |
+| Unexpectedly missing blocks | Defects in the removal, must be zero |
+
+Each device calculates a hash of its complete state once per day and sends it with its change number. The service compares it with its own. If they differ although the numbers are equal, the device performs a complete comparison, and the case is reported.
+
+## Tests with random events
+
+A test program simulates several devices and a server. It performs random changes, interruptions and lost messages. When all devices are connected and no further changes are made, two statements must be true:
+
+1. All devices have the same files.
+2. Every content that was saved still exists in a file or a version.
+
+If a test fails, it is repeated with the same random numbers, so that the error can be examined.
+
+New versions of the client are distributed in small steps over several weeks. The server must therefore support old versions for a long time.

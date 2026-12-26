@@ -1,0 +1,23 @@
+export const page = { id: "syncing-notify", title: "Informing the devices" };
+
+Each connected device keeps a WebSocket connection to a gateway, as in Section 14.6. After a change has been committed, the service sends a short message to all devices of the space:
+
+```json
+{ "space": 51, "changeNo": 4719 }
+```
+
+The message does not contain the change. The device compares the number with its own and requests what is missing. This has several advantages:
+
+- A lost message has no lasting effect, because the next one contains a higher number.
+- Repeated messages and a wrong order cause no error.
+- There is only one way to receive changes, which is also used after a restart.
+
+As a protection against lost messages, each device asks for changes every 10 minutes without a reason.
+
+<WorkedExample>
+**Requests without a reason:** 5,000,000 ÷ 600 ≈ **8,300 per second**, instead of 500,000 with an interval of 10 seconds
+
+These requests read only the number of the space. It is stored in a cache, so the databases are not affected.
+</WorkedExample>
+
+If a user copies 1,000 files, 1,000 messages would be sent. The gateway therefore sends at most one message per second for each space, with the highest number.

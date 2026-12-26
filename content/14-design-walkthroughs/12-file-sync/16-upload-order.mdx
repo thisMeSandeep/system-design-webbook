@@ -1,0 +1,14 @@
+export const page = { id: "syncing-upload-order", title: "First the blocks, then the change" };
+
+<Figure name="files-commit">The device sends only the blocks that the server does not have. The change becomes visible after all blocks have been stored.</Figure>
+
+1. The device divides the file into blocks and calculates their hashes.
+2. It sends the change with the list. The service answers with the blocks that are missing in this space, and with signed addresses for them.
+3. The device sends the missing blocks to the storage.
+4. It repeats the change. The service verifies that all blocks exist, and stores the new version.
+
+The change is stored last. If the device is switched off during the upload, the server contains some unused blocks, but no other device sees an incomplete file. In the reverse order, the other devices would receive a version whose blocks cannot be downloaded.
+
+If the answer to step 4 is lost, the device repeats the request with the same idempotency key. Without the key, it would receive 409, because the version has already changed. It would then interpret its own change as that of another device, and create an unnecessary conflict.
+
+As an additional protection, the client compares the blocks of the current version after a 409. If they are the same as its own, no conflict exists.

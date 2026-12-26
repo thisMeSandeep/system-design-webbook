@@ -1,0 +1,27 @@
+export const page = { id: "syncing-block-table", title: "The table of the blocks" };
+
+The contents are in object storage. The database records which blocks exist and where they are.
+
+```sql
+CREATE TABLE blocks (
+  space_id     bigint NOT NULL,
+  hash         text NOT NULL,
+  object_key   text NOT NULL,      -- place in the storage
+  size         int NOT NULL,
+  unused_since timestamptz,
+  PRIMARY KEY (space_id, hash)
+);
+```
+
+Blocks belong to a space. Identical contents within a space are recognised by their hash and are not uploaded again. Section 14.9 rejected this method across different accounts, because it reveals whether somebody else has a certain file. Within a space, all users may read the files anyway.
+
+A block is never changed. If the content is different, its hash is different as well, and it is a new block.
+
+| Situation | New blocks |
+|---|---|
+| A file is copied within the space | None |
+| A file is renamed or moved | None |
+| An earlier version is restored | None |
+| A page is added to a large document | Usually one or two |
+
+The hash also serves as a check. After each download, the device calculates it again and compares it with the expected value. A block that was damaged on the way or on a disk is thus recognised and requested again.

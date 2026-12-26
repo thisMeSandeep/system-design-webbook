@@ -1,0 +1,18 @@
+export const page = { id: "syncing-path", title: "Following one change" };
+
+Asha adds a page to a presentation of 100 MB on her laptop. The current version is 3.
+
+1. The operating system reports a change. After the file has remained unchanged for 2 seconds, the client reads it and finds 20 blocks, of which 2 are new.
+2. It sends the change with `baseVersion` 3. The service answers that 2 blocks are missing.
+3. The client uploads them, which are 10 MB, and repeats the change.
+4. The service stores version 4 with the change number 4,720.
+5. The gateway sends the number to the desktop computer and the phone.
+6. The desktop computer requests the changes after 4,719. Its decision function returns "apply server".
+7. It downloads the 2 new blocks, takes the other 18 from its existing file, verifies the hash and replaces the file.
+8. The phone does not store the content. It displays the new version and downloads it only when Asha opens the file.
+
+## An interruption
+
+Suppose that the laptop is closed during step 3. The server has one additional block and still version 3. The other devices have noticed nothing.
+
+On the next morning, the client starts and scans the folder. The base still contains version 3, and the local file is different. It therefore begins again with step 2, and only one block is missing. If Ben had changed the presentation in the meantime, step 3 would end with 409, and both versions would be retained.
