@@ -1,0 +1,26 @@
+export const page = { id: "recording-token-use", title: "Recording the use of a token" };
+
+The use of a refresh token must be recorded atomically, since two requests can arrive at the same time:
+
+```sql
+UPDATE refresh_tokens SET used_at = now()
+WHERE token_hash = $1 AND used_at IS NULL AND expires_at > now()
+RETURNING family_id, customer_id;
+```
+
+The table contains only a hash of each token. A copy of the database is then useless to a thief.
+
+A lost response is a difficulty here. The client repeats the renewal with the old token, although no attack has taken place. Many systems therefore accept a repetition within a few seconds.
+
+If the statement returns no row, the service must distinguish between the possible reasons before it reacts.
+
+| Stored token | Meaning | Reaction |
+|---|---|---|
+| None with this hash | Invalid or already deleted | Refuse, 401 |
+| Expired | The customer was away for too long | Refuse, 401 |
+| Used a few seconds ago | Probably a repeated request | Issue another token of the family |
+| Used some time ago | Probably a copy | Revoke the family, and record the event |
+
+Two browser tabs can cause the same situation, because both may renew the token at the same moment. The short tolerance covers this case as well. It should be short, since an attacker could use it too.
+
+Used tokens must be kept until the family has expired. If they were deleted immediately, a copied token would appear to be merely unknown, and the attack would not be recognised.

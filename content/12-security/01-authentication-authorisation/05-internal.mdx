@@ -1,0 +1,17 @@
+export const page = { id: "internal-callers", title: "Services and background jobs" };
+
+Requests do not come only from people. A worker calls the service, the service calls the database, and partners may use the API. These callers need an identity of their own as well.
+
+A common mistake is to trust every request from the internal network. If an attacker gains control of one component, such as a tool for resizing images, that component could then read all orders. Under the principle often called **zero trust**, the location in the network does not count as proof, and every caller must authenticate.
+
+Services can prove their identity with a certificate, which is called **mutual TLS**, or with a short-lived token that the platform issues to each instance.
+
+| Caller | Identity | Permissions |
+|---|---|---|
+| Email worker | `email-worker` | Read order, name and email address |
+| Report job | `sales-report` | Read orders without addresses |
+| Image worker | `image-worker` | Read and write one bucket |
+
+Each receives only the permissions that its work requires, which is called the principle of **least privilege**. The damage that a compromised component can cause is then limited to these permissions. In the database, separate roles for the service, the workers and the reports implement the same idea.
+
+If a service acts on behalf of a customer, it should pass on both identities. The stock service can then determine that the request comes from the orders service and concerns customer 51.

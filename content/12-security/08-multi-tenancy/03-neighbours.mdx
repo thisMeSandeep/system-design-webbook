@@ -1,0 +1,26 @@
+export const page = { id: "noisy-neighbours", title: "Sharing the capacity" };
+
+Tenants share not only the data but also the resources. A **noisy neighbour** is a tenant whose load makes the system slow for the others, for example through a large import before a sale.
+
+The methods from earlier chapters can be applied for each tenant:
+
+- rate limits for the API, as in Section 3.7,
+- a maximum number of jobs in progress, so that one tenant cannot occupy all workers,
+- limits on the duration of queries,
+- a separate database or a separate group of instances for very large tenants.
+
+<WorkedExample>
+A queue contains 10,000 import jobs of shop A. The workers process 50 jobs per second.
+
+A single email job of shop B, added to the end, waits 10,000 ÷ 50 = **200 seconds**.
+
+If the workers take jobs from each shop in turn, it waits **less than a second**.
+</WorkedExample>
+
+The metrics should be recorded for each tenant as well. An error rate of 0.5% may appear harmless, but can mean that one shop among 200 does not work at all.
+
+<CommonMistakes>
+- Relying on every developer to add the condition for the tenant.
+- Setting the tenant for a pooled connection without limiting it to the transaction.
+- Creating a separate database for each small tenant without calculating the operating effort.
+</CommonMistakes>

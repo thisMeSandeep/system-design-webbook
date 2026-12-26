@@ -1,0 +1,18 @@
+export const page = { id: "long-connections-expiry", title: "When the login ends" };
+
+A connection that was opened with a valid login continues to work after the login has expired, unless the server checks it. Two mechanisms are used together.
+
+**A time limit.** The server records when the credential expires. The client must send a new access token before this time, or the server closes the connection. With sessions, the server verifies at intervals, such as every 5 minutes, that the session still exists.
+
+**An immediate notification.** When a customer logs out or an employee loses a role, the service publishes a message to a channel such as `user:51:control`. Every instance that holds connections of this user closes them. As Section 11.6 explained, such a message can be lost, so the time limit remains necessary.
+
+The code for the closure should tell the client how to react. The codes from 4000 to 4999 are available for applications. Pantry could use 4001 for "login expired", after which the client obtains a new token and connects again, and 1008 for a permission that has been withdrawn.
+
+A heartbeat must not extend the session. Otherwise, a page that is open in a forgotten tab would keep the customer signed in forever. Only real actions of the user should count as activity.
+
+<CommonMistakes>
+- Verifying the login at the handshake, but not the permission for each message.
+- Subscribing a client to a channel without a check.
+- Placing a long-lived token in the URL.
+- Leaving existing connections open after a logout or a change of the role.
+</CommonMistakes>

@@ -1,0 +1,18 @@
+export const page = { id: "where-to-check", title: "Where each check belongs" };
+
+A request passes through several components, and each has different information available.
+
+| Component | Can verify | Cannot verify |
+|---|---|---|
+| Browser or mobile application | Nothing reliably, since the user controls it | Everything |
+| Gateway or middleware | The session or token | Whether an order belongs to the customer |
+| Handler | Whether the role permits the operation | Details of rows not yet loaded |
+| Business logic and query | Ownership and state of the data | |
+
+Authentication is the same for almost all requests, so it is performed once, in the gateway or in shared middleware. The result, such as customer 51, is passed on with the request.
+
+Authorisation has two parts. Whether warehouse staff may use the function "mark as packed" can be decided before any data has been loaded. Whether customer 51 may cancel order 8812 requires the order itself. The second part therefore belongs in the business logic, which loads the order in any case.
+
+The interface should also hide functions that the user may not use. This makes the application easier to understand, but provides no protection. Anyone can send the corresponding request without the interface, so the server must repeat every check.
+
+Several layers of checks are useful, because an error in one of them does not immediately expose the data. Each layer must be able to refuse a request by itself, and none should assume that another has already done so.

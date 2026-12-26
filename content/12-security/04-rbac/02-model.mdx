@@ -1,0 +1,25 @@
+export const page = { id: "rbac-model", title: "Storing and checking roles" };
+
+The relationships can be stored in a few tables:
+
+```sql
+CREATE TABLE role_permissions (
+  role        text NOT NULL,
+  permission  text NOT NULL,
+  PRIMARY KEY (role, permission)
+);
+CREATE TABLE staff_roles (
+  staff_id    bigint NOT NULL REFERENCES staff (id),
+  role        text NOT NULL,
+  granted_by  bigint NOT NULL REFERENCES staff (id),
+  PRIMARY KEY (staff_id, role)
+);
+```
+
+The column `granted_by` makes it possible to determine later who assigned a role. The permissions of a role change rarely and can be cached for a few minutes. The assignment of roles to people should have a shorter period, because it determines how long a withdrawn role remains effective.
+
+The check must take place for every protected operation. Verifying the role only when the staff area is opened is not sufficient, because each of its functions can be requested directly.
+
+Assigning roles is itself a sensitive operation. It needs its own permission, must be recorded, and should not allow people to extend their own rights. For particularly sensitive roles, the approval of a second person is appropriate.
+
+Roles also accumulate over time, for example when employees change departments and keep their previous rights. A regular review of all assignments, and an expiry date for temporary ones, limits this.

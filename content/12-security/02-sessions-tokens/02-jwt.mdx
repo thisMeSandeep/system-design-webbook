@@ -1,0 +1,21 @@
+export const page = { id: "json-web-tokens", title: "JSON Web Tokens" };
+
+The most common format for self-contained tokens is the **JSON Web Token**, or JWT. It consists of three parts: a header, the content and a signature. The content is a set of statements, called **claims**.
+
+```json
+{
+  "iss": "https://login.pantry.example",
+  "aud": "pantry-api",
+  "sub": "customer-51",
+  "iat": 1798308251,
+  "exp": 1798309151
+}
+```
+
+The issuer `iss`, the intended recipient `aud` and the expiry time `exp` must all be verified, in addition to the signature. If the recipient is not verified, a token that was issued for a different application of the same company could be used for the API.
+
+**The content is signed, but not encrypted.** Anyone who holds the token can read it, so it must not contain confidential information. The signature only ensures that it has not been changed.
+
+Two types of signature are possible. With a shared secret, every service that can verify a token can also create one. With a key pair, only the login service holds the private key, and the others need only the public key. The second type is preferable as soon as several services verify tokens.
+
+The service must also specify which signature algorithms it accepts. Verification code that adopted the algorithm named in the token has allowed attackers to submit tokens without a valid signature. An established library with a fixed algorithm avoids this error.

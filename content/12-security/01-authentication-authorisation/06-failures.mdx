@@ -1,0 +1,21 @@
+export const page = { id: "authorisation-failures", title: "Failures and records" };
+
+An authorisation check can fail in two ways. It can refuse the request, or it can be unable to reach a decision, for example because the session store does not respond. In the second case, the request must be refused as well, but with a different response. As Section 7.2 explained, the service returns 503 and not 401, so that the client does not delete a valid login.
+
+This choice has a cost for availability. The session store and any separate service for permissions become dependencies of nearly every operation, and must be included in the analysis from Section 8.1. Public pages should not depend on them, so that browsing continues during a failure.
+
+## Recording access
+
+Sensitive operations should be written to an **audit log**, which answers later who did what and when. For Pantry, this includes support staff opening a customer's data, refunds, and changes to roles.
+
+```json
+{
+  "time": "2026-12-26T18:04:11Z",
+  "actor": "staff-7",
+  "action": "customer.view",
+  "target": "customer-51",
+  "reason": "conversation-731"
+}
+```
+
+The audit log differs from the logs used for debugging. It must be complete, is kept for longer, and should not be changeable by the people whose actions it records. Refused attempts should be counted too, because many refusals for one user can indicate an attack or a defect in the interface.

@@ -1,0 +1,16 @@
+export const page = { id: "chapter-12-summary", title: "Chapter summary" };
+
+Authentication establishes the identity of a caller and can be performed once, in a shared component. Authorisation must be verified for every operation, close to the data, and must refuse the request if no rule permits it. Internal services and workers need an identity and limited permissions in the same way as people.
+
+Sessions can be ended immediately but require a lookup, whereas tokens can be verified independently but remain valid until they expire. Short access tokens combined with refresh tokens are a compromise between the two. Long connections need additional checks for each message and after the login has ended.
+
+Secrets belong in a store, and must be replaceable without an interruption. Encryption protects data on the network and on the disk, but not against a defect in the access rules.
+
+These measures work only if someone notices when they fail. A large number of refused requests, an unusual use of a key or a login service that slows down must become visible. Chapter 13 explains how a system reports its own condition.
+
+<TryIt>
+1. 90,000 users are active, and an access token is valid for 10 minutes. Calculate the number of renewals per second. The result should be 150.
+2. An attacker copies an access token 4 minutes after it was issued. It is valid for 15 minutes and is not checked against a list. Calculate how long it can be used. The result should be 11 minutes.
+3. A queue contains 6,000 jobs of one tenant, and the workers process 40 per second. Calculate how long a new job of another tenant waits at the end. The result should be 150 seconds.
+4. For an application that you work on, select one endpoint and find the line of code that verifies the ownership of the data.
+</TryIt>

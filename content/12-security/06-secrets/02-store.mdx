@@ -1,0 +1,17 @@
+export const page = { id: "secret-stores", title: "Delivering secrets to the service" };
+
+A **secret store** keeps the values in encrypted form, controls who can read each one, and records every access. HashiCorp Vault and the secret managers of the cloud providers are examples.
+
+The instance needs an identity in order to read its secrets. If it used a password for this purpose, the problem would only have moved. The platform therefore provides each instance with an identity that it can prove without a stored secret, as described in Section 12.1. The store verifies this identity and returns only the values that this service may read.
+
+The service can receive the values in several ways.
+
+| Method | Property |
+|---|---|
+| Environment variable | Simple, but visible to child processes and sometimes included in error reports |
+| File in memory, provided by the platform | Can be updated while the process is running |
+| Direct request to the store | Most flexible, but adds a dependency to the code |
+
+As Section 8.1 noted, a new instance cannot start while the store is unavailable. Running instances should therefore keep the values in memory, and the store must be operated redundantly.
+
+Each environment and each service should have its own secrets. If the test environment uses the password of the production database, the weaker protection of the test environment applies to the production data as well.

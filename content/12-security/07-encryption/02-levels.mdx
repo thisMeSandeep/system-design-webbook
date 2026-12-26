@@ -1,0 +1,17 @@
+export const page = { id: "encryption-levels", title: "Levels and keys" };
+
+Encryption can be applied at different levels. The closer it is to the application, the more events it covers, and the more it restricts the use of the data.
+
+| Level | Protects against | Restriction |
+|---|---|---|
+| Disk | Theft of the hardware | None for the application |
+| Database or bucket | Access to the files | None for queries |
+| Individual field, by the application | A copy of the database, curious administrators | The field cannot be searched or sorted normally |
+
+Pantry could encrypt a tax number in the application, but not the product name, by which customers search.
+
+The protection depends on the keys. If the key is stored next to the data, a thief receives both. A **key management service**, or KMS, keeps the main key and never releases it. The usual arrangement is **envelope encryption**.
+
+<Figure name="envelope-encryption">The data is encrypted with a data key. The data key is stored next to the data, encrypted with the main key.</Figure>
+
+Large files do not have to be sent to the KMS, because it decrypts only the small data key. When the main key is changed, only the data keys must be encrypted again. Each decryption can also be controlled and recorded.

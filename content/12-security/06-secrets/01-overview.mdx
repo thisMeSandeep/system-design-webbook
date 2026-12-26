@@ -1,0 +1,18 @@
+export const page = { id: "secrets-management" };
+export const concept = { title: "Secrets management", depth: "D2" };
+
+A **secret** is a value that grants access to a system, such as the password of the database, the key of the payment provider or the private key that signs tokens. Anyone who has it can act in the name of Pantry, usually without causing an error.
+
+Secrets are most often exposed through ordinary carelessness and not through sophisticated attacks. The following places are particularly common.
+
+| Place | Why it is a problem |
+|---|---|
+| Source code | Remains in the history after it has been deleted, and is copied to every developer |
+| Container image | Can be extracted by anyone who may download the image |
+| Log files | Are read by many people and kept for a long time |
+| Chat messages and tickets | Have no expiry and can be searched |
+| Code of a website or mobile application | Is delivered to every user |
+
+The last row deserves emphasis. A key that is included in a mobile application is public, even if it is difficult to find. The application must therefore call Pantry's service, which holds the key and calls the provider.
+
+Configuration that is not secret, such as the address of the database, can remain with the code. The separation should be explicit, so that it is clear for each value how it must be handled.

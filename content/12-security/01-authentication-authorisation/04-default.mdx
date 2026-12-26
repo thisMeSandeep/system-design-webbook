@@ -1,0 +1,17 @@
+export const page = { id: "deny-by-default", title: "Refusing by default" };
+
+Every new endpoint is an opportunity to forget a check. The design should therefore ensure that an omission leads to a refused request and not to an open one.
+
+In a service with middleware, the login can be required for all routes, and public ones are marked explicitly:
+
+```js
+route("GET", "/products/:id", { access: "public" }, showProduct);
+route("GET", "/orders/:id", { access: "customer" }, showOrder);
+route("POST", "/orders/:id/pack", { access: "orders:pack" }, packOrder);
+```
+
+The function `route` reports an error when the service starts if `access` is missing. A developer must then make a decision for each endpoint, and a review can examine the complete list.
+
+The rules themselves should be defined in one place. If the condition "a customer may cancel an order until it is packed" is repeated in the website, the mobile API and the support tool, the three versions will eventually differ. A function such as `canCancel(user, order)` in the orders module can be used by all of them and tested separately.
+
+Automated tests should verify refusals as well as successes. For every operation, a useful set consists of a request without a login, one from a different customer, one with an unsuitable role, and one for an order in an unsuitable state. Such defects are not noticed in daily use, because legitimate customers do not attempt these requests.

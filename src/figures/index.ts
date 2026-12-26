@@ -9,6 +9,7 @@ import { reliability } from "./reliability";
 import { requestPath } from "./requestPath";
 import { scalingData } from "./scalingData";
 import { scalingServices } from "./scalingServices";
+import { security } from "./security";
 import { storingData } from "./storingData";
 
 // Pages refer to these by name: <Figure name="smallest-design">
@@ -24,4 +25,5 @@ export const figures: Record<string, Figure> = {
   ...asynchronous,
   ...consistency,
   ...realTime,
+  ...security,
 };

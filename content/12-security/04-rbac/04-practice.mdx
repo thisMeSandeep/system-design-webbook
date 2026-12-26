@@ -1,0 +1,17 @@
+export const page = { id: "rbac-in-practice", title: "Lists, performance and mistakes" };
+
+A check for one order is simple, but a list requires a different approach. If a service loaded 1,000 orders and then removed those that the user may not see, the work would be wasted, and a page with 20 entries might contain only three. The condition must be part of the query, as described in Section 12.1.
+
+The same applies to a search index and to reports. A search that finds an order and displays its title reveals information, even if opening the order is refused. The filter must be applied in every place in which the data can appear, including exports and notifications.
+
+Cached responses need care as well. If a response depends on the permissions, they must be part of the cache key, or the response must not be stored in a shared cache.
+
+The rules should be tested as a table that contains every role and every operation. When a new permission is added, the test fails until a decision has been made for each role.
+
+<CommonMistakes>
+- Checking the names of roles throughout the code.
+- Creating a separate role for each exception.
+- Filtering a list after it has been loaded.
+- Assigning the role of administrator to services and workers for convenience.
+- Never removing roles that are no longer needed.
+</CommonMistakes>

@@ -1,0 +1,18 @@
+export const page = { id: "multi-tenancy" };
+export const concept = { title: "Multi-tenancy", depth: "D1" };
+
+Some systems serve several organisations with one installation. Each organisation is called a **tenant**, and its data must be separated from that of the others. Pantry has only one store, so the following pages assume that it begins to offer its software to other shops.
+
+<Figure name="tenancy-models">The tenants share everything, have separate schemas, or have separate databases.</Figure>
+
+| | Shared tables | Separate schemas | Separate databases |
+|---|---|---|---|
+| Separation | A column in every row | By the database | Complete |
+| Cost per tenant | Very low | Low | High |
+| Schema changes | Once | For each schema | For each database |
+| Restoring one tenant | Difficult | Possible | Simple |
+| Effect of a missing condition | Data of others is visible | Usually an error | Usually an error |
+
+The choice depends on the number and the size of the tenants, and on what they demand. Ten thousand small shops can hardly receive a database each.
+
+The models can be combined. Most tenants share one database, and a few large ones have their own. A table that assigns each tenant to a database, like the routing table in Section 5.4, makes this possible.

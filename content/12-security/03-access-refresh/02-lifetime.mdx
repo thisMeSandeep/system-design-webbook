@@ -1,0 +1,17 @@
+export const page = { id: "access-token-lifetime", title: "Choosing the lifetime" };
+
+The lifetime of the access token determines both the load on the login service and the time for which a withdrawn login still works.
+
+<WorkedExample>
+200,000 customers are active at the same time.
+
+- **15 minutes:** 200,000 ÷ 900 ≈ **222 renewals per second**. A blocked customer has access for at most 15 more minutes.
+- **1 minute:** 200,000 ÷ 60 ≈ **3,333 per second**. The advantage over a lookup for each request has nearly disappeared.
+- **24 hours:** 200,000 ÷ 86,400 ≈ **2.3 per second**. A stolen token can be used for a whole day.
+</WorkedExample>
+
+Values between 5 and 15 minutes are a common compromise. The refresh token should expire after a period without use, such as 30 days, and possibly after a maximum total period as well. For staff with access to customer data, both periods should be considerably shorter.
+
+The clocks of the servers differ slightly, so the verification usually tolerates a difference of up to a minute.
+
+A client should renew the token shortly before it expires. If a page sends several requests at once and all of them find an expired token, only one renewal should be started, and the others should wait for its result. This is the single flight from Section 6.8, applied in the browser.

@@ -1,0 +1,23 @@
+export const page = { id: "tenant-isolation", title: "Separating data in shared tables" };
+
+With shared tables, every table contains a column `tenant_id`, and every query must include it. One forgotten condition shows the orders of one shop to another. This risk should not depend on the attention of each developer.
+
+The database can enforce the condition. In PostgreSQL, this function is called **row-level security**:
+
+```sql
+ALTER TABLE orders ENABLE ROW LEVEL SECURITY;
+ALTER TABLE orders FORCE ROW LEVEL SECURITY;
+
+CREATE POLICY tenant_only ON orders
+  USING (tenant_id = current_setting('app.tenant_id')::bigint);
+```
+
+The service sets the tenant at the beginning of each transaction, and the database then shows and accepts only matching rows:
+
+```sql
+SELECT set_config('app.tenant_id', '12', true);
+```
+
+The last argument limits the setting to the current transaction. This is essential with a connection pool, because the next request on the same connection may belong to another tenant. If no tenant has been set, the query fails instead of returning all rows.
+
+The tenant must be derived from the login, and not from a value that the client can change. It also has to be included in the keys of caches, the paths in object storage, the messages in queues and the search index. Database rules do not protect these places, and defects occur there particularly often.

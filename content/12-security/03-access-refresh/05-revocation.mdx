@@ -1,0 +1,17 @@
+export const page = { id: "token-revocation", title: "Ending a login" };
+
+When a customer logs out, the service revokes the token family and the client deletes both tokens. An access token that was copied before remains valid until it expires. For most operations, a remaining period of a few minutes is acceptable.
+
+If it is not, there are several ways to shorten it.
+
+- **List of revoked tokens.** The services check whether the ID of the token is in a small shared list. Each entry is needed only until the token would have expired.
+- **Minimum issue time.** For each customer, the service stores a time before which all tokens are invalid. One entry is sufficient to end all logins after a change of the password.
+- **Verification for sensitive operations.** A refund or a change of the address checks the current state in the database, whereas viewing a product relies on the token.
+
+<WorkedExample>
+If 5,000 customers log out within 15 minutes and each entry needs 100 bytes, the list contains 5,000 × 100 bytes = **500 KB**. Each instance can keep a copy in memory and update it every few seconds.
+</WorkedExample>
+
+The list reintroduces shared state, but its failure has limited consequences. If it cannot be updated, the tokens still expire after 15 minutes.
+
+The same applies to permissions. If the access token contains a role, a withdrawn role remains effective until the token expires. The tokens of staff should therefore have a short lifetime, or the role should be loaded for each sensitive operation.

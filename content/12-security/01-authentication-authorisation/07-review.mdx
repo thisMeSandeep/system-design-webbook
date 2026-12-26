@@ -1,0 +1,25 @@
+export const page = { id: "reviewing-access", title: "Reviewing the access rules" };
+
+A design can be examined with a table that contains the operations and the types of user.
+
+| Operation | Customer | Warehouse | Support |
+|---|---|---|---|
+| View an order | Own orders | Paid orders, without the history | All, recorded |
+| Cancel an order | Own, until packed | No | Until packed, recorded |
+| Mark as packed | No | Paid orders | No |
+
+The conditions in the cells are the most important part. They show which checks need the data.
+
+<KeyIdea>
+Establish the identity once. Verify the permission for every operation, as close to the data as possible, and refuse the request if no rule permits it.
+</KeyIdea>
+
+<CommonMistakes>
+- Verifying that a user is signed in, but not that the requested data belongs to them.
+- Accepting the customer ID or the role from the request.
+- Trusting all requests from the internal network.
+</CommonMistakes>
+
+<Interview>
+When you draw the gateway, state that it verifies the identity. Then name the component that verifies the ownership of the data, because the gateway cannot do this.
+</Interview>

@@ -1,0 +1,14 @@
+export const page = { id: "secret-rotation", title: "Changing secrets without an interruption" };
+
+Secrets should be changed regularly, and must be changed immediately if they may have been exposed. If the password is simply replaced, all instances that still use the old one fail. The old and the new value must therefore be valid at the same time for a while.
+
+<Figure name="secret-rotation">Both passwords are accepted during the change. The old one is disabled only when no instance uses it any more.</Figure>
+
+1. Create a second credential, such as another database user with the same permissions.
+2. Store it in the secret store, and let the instances load it.
+3. Verify in the logs of the database that the old credential is no longer used.
+4. Disable the old one.
+
+For the key that signs tokens, the order is slightly different. The new public key must first be known to all services that verify tokens. Only then does the login service begin to sign with the new private key. The old public key is removed when the last token that it signed has expired, which is 15 minutes later in the previous example.
+
+If this process is automated, secrets can have a very short lifetime. Some stores create a separate database user for each instance, which expires after an hour. A copied password then soon loses its value, and the logs show which instance used it.

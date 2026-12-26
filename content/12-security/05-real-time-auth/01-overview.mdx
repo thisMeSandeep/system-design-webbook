@@ -1,0 +1,14 @@
+export const page = { id: "authenticating-real-time" };
+export const concept = { title: "Authenticating real-time connections", depth: "D2" };
+
+With normal requests, the identity is verified each time. A WebSocket or an SSE connection is opened once and may then exist for hours. Three separate checks are therefore needed.
+
+1. **When the connection is opened:** who is connecting?
+2. **For each message or subscription:** may this user perform this operation?
+3. **While the connection exists:** is the login still valid?
+
+The first check takes place during the handshake, which is an HTTP request. If the website and the service belong to the same site, the browser includes the session cookie, and the normal verification can be used. An invalid session is refused with 401 before the connection is established, so that it does not occupy any resources.
+
+For a connection with cookies, the `Origin` header must be compared with a list of permitted websites. Otherwise, a page of an attacker could open a connection in the browser of a customer who is signed in, and could read and write messages in this customer's name. The header cannot be changed by JavaScript in a browser. It provides no protection against other programs, but these do not possess the customer's cookie.
+
+SSE connections are subject to the usual restrictions of the browser for requests to other sites. The service must therefore not permit all origins for these paths.

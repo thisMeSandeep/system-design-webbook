@@ -1,0 +1,20 @@
+export const page = { id: "storing-tokens", title: "Storage and responsibilities" };
+
+The protection of the refresh token depends on where the client keeps it.
+
+| Client | Suitable storage |
+|---|---|
+| Website | Cookie with `HttpOnly`, sent only to the path for renewal |
+| Mobile application | Protected storage of the operating system |
+| Service | Usually no refresh token, as it can request a new access token with its own credential |
+
+For a website with its own server, it is often simpler to keep both tokens on the server and to give the browser only a session cookie. The tokens then never reach the browser.
+
+A team should also consider whether to develop the login itself. Registration, password recovery, a second factor, protection against automated attempts and the management of keys require continuous work. A dedicated product or a managed identity provider performs these functions according to the standards **OAuth 2.0** and **OpenID Connect**. The first concerns access to an API on behalf of a user, and the second adds the identity of the user. The application still decides for itself what each customer may do.
+
+<CommonMistakes>
+- Sending the refresh token with every request to the API.
+- Giving the access token a long lifetime to avoid the renewal.
+- Storing refresh tokens without hashing them.
+- Assuming that a logout in the browser invalidates a token that was copied.
+</CommonMistakes>

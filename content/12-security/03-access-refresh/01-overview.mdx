@@ -1,0 +1,17 @@
+export const page = { id: "access-refresh-tokens" };
+export const concept = { title: "Access and refresh tokens", depth: "D2" };
+
+A self-contained token cannot easily be withdrawn, so it should be valid only for a short time. As customers do not want to enter the password every 15 minutes, the function is divided between two credentials.
+
+The **access token** is sent with every request and is valid for a few minutes. The **refresh token** is valid for days or weeks, but is used only to obtain a new access token from the login service.
+
+<Figure name="token-refresh">The refresh token is sent only to the login service, which can refuse it. The API verifies the access token by itself.</Figure>
+
+| | Access token | Refresh token |
+|---|---|---|
+| Sent to | Every API | Only the login service |
+| Lifetime | 5 to 15 minutes | Days to weeks |
+| Verified by | Signature | Lookup in the database |
+| If it is stolen | Usable for a few minutes | Usable until it is revoked |
+
+The refresh token is in effect a session, but it is looked up every 15 minutes instead of with every request.

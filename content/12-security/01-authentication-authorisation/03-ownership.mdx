@@ -1,0 +1,22 @@
+export const page = { id: "checking-ownership", title: "Checking the ownership of data" };
+
+The most reliable place for an ownership check is the query. If the condition is part of the `WHERE` clause, data of other customers never reaches the application.
+
+```js
+app.get("/orders/:id", requireLogin, async (req, res) => {
+  const { rows } = await db.query(
+    "SELECT * FROM orders WHERE id = $1 AND customer_id = $2",
+    [req.params.id, req.user.customerId],
+  );
+  if (rows.length === 0) return res.sendStatus(404);
+  res.json(toCustomerView(rows[0]));
+});
+```
+
+The customer ID is taken from the verified session. If it were read from the URL or the body of the request, the client could choose it freely, and the check would have no effect.
+
+The service returns 404 for an order that belongs to someone else, in the same way as for one that does not exist. A 403 response would confirm that the order number is in use.
+
+The function `toCustomerView` selects the fields that a customer may see. An order may also contain an internal note or the purchase price, for which the ownership of the order is not sufficient.
+
+The same condition is necessary for every related path. The invoice, the events of the order and the cancellation each need the check, because an attacker will try the one that was forgotten. IDs that are difficult to guess reduce the risk, but do not replace the check, since they can appear in logs, links and screenshots.

@@ -1,0 +1,13 @@
+export const page = { id: "connection-tickets", title: "Connecting without a cookie" };
+
+If the client uses access tokens, a difficulty arises. In browsers, neither `WebSocket` nor `EventSource` allows an `Authorization` header to be set. Placing the access token in the URL is not advisable, because URLs are often written to the logs of proxies and servers.
+
+One solution is a **ticket**, which is a random value that is valid for a few seconds and for a single connection.
+
+<Figure name="connection-ticket">The client exchanges its access token for a ticket, and uses the ticket to open the connection.</Figure>
+
+The ticket also appears in the URL, but is worthless afterwards. The server deletes it when it is first used. In Redis, `GETDEL` reads and deletes a value in one step, so two connections cannot use the same ticket.
+
+Alternatively, the client can send the access token as the first message after the connection has been opened. The server must then accept connections whose identity is not yet known. It should close them if no valid token arrives within a few seconds, limit their number for each IP address, and process no other message before the token has been verified.
+
+Applications that are not executed in a browser can usually set the header, and then need neither method.

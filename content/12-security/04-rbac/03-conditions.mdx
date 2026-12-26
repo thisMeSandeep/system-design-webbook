@@ -1,0 +1,25 @@
+export const page = { id: "rbac-conditions", title: "Where roles are not sufficient" };
+
+A role describes a person, but many rules also depend on the data. Every customer has the permission to cancel orders, but only their own, and only until they have been packed. Creating roles for such cases, such as `customer-51-orders`, would lead to an unlimited number of them.
+
+The decision therefore combines the permission with conditions:
+
+```js
+function canCancel(user, order) {
+  if (!["pending", "paid"].includes(order.state)) return false;
+  if (user.can("orders:cancel-any")) return true;
+  return user.can("orders:cancel-own")
+    && order.customerId === user.customerId;
+}
+```
+
+Rules that use properties of the user, the data and the situation are called **attribute-based access control**, or ABAC. Rules that follow relationships, such as "members of a folder may read its documents", are called **relationship-based access control**. Large applications for sharing documents often need the latter.
+
+| Rule | Model |
+|---|---|
+| Warehouse staff may pack orders | Role |
+| Customers may view their own orders | Ownership |
+| Support may refund up to 100 without approval | Role and attribute |
+| Members of a team may edit its files | Relationship |
+
+Pantry needs roles and a few conditions, which can be written in ordinary code. A separate system for policies is justified when many services share complex rules, or when people outside the development team must change them.

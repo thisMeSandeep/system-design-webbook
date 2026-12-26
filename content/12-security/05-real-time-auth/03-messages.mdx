@@ -1,0 +1,25 @@
+export const page = { id: "authorising-messages", title: "Checking each message" };
+
+The identity remains the same for the whole connection, but the permission depends on the content of each message. A customer who has been authenticated correctly could send the number of a conversation that belongs to someone else.
+
+```js
+async function handle(user, message) {
+  switch (message.type) {
+    case "conversation.open":
+    case "message.send":
+      if (!(await isParticipant(user.id, message.conversationId))) {
+        return { type: "error", code: "not_found" };
+      }
+      break;
+    default:
+      return { type: "error", code: "unknown_type" };
+  }
+  return process(user, message);
+}
+```
+
+The user is always taken from the connection. A field such as `senderId` in the message must be ignored or refused.
+
+Subscriptions require the same care as writing. If the server subscribes a client to `conversation:732` without a check, the client receives all future messages of a different customer. No further request takes place that could be refused.
+
+For frequent messages, a query for each one may be expensive. The result can be kept in memory for the open conversation. It must then be removed when a participant leaves, which can be announced through the same pub/sub channel that distributes the messages.

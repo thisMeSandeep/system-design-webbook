@@ -1,0 +1,20 @@
+export const page = { id: "choosing-session-token", title: "Choosing for Pantry" };
+
+Pantry's website keeps its sessions in Redis. There is one application, the load is moderate, and a login must end immediately when a customer changes the password or an employee leaves the company. These properties are natural for a session and require additional work with tokens.
+
+Tokens become useful in other situations:
+
+- Several services verify the identity independently of each other.
+- Partners or other companies use the API.
+- The login is performed by a separate provider, which issues tokens according to a standard such as OpenID Connect.
+
+Both can be combined. The browser receives a session cookie, and the gateway exchanges it for a short-lived token that it sends to the internal services. The browser then has a credential that can be revoked, and the services verify the identity without a shared store.
+
+In a browser, either credential should be stored in a cookie with the attributes `HttpOnly`, `Secure` and `SameSite`. JavaScript cannot read such a cookie, so a script that an attacker has inserted into the page cannot copy it. A token in the local storage of the browser does not have this protection.
+
+<CommonMistakes>
+- Choosing tokens only because they are considered modern or stateless.
+- Placing confidential data in a JWT, which anyone can decode.
+- Looking up every token in a database, which removes its main advantage.
+- Issuing tokens that are valid for months and cannot be revoked.
+</CommonMistakes>

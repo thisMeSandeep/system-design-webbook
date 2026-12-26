@@ -1,0 +1,17 @@
+export const page = { id: "encryption-transit-rest" };
+export const concept = { title: "Encryption in transit and at rest", depth: "D1" };
+
+**Encryption in transit** protects data while it moves between two machines. TLS, which Section 2.9 described, is the usual method. **Encryption at rest** protects data that is stored on a disk, in object storage or in a backup.
+
+The two protect against different events, and neither replaces the access rules of the application.
+
+| Event | In transit | At rest |
+|---|---|---|
+| Someone observes the network | Protects | No effect |
+| A disk or a backup file is stolen | No effect | Protects |
+| An attacker obtains the password of the database | No effect | No effect |
+| A defect in the service returns another customer's order | No effect | No effect |
+
+The last two rows are important. With the common form of encryption at rest, the database decrypts the data for every authorised connection. An attacker who uses the service or a valid password therefore receives readable data. The statement that all data is encrypted does not mean that it is protected against these cases.
+
+Both forms should nevertheless be used everywhere, since they are inexpensive. Managed databases and storage services usually offer encryption at rest as a setting or enable it by default, and its effect on the performance is small. Traffic between internal components should be encrypted as well, for the reasons given in Section 2.9.

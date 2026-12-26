@@ -1,0 +1,18 @@
+export const page = { id: "authentication-authorisation" };
+export const concept = { title: "Authentication vs authorisation", depth: "D3" };
+
+**Authentication** establishes who is making a request. **Authorisation** determines whether this identity may perform a particular operation on particular data. The second depends on the first, but the two are separate decisions that need different information.
+
+<Figure name="authn-authz">A request must pass both checks. Each has its own response when it fails.</Figure>
+
+Suppose customer 51 is signed in and requests `/orders/8812`. The authentication confirms that the request comes from customer 51. The authorisation must then verify that order 8812 belongs to this customer. A valid login says nothing about the second question.
+
+| | Authentication | Authorisation |
+|---|---|---|
+| Question | Who is this? | May they do this? |
+| Based on | Password, session, token, certificate | Role, ownership, state of the data |
+| Changes | Rarely during a visit | With every operation |
+| Failure | 401 | 403 or 404 |
+| Suitable place | One shared component | Close to the data |
+
+Many serious security defects result from confusing the two. An application that verifies only the login allows every customer to read the orders of all the others by changing the number in the URL.

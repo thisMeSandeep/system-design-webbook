@@ -1,0 +1,19 @@
+export const page = { id: "secret-leaks", title: "Responding to an exposed secret" };
+
+If a secret has been published, for example in a public repository, it must be regarded as known to attackers. Automated programs search for such values continuously and may find them within minutes.
+
+1. **Replace the secret first.** Removing it from the repository does not help, since copies may already exist.
+2. **Examine the use.** The logs of the affected system show whether it was used from an unknown place during this time.
+3. **Remove it from its location**, including the history and the logs, where this is possible.
+4. **Correct the cause**, for example with a check that rejects commits that contain keys.
+
+This is much easier if the replacement has been rehearsed. A team that has never changed the key of the payment provider does not know which components use it, and learns this during the incident.
+
+The damage also depends on the permissions of the secret. A key that can only create charges is less dangerous than one that can also issue refunds. Many providers offer keys with limited functions, or restrict their use to certain IP addresses.
+
+<CommonMistakes>
+- Storing secrets in the repository because it is private.
+- Using one key for all services and environments.
+- Writing complete requests, including the `Authorization` header, to the logs.
+- Deleting an exposed secret from the code without replacing it.
+</CommonMistakes>

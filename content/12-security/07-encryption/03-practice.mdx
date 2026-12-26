@@ -1,0 +1,19 @@
+export const page = { id: "encryption-practice", title: "Limits and alternatives" };
+
+A lost key makes the data permanently unreadable, including all backups. The keys therefore need their own protection against deletion, such as a waiting period of several days, and must be available in the second region in which Pantry stores its backups.
+
+The same property can be useful. If the data of each customer is encrypted with a separate key, deleting this key makes the data unreadable in all copies, including old backups that cannot easily be changed. This is known as **crypto-shredding**.
+
+Encryption is not the only method of protection, and often not the first that should be considered.
+
+- **Do not store the data.** Pantry never receives card numbers, so it does not have to protect them.
+- **Replace it with a token.** The payment provider returns a reference for a stored card, which is useless to anyone else. This is called **tokenisation**.
+- **Hash it.** Passwords are never decrypted, so they are stored as a hash that was created with a slow algorithm for this purpose.
+- **Delete it.** Data that is no longer needed cannot be exposed. A retention period should be defined for every type of personal data.
+
+<CommonMistakes>
+- Regarding encryption at rest as protection against defects in the application.
+- Storing the key in the same place as the data.
+- Encrypting backups without testing whether the key is available during a restoration.
+- Developing an encryption method instead of using an established library.
+</CommonMistakes>

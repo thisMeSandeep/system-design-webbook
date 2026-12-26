@@ -1,0 +1,9 @@
+export const page = { id: "refresh-token-rotation", title: "Rotation" };
+
+A refresh token is valuable, because it provides access for weeks. With **rotation**, each one can be used only once. The login service returns a new refresh token with every renewal and marks the old one as used.
+
+<Figure name="refresh-reuse">An attacker has copied token R1. The second use of R1 reveals this, and the entire login is ended.</Figure>
+
+If a used token is presented again, two parties must have possessed it. The service cannot determine which of them is the legitimate one. It therefore revokes all the tokens that originated from the same login, which are called a **token family**, and the customer must enter the password again.
+
+Rotation does not prevent the theft, but it limits how long the theft remains unnoticed. If the customer uses the application daily, the conflict appears within a day. If the customer never returns, no conflict occurs, so the expiry of unused tokens remains necessary.

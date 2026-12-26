@@ -1,0 +1,18 @@
+export const page = { id: "role-based-access" };
+export const concept = { title: "Role-based access control", depth: "D2" };
+
+Assigning permissions to each person individually becomes unmanageable as an organisation grows. With **role-based access control**, or RBAC, permissions are assigned to roles, and each person receives one or more roles.
+
+<Figure name="rbac-model">Users receive roles, and roles contain permissions. The code checks only the permissions.</Figure>
+
+A **permission** describes one operation on one type of data, such as `orders:pack`. A **role** corresponds to a function in the organisation, such as warehouse staff. When a new employee joins the warehouse, one assignment is sufficient. When the warehouse receives an additional task, one role is changed and all its members are affected.
+
+The code should check permissions and not roles:
+
+```js
+if (!user.can("orders:pack")) return res.sendStatus(403);
+```
+
+If it checked `user.role === "warehouse"`, a new role for shift leaders would require a change in every place where this condition occurs. With permissions, the new role is only a new entry in the configuration.
+
+The roles should follow the work that people actually perform. If nearly everyone has the role of administrator because this avoids questions, the system has no effective access control.

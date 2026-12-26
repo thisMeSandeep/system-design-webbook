@@ -1,0 +1,14 @@
+export const page = { id: "sessions-vs-tokens" };
+export const concept = { title: "Sessions vs tokens", depth: "D2" };
+
+HTTP requests are independent of each other, so the client must prove its identity with each one. Sending the password every time would expose it unnecessarily and require an expensive verification. After the login, the client therefore receives a temporary credential. There are two common forms.
+
+With a **server-side session**, the credential is a random ID without any meaning. The information about the customer is stored on the server, and each request requires a lookup.
+
+With a **self-contained token**, the information itself is in the credential and is protected by a signature. The server verifies the signature and does not need a lookup.
+
+<Figure name="session-token">The session ID must be looked up in the shared store. The token is verified with a key that every instance already has.</Figure>
+
+The difference determines where the state is located. With a session, the server decides at every request whether the login is still valid. With a token, this decision was made when the token was issued, and remains in effect until the token expires.
+
+In both cases, anyone who possesses the credential is treated as the customer. It must therefore be transmitted only over HTTPS, must not appear in URLs or logs, and must have a limited lifetime.

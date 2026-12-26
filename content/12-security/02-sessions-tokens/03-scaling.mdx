@@ -1,0 +1,21 @@
+export const page = { id: "session-token-scaling", title: "How each one scales" };
+
+Tokens are often recommended because they need no shared store. Whether this is a significant advantage can be calculated.
+
+<WorkedExample>
+Section 7.2 estimated 8,680 Redis commands per second for the sessions at the peak. One server can support this, with one replica for a failure.
+
+A token with 800 bytes in each request adds 4,340 × 800 ≈ **3.5 MB per second** of incoming data, compared with about 0.2 MB for a session ID of 40 bytes.
+</WorkedExample>
+
+Neither is a problem at this size. The session store requires memory and a round trip of about a millisecond, whereas the token requires bandwidth and some processor time for the signature.
+
+The more important difference concerns the dependencies. If the session store fails, no customer can be recognised. A token can still be verified, so services in several regions or belonging to several teams can work independently of a central store.
+
+| | Session | Token |
+|---|---|---|
+| Lookup for each request | Yes | No |
+| Ending a login immediately | Delete the session | Requires an additional mechanism |
+| Changed role | Effective at the next request | Effective when a new token is issued |
+| Size in each request | Small | Several hundred bytes or more |
+| Several independent services | Need access to the store | Need only the public key |
