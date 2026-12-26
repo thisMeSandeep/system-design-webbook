@@ -1,6 +1,7 @@
 // Builds the book from content/. Folder numbers set the order and the numbering:
 //   content/02-request-path/00-opener.mdx            opens chapter 2
 //   content/02-request-path/03-dns/01-overview.mdx   first page of concept 2.3
+// Pages in 00-front-matter and 99-back-matter belong to no chapter.
 import type { MDXContent } from "mdx/types";
 import type { Block } from "./marks";
 
@@ -54,7 +55,7 @@ for (const path of Object.keys(files).sort()) {
   const number = parseInt(folder);
   const first = pages.length;
   let current: Chapter | undefined, topic: Concept | undefined;
-  if (number > 0) {
+  if (number > 0 && number < 99) {
     if (chapter) chapters.push({ number, ...chapter, first, concepts: [] });
     current = chapters.at(-1);
     if (current?.number !== number) fail("the chapter has no opener page");
@@ -79,4 +80,7 @@ for (const path of Object.keys(files).sort()) {
     part: topic?.count ?? 1,
   });
 }
+export const backMatter = pages.filter(
+  (p, i) => !p.chapter && i > (chapters[0]?.first ?? pages.length),
+);
 export const pageIndex = (id: string) => pages.findIndex((p) => p.id === id);

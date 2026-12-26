@@ -23,7 +23,7 @@ import {
 import { Icon, CoverDiagram, DeskSketch } from "./Art";
 import { Sheet, MarkContext } from "./Sheet";
 import { locate, type Mark, type Segment } from "./marks";
-import { chapters, pageIndex, pages } from "./pages";
+import { backMatter, chapters, pageIndex, pages } from "./pages";
 import { Paper, type Stroke, type Tool } from "./Ink";
 import { ink, readMarks, writeMark } from "./storage";
 import { playSound, stopSound } from "./sounds";
@@ -904,6 +904,12 @@ function App() {
                     </button>
                   ))}
                 </details>
+              ))}
+              {backMatter.map((p) => (
+                <button key={p.id} onClick={() => go(pageIndex(p.id))}>
+                  <span>{pageIndex(p.id) + 1}</span>
+                  {p.title}
+                </button>
               ))}
             </div>
           )}

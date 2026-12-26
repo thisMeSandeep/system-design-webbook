@@ -245,6 +245,39 @@ export const approaching: Record<string, Figure> = {
       </>
     ),
   },
+  "pantry-final": {
+    height: 216,
+    alt: "Browsers load images from a CDN backed by object storage. Other requests pass a load balancer to 39 service instances in three zones. The service uses a cache, a primary database with two replicas, and the payment provider. An outbox relay sends events from the database to a broker, from which workers process them.",
+    draw: () => (
+      <>
+        <Box at={[4, 84]} size={[74, 44]} label="Browser" />
+        <Arrow path={[[41, 82], [41, 28], [107, 28]]} />
+        <Label at={[50, 20]} size={11} anchor="start" soft>
+          images
+        </Label>
+        <Box at={[110, 8]} size={[80, 40]} label="CDN" />
+        <Arrow path={[[192, 28], [221, 28]]} />
+        <Store at={[224, 4]} size={[92, 48]} label="Images" sub="storage" />
+        <Arrow path={[[80, 106], [107, 106]]} />
+        <Box at={[110, 84]} size={[80, 44]} label="Balancer" />
+        <Arrow path={[[192, 106], [221, 106]]} />
+        <Box at={[224, 84]} size={[92, 44]} label="Service" sub="39, 3 zones" filled />
+        <Arrow path={[[318, 90], [347, 50]]} />
+        <Store at={[348, 4]} size={[88, 48]} label="Cache" sub="products" />
+        <Arrow path={[[318, 106], [345, 106]]} />
+        <Store at={[348, 78]} size={[88, 56]} label="Primary" sub="+ 2 replicas" />
+        <Arrow path={[[240, 130], [176, 165]]} dashed />
+        <Box at={[110, 168]} size={[80, 44]} label="Payments" sub="provider" dashed />
+        <Arrow path={[[392, 136], [392, 165]]} />
+        <Label at={[384, 154]} size={11} anchor="end" soft>
+          outbox
+        </Label>
+        <Box at={[348, 168]} size={[88, 44]} label="Broker" />
+        <Arrow path={[[346, 190], [319, 190]]} />
+        <Box at={[224, 168]} size={[92, 44]} label="Workers" />
+      </>
+    ),
+  },
   "checkout-sequence": sequence(
     "Checkout: the browser sends the order, the service reserves stock and saves a pending order in the database, charges the payment provider, marks the order paid, and replies.",
     ["Browser", "Service", "Database", "Payments"],

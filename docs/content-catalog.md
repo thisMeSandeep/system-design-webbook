@@ -245,6 +245,10 @@ Each walkthrough follows the process in 1.1 and is a full worked design over man
 | 14.11 | Autocomplete | Prefix search, indexing, caching | 4, 6 |
 | 14.12 | File Sync | Change tracking, metadata, object storage, conflict basics | 4, 9, 10 |
 
+## Back matter
+
+The unnumbered pages after chapter 14: the final version of Pantry and its decisions, questions for every design, values for estimates, topics beyond this book, and closing remarks.
+
 ---
 
 ## Left to the roadmap

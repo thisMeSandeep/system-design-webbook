@@ -11,7 +11,7 @@ import { Icon } from "./Art";
 import { book } from "./config";
 import { figures } from "./figures";
 import type { Mark } from "./marks";
-import { chapters, pages } from "./pages";
+import { backMatter, chapters, pageIndex, pages } from "./pages";
 
 // The marks on one page, already matched to its current text.
 export const MarkContext = createContext<{
@@ -179,7 +179,9 @@ export function Sheet({
               (concept.count > 1 ? " · " + part + " of " + concept.count : "")
             : chapter
               ? "OPENER"
-              : "FRONT MATTER"}
+              : backMatter.includes(pages[n])
+                ? "BACK MATTER"
+                : "FRONT MATTER"}
         </span>
       </div>
       <div className="page-copy">
@@ -209,6 +211,15 @@ export function Sheet({
                 title={c.title}
                 note={c.question}
                 page={c.first}
+                go={go}
+              />
+            ))}
+            {backMatter.map((p) => (
+              <Row
+                key={p.id}
+                label=""
+                title={p.title}
+                page={pageIndex(p.id)}
                 go={go}
               />
             ))}

@@ -1,0 +1,16 @@
+export const page = { id: "beyond-this-book", title: "Topics beyond this book" };
+
+This book concentrated on the structure of systems. A backend developer needs further knowledge that was mentioned only briefly or not at all.
+
+| Area | Examples | Why it matters for a design |
+|---|---|---|
+| Structure of the code | Modules, interfaces, design patterns, tests | A good architecture does not compensate for code that cannot be changed safely |
+| SQL in practice | Joins, grouping, window functions | Most performance problems begin with a query |
+| Concurrency in one process | Threads, locks, event loops | It determines how many requests an instance can process |
+| Application security | Password storage, injection, cross-site attacks | The access rules in Chapter 12 assume that the code cannot be bypassed |
+| Operation | Linux, containers, Kubernetes, automated deployment | Every component in a diagram must be installed, updated and repaired |
+| Internals of databases and brokers | Storage engines, query planning, consensus | Their documentation becomes easier to understand and to question |
+
+It is not necessary to learn these areas completely before designing a system. The most useful order is often determined by the current work. A slow query is a good reason to study query plans, and an incident caused by a deployment is a good reason to study deployments.
+
+The documentation of the products that you use should be the first source. It describes the guarantees and limits of a particular version, whereas a book can explain only the general mechanism. When the two differ, the documentation and a test in your own environment are more reliable.

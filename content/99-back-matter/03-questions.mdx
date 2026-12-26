@@ -1,0 +1,23 @@
+export const page = { id: "design-questions", title: "Questions for every design" };
+
+The following questions summarise the chapters. They can be used to prepare a design, to review the design of a colleague, or to examine a system that already exists. A question without an answer indicates where further work is needed.
+
+| Question | Chapter |
+|---|---|
+| Who uses the system, what must it do, and which numbers describe its load? | 1 |
+| How many network round trips does an important request need? | 2 |
+| What happens if a client sends the same request twice? | 3 |
+| Which rules must always be true, and which part of the database enforces them? | 4 |
+| How old may the data be that a request reads? | 5 |
+| What load reaches the database if the cache is empty? | 6 |
+| Can any instance process any request? | 7 |
+| What does the user see if a dependency is slow or unavailable? | 8 |
+| Which work can be performed later, and who notices if it fails? | 9 |
+| Which operations need agreement between machines, and what does it cost? | 10 |
+| How does a client learn what it missed while it was disconnected? | 11 |
+| Where is each permission verified, and is access refused by default? | 12 |
+| Which measurement shows that users are affected? | 13 |
+
+Two further questions apply to every component in the diagram. Which requirement or estimate makes it necessary? What would have to change so that it could be removed? If the first question has no answer, the component should be left out until one exists.
+
+Not every question needs a detailed answer. For a small internal tool, "it is unavailable for an hour, and the users wait" can be an appropriate response to a failure, provided that it was a deliberate decision.

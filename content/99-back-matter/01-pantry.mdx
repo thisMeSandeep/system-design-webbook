@@ -1,0 +1,11 @@
+export const page = { id: "pantry-final", title: "Pantry at the end of the book" };
+
+The first version of Pantry in Chapter 1 had four service instances and one database. The following chapters increased its assumed traffic tenfold, to 4,340 requests per second, and examined what happens when its parts fail.
+
+<Figure name="pantry-final">Pantry after all chapters. Compared with the first version, most additions concern the reads and the behaviour during failures.</Figure>
+
+A request for an image is answered by the CDN and normally does not reach Pantry. A request for a product page passes through the load balancer to one of the service instances, which reads the product from the shared cache. Only the few requests that find no copy are sent to the database.
+
+An order follows a different path. The service reserves the stock in the primary database, requests the payment from the provider, and records the result. The confirmation email is not part of this sequence. A worker sends it later, after the event has passed through the outbox and the broker.
+
+The two paths have different priorities. For product pages, a slightly outdated answer is better than none, so copies are used wherever possible. For orders, a rejected request is better than an incorrect one, so the database decides.

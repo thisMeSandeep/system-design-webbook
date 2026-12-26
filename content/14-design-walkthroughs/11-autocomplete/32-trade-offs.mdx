@@ -13,7 +13,7 @@ export const page = { id: "suggest-trade-offs", title: "The trade-offs" };
 
 ## When less is sufficient
 
-For Pantry with 40,000 products, a few thousand phrases are adequate. The file is smaller than an image, and the page can load it completely when the customer selects the search box. The search then takes place in the browser without any request.
+For Pantry with 100,000 products, a few thousand phrases are adequate. The file is smaller than an image, and the page can load it completely when the customer selects the search box. The search then takes place in the browser without any request.
 
 Up to some hundred thousand phrases, the first design with a database can be sufficient if the answers for one and two characters are stored in a cache. PostgreSQL needs an index with a suitable operator class so that it can use the index for `LIKE 'pan%'`.
 

@@ -1,0 +1,17 @@
+export const page = { id: "pantry-decisions", title: "The decisions behind Pantry" };
+
+Each part of the final design was added because of a limit or a failure that an earlier chapter had identified.
+
+| Part | Decision | Chapter |
+|---|---|---|
+| Images | CDN with names that never change their content | 6 |
+| Product pages | Shared cache with a limited lifetime | 6 |
+| Service | One modular program, 39 instances in three zones | 7, 8 |
+| Orders and stock | One primary database, two replicas | 4, 5 |
+| Payment | Idempotency keys, and a job for unknown results | 3, 8 |
+| Emails and reports | Outbox, broker and workers | 9 |
+| State of an order | Server-Sent Events, with polling as a fallback | 11 |
+
+The parts that were not added are equally important. Pantry has no shards, no microservices and no distributed transactions, because no estimate showed that they were needed. All orders still pass through one primary database, which processes only a few of them per second. This keeps the most sensitive operation of the store in one transaction.
+
+The design is not final. If Pantry opened stores in several countries or allowed other companies to sell their products, some of these decisions would have to be examined again.

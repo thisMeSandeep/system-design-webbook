@@ -1,0 +1,17 @@
+export const page = { id: "closing", title: "Closing remarks" };
+
+At the beginning of this book, two engineers were asked to design an online store. The first one drew a load balancer, several services, a cache and a message queue, but could not explain why they were needed. The second began with questions.
+
+You now know what these components do, how they fail and what they cost. This knowledge makes it easier to draw the diagram of the first engineer, so the questions of the second remain important. A design is convincing when each of its parts can be explained by a requirement, an estimate or a known risk, and when its author can also state what has been left out.
+
+Reading prepares you for this work, but the judgement develops through practice. Three habits are useful:
+
+- **Estimate before you decide.** A calculation of five lines often shows that a simple design is sufficient, or which part needs attention.
+- **Compare your expectations with the running system.** Write down the load and the behaviour that you expect, and examine them again after some months.
+- **Study failures.** Read the reports that companies publish after incidents, and ask which of your own systems could fail in the same way.
+
+Many designs that you encounter will be older than the reasons for them. Try to find out which conditions applied when a decision was made before you replace it. Your own decisions will be examined by others in the same way, so record the reasons together with the result.
+
+<TryIt>
+Return to the statement from Chapter 1: "design an online store". Work through the nine steps on paper in 45 minutes, without looking at the earlier pages. Then compare the result with Chapter 1 and with the final version of Pantry, and note which of your decisions you can explain.
+</TryIt>

@@ -1,0 +1,23 @@
+export const page = { id: "values-for-estimates", title: "Values for estimates" };
+
+The calculations in this book used the same assumptions repeatedly. They are collected here so that they can be used for new estimates.
+
+| Quantity | Value used |
+|---|---|
+| Seconds per day | 86,400, or roughly 100,000 for a quick estimate |
+| Peak compared with the average | 5 times |
+| Requests per second for one service instance | 200 |
+| Statements per second for one relational database | 1,500 |
+| Commands per second for one Redis server | 60,000 |
+| Changes per second to one row that is locked for 5 ms | 200 |
+| Open connections for one gateway | 50,000 |
+| Utilisation at the normal peak | At most about 70% |
+| Utilisation after the loss of one of three zones | At most 85% |
+
+<WorkedExample>
+A service receives 20 million requests per day. The average is 20,000,000 ÷ 86,400 ≈ 231 per second, and the peak is about 1,160.
+
+After the loss of a zone, 1,160 ÷ (200 × 0.85) ≈ 6.8, or 7 instances must remain. With 4 in each of three zones, **12 instances** are required.
+</WorkedExample>
+
+These values are not properties of the products. The real capacity depends on the hardware, the queries and the size of the data, and can differ by a factor of ten in either direction. They are suitable for deciding whether one server or fifty are needed. Before money is spent on the result, the most important value should be measured with a load test, as described in Section 13.8.
