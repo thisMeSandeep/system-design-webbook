@@ -1,0 +1,16 @@
+export const page = { id: "deprecating-apis", title: "Retiring an old version" };
+
+An operation or version is **deprecated** when it still works but should no longer be used. Deprecation informs clients that they need to change, and gives them time to do so before the operation is removed.
+
+HTTP defines two response headers for this purpose. `Deprecation` states when the resource was or will be deprecated, and `Sunset` states when it is expected to become unavailable.
+
+```http
+HTTP/1.1 200 OK
+Deprecation: @1798761600
+Sunset: Wed, 30 Jun 2027 23:59:59 GMT
+Link: <https://pantry.example/docs/v2>; rel="deprecation"
+```
+
+The two headers use different date formats. The value of `Deprecation` is a number of seconds since the beginning of 1970, and in this example represents 1 January 2027.
+
+Developers do not always examine response headers, so they should also be informed directly, for example by email.

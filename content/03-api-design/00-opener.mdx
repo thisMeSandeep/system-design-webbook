@@ -1,0 +1,11 @@
+export const page = { id: "api-design" };
+export const chapter = {
+  title: "API design",
+  question: "How should a service present itself to its clients?",
+};
+
+In Chapter 2, we followed a request from the browser to the Pantry service and examined how HTTP carries it. The protocol defines methods, headers and status codes, but it does not determine which operations a service should offer or how its data should be represented. These decisions belong to the design of the API.
+
+An **application programming interface**, or API, defines how other programs communicate with a service. Once clients depend on it, changing it becomes difficult, because web pages, mobile applications and the systems of other companies may all need to be updated at different times.
+
+In this chapter, we develop the preliminary list of operations from Chapter 1 into a complete API for Pantry. We define its resources, responses and errors, return long lists in pages, make order requests safe to repeat, and limit the traffic from each client. We then consider how the API can change without disrupting existing clients, and when gRPC or GraphQL may be more suitable.

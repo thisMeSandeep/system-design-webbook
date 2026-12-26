@@ -1,0 +1,14 @@
+export const page = { id: "api-contracts" };
+export const concept = { title: "Contracts, status codes and errors", depth: "D3" };
+
+An API **contract** describes everything that a client can rely on. It includes the available operations and their inputs, the structure of the responses, the possible errors, and the behaviour that the client may assume, such as whether a request can be repeated.
+
+Some of this can be recorded in a machine-readable form. **OpenAPI** is a widely used format for describing HTTP APIs, and tools can use such a description to generate documentation, client code and tests. Other parts must be explained in words, such as the fact that a stock label may be one minute old.
+
+Clients also come to depend on behaviour that was never documented. If orders happen to be returned with the newest first, some clients will display them without sorting. Changing the order later would affect these clients, even though it does not contradict the documentation. It is therefore useful to define such details from the beginning, or to state explicitly that they may change.
+
+## Writing the contract before the implementation
+
+For an API used by more than one team, it is helpful to agree on the contract before writing the code. The developers of the web page, the mobile application and the service can then work at the same time, using example responses.
+
+This also tends to produce a better design. An API derived from existing code often reflects its internal structure, whereas an API written first can be reviewed from the perspective of the client. A useful exercise is to list the requests that each screen requires. If one screen needs six requests, the resources may be divided too finely.

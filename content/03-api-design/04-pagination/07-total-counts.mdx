@@ -1,0 +1,14 @@
+export const page = { id: "total-counts", title: "Total counts" };
+
+Clients sometimes request the total number of items in order to display a message such as "1 to 20 of 8,412". Counting all matching rows can take much longer than retrieving one page. The service can provide an approximate value, count only up to a limit and display "more than 1,000", or omit the total.
+
+<CommonMistakes>
+- Returning an unlimited list because the collection is currently small.
+- Accepting any value for `limit`. The service should define a default and a maximum, such as 20 and 100.
+- Paginating without a unique ordering.
+- Using offsets to export a large collection.
+</CommonMistakes>
+
+<Interview>
+When an operation returns a list, mention pagination without waiting for the question. State which method you would use, and explain it by referring to the size of the list and how often it changes.
+</Interview>

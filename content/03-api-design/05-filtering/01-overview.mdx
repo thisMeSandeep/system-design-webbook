@@ -1,0 +1,23 @@
+export const page = { id: "filtering-sorting" };
+export const concept = { title: "Filtering, sorting and searching", depth: "D2" };
+
+Customers rarely want to see all products. They want pans below a certain price, or the newest items in a category. These conditions are normally expressed as query parameters, and using the same conventions for every list makes the API easier to learn.
+
+| Purpose | Example |
+|---|---|
+| Match one value | `category=pans` |
+| Match any of several values | `category=pans,lids` |
+| Match a range | `price_min=20&price_max=50` |
+| Sort in ascending order | `sort=price` |
+| Sort in descending order | `sort=-created_at` |
+| Search text | `q=frying+pan` |
+
+Different parameters are normally combined, so that a product must satisfy all of them. The following request returns pans that cost at least 20, with the least expensive first:
+
+`GET /products?category=pans&price_min=20&sort=price`
+
+These particular names are not part of any standard, and other APIs use different conventions. The important requirement is that `sort` and the range parameters work in the same way for products and for orders.
+
+## Invalid parameters
+
+The service should return 400 when a parameter has an invalid value or is not recognised. Ignoring an unknown parameter may appear convenient, but it can produce misleading results. If a client sends `catgory=pans` by mistake and the parameter is ignored, the response contains all products and gives no indication that the filter was not applied.

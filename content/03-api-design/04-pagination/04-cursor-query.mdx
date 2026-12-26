@@ -1,0 +1,18 @@
+export const page = { id: "cursor-query", title: "The database query" };
+
+The warehouse list displays the newest orders first, so the next page consists of orders that are older than the last one received. The database query uses the values from that order as a condition:
+
+```sql
+SELECT id, state, created_at FROM orders
+WHERE (created_at, id) < ('2026-11-03 18:42:07', 104)
+ORDER BY created_at DESC, id DESC
+LIMIT 21;
+```
+
+If a suitable index exists on `created_at` and `id`, the database can go directly to this position and read only the rows it needs. The cost is therefore approximately the same for the first page and the last.
+
+The query requests 21 rows although the page contains 20. If the additional row is returned, the service knows that another page exists. It removes this row from the response and does not need to run a separate query to count the remaining items.
+
+## The need for a unique order
+
+Several orders may have the same creation time. If the condition used only `created_at`, orders with the same time as the last item could be skipped. Including the unique ID in both the condition and the ordering ensures that every order has exactly one position.

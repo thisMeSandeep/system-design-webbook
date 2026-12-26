@@ -1,0 +1,20 @@
+export const page = { id: "method-semantics" };
+export const concept = { title: "Method semantics", depth: "D3" };
+
+Chapter 2 introduced safe and idempotent methods. A safe method does not request a change, and an idempotent method has the same intended effect when it is repeated. This section explains how to implement methods so that they have these properties.
+
+The properties matter because other software relies on them. Browsers, proxies and client libraries decide whether to repeat or cache a request by examining the method, without any knowledge of what the handler does. If the handler behaves differently from its method, this software can cause incorrect results even though it is working as specified.
+
+| Method | Expected behaviour | Example in Pantry |
+|---|---|---|
+| GET | Returns data without changing it | View a product |
+| POST | Processes the submitted data | Place an order |
+| PUT | Replaces the resource with the submitted version | Replace the cart |
+| PATCH | Applies a partial change | Mark an order as packed |
+| DELETE | Removes the resource | Remove a product image |
+
+## Side effects of GET requests
+
+A GET handler may still write data for its own purposes. Recording a log entry or updating a view counter is acceptable, because the client did not request this change and is not responsible for it. The effect should not be significant to the client.
+
+Creating a cart when a customer first requests `GET /cart` is a less obvious case. If a search engine or a monitoring system calls this operation, it may create a large number of empty carts. The handler can return an empty representation instead, and store a cart only when the customer adds the first item.

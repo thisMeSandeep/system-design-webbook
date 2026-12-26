@@ -1,0 +1,15 @@
+export const page = { id: "operation-status", title: "Reporting the progress of an operation" };
+
+The export is represented as a resource with its own URI. Its state is `running`, `completed` or `failed`, and the completed resource contains a link to the file. If the browser is closed and reopened, it can continue to check the same URI.
+
+The following details should be defined when using this approach.
+
+- **How often the client should check.** A `Retry-After` header can suggest a suitable interval, which prevents clients from sending unnecessary requests.
+- **How failures are reported.** The request to check the export succeeds even if the export itself has failed. The response is therefore 200, and the failure is described in the body.
+- **How long the result remains available.** The file can be deleted after a period such as 24 hours, and this should be stated in the documentation.
+
+<CommonMistakes>
+- Treating PUT as a partial update, so that clients cannot remove fields.
+- Returning 200 or 201 before the work has been completed, when 202 is accurate.
+- Sending an email or creating a refund again when an idempotent request is repeated.
+</CommonMistakes>

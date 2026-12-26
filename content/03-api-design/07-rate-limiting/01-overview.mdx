@@ -1,0 +1,21 @@
+export const page = { id: "rate-limiting" };
+export const concept = { title: "Rate limiting and quotas", depth: "D2" };
+
+Pantry was designed for a peak of 434 requests per second. A single client can exceed this rate, either deliberately or because of an error, such as a program that repeats failed requests without waiting. Since all clients share the same service and database, the store then becomes slow for everyone.
+
+**Rate limiting** restricts the number of requests that a client can make during a period. Requests above the limit are rejected before they reach the database, so the remaining capacity is available to other clients.
+
+A **quota** restricts usage over a longer period, usually for commercial reasons.
+
+| | Rate limit | Quota |
+|---|---|---|
+| Typical period | Seconds or minutes | Days or months |
+| Purpose | Protect the system from overload | Limit or charge for total usage |
+| Example | 10 requests per second | 100,000 requests per month |
+| When reached | Wait briefly and continue | Wait for the next period, or increase the plan |
+
+## Different limits for different operations
+
+Operations differ in cost and risk, so one limit is rarely suitable for all of them. Viewing products is inexpensive and frequent, so a limit of several requests per second for each customer is appropriate. Login attempts should be limited more strictly, for example to 5 per minute for each account, because an attacker may try many passwords.
+
+Limits should be based on measurements. If the busiest customers send 3 requests per second, a limit of 10 leaves room for variation while still restricting a faulty client.

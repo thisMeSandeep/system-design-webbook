@@ -1,0 +1,7 @@
+export const page = { id: "idempotency-payments", title: "Including the payment provider" };
+
+A database transaction protects the data in Pantry's own database, but it does not include the payment provider. The service may stop after the customer has been charged and before the result has been recorded. When the request is repeated, the service must not charge the customer again.
+
+The same technique applies to this call. Pantry is now the client, so it sends an idempotency key to the provider. The key must be the same for every attempt, and can be derived from the order, for example `order-8812-charge`.
+
+<Figure name="provider-key">Pantry repeats the charge with the same key, and the provider returns the original result.</Figure>

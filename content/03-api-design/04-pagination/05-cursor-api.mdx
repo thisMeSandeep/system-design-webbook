@@ -1,0 +1,25 @@
+export const page = { id: "cursor-in-the-api", title: "Representing the cursor in the API" };
+
+The client does not need to know which values are used to find the next page. The service can combine them into a single string and return it with the list.
+
+```json
+{
+  "items": [
+    { "id": "106", "state": "paid" },
+    { "id": "105", "state": "paid" }
+  ],
+  "next_cursor": "eyJ0IjoiMjAyNi0xMS0wM1QxODo0MjowN1oiLCJpZCI6MTA0fQ"
+}
+```
+
+To retrieve the next page, the client sends this value without interpreting it:
+
+`GET /warehouse/orders?limit=20&cursor=eyJ0Ijoi...`
+
+When `next_cursor` is `null`, there are no further items. A client should use this value to detect the end of the list, rather than checking whether the page contains fewer items than requested, because a service may return a shorter page for other reasons.
+
+The cursor should be **opaque**, which means that its content is not part of the contract. Encoding the values, for example with Base64, discourages clients from constructing cursors themselves. The service can then change the values used for ordering without affecting clients. Encoding does not provide security, however, so the cursor must be validated like any other input, and must not contain confidential data.
+
+## Changing the conditions
+
+A cursor is valid only for the filters and ordering with which it was created. If the client changes the sort order, it must begin again from the first page. The service can include the sort order in the cursor and return 400 if it does not match the request.

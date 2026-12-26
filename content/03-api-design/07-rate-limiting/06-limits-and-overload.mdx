@@ -1,0 +1,9 @@
+export const page = { id: "limits-and-overload", title: "Client limits and total load" };
+
+A limit for each client does not protect the system when a large number of clients each remain below it, as during a sale. In that situation, the service may need to reject requests according to its total load, and 503 is then more accurate than 429, because the client has done nothing wrong.
+
+<CommonMistakes>
+- Limiting only by IP address, which can block an entire office.
+- Counting separately in each instance without adjusting the limit.
+- Rejecting requests without indicating when the client can continue.
+</CommonMistakes>

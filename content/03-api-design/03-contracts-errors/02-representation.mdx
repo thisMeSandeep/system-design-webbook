@@ -1,0 +1,24 @@
+export const page = { id: "representing-data", title: "Representing data consistently" };
+
+The following response contains several small decisions that affect every client.
+
+```json
+{
+  "id": "8812",
+  "state": "paid",
+  "total": "78.00",
+  "created_at": "2026-11-03T18:42:07Z",
+  "items": [
+    { "product_id": "pan-28", "name": "Frying pan", "quantity": 2, "price": "39.00" }
+  ],
+  "shipped_at": null
+}
+```
+
+- **Identifiers are strings.** Clients should not perform arithmetic on them, and a string allows the format to change later. Large integers can also lose precision in JavaScript.
+- **Amounts of money are decimal strings.** JSON numbers are often converted to floating-point values, which cannot represent many decimal fractions exactly. An integer number of the smallest currency unit is a common alternative.
+- **Times use one format, in UTC.** Each client can convert them to the local time of the user.
+- **States are readable names.** The value `paid` can be understood in a log, unlike a number.
+- **The top level is an object.** An object can receive additional fields later, but an array cannot. For this reason, lists are returned as `{"items": [...]}`.
+
+Fields that have no value should be treated consistently. Pantry includes them with the value `null`, so that every response shows which fields exist.

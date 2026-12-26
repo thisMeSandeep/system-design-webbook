@@ -1,0 +1,19 @@
+export const page = { id: "offset-problems", title: "The limitations of offsets" };
+
+The first limitation concerns **correctness**. An offset identifies a position in the list rather than a particular item. If the list changes between two requests, the same position refers to a different item.
+
+<Figure name="offset-shift">A new order is added between the two requests, so order 104 is returned twice.</Figure>
+
+In this example, warehouse staff view the newest orders first. When an order is added at the beginning, every other order moves down by one position, so the last item on the first page is repeated on the second. If an item is removed instead, the remaining items move up, and one of them is never displayed. This is more serious, because the user is not informed of the omission.
+
+The second limitation concerns **performance**. To skip rows, the database must first read them in order, so the cost increases with the offset.
+
+<WorkedExample>
+With 20 products per page, 100,000 products occupy 5,000 pages.
+
+Page 1 reads 20 rows and returns 20.
+
+Page 5,000 reads 100,000 rows and returns 20.
+</WorkedExample>
+
+Few customers browse beyond the first pages, but search engine crawlers and data exports may read the entire collection. Reading all 5,000 pages in this way processes about 250 million rows to deliver 100,000 products.

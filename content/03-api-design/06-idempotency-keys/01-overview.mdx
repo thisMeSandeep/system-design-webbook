@@ -1,0 +1,10 @@
+export const page = { id: "idempotency-keys" };
+export const concept = { title: "Idempotency keys", depth: "D3" };
+
+Section 2.2 described a request whose response was lost. The service had saved an order, but the browser received a timeout and could not determine the result. If the customer submits the order again, the service receives two valid POST requests and creates two orders.
+
+The service cannot solve this by comparing the content of the requests. A customer may intentionally place the same order twice, and the two requests would be identical. The client must therefore indicate whether a request is a new operation or a repetition of an earlier one.
+
+It does this by sending an **idempotency key**, which is a unique value that identifies the operation. The client generates a key when the customer begins to submit an order, and sends the same key with every attempt.
+
+<Figure name="idempotent-retry">The second request has the same key, so the service returns the result of the first.</Figure>

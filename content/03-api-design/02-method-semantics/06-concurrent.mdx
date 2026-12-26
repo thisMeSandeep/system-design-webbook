@@ -1,0 +1,9 @@
+export const page = { id: "concurrent-updates", title: "Preventing lost updates" };
+
+Two clients may read the same resource, modify it and write it back at almost the same time. Without additional control, the second write replaces the first, and neither client is informed. This is called a **lost update**.
+
+HTTP allows this to be detected using the `ETag` header. The client includes the validator that it received in an `If-Match` header, which instructs the server to apply the change only if the resource still has that version.
+
+<Figure name="if-match">Two catalogue managers edit the same product. The second update is rejected because it is based on an old version.</Figure>
+
+Manager B receives **412 Precondition Failed** and can retrieve the current version, review the change made by Manager A, and submit the update again. The service must compare the validator and store the new version as one atomic operation. Otherwise, both requests could pass the comparison before either has written its change. Chapter 4 explains how the database can provide this guarantee.

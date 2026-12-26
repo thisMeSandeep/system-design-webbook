@@ -1,0 +1,14 @@
+export const page = { id: "order-of-checks", title: "The order of checks" };
+
+The order in which a service performs its checks also affects what it reveals. Authentication should be performed first, followed by authorisation, validation of the content and, finally, the business rules. If validation came first, an unauthenticated client could learn about the structure of internal operations from the error messages.
+
+<CommonMistakes>
+- Using a different error structure for each operation.
+- Requiring clients to interpret the text of an error message.
+- Returning internal exception messages to external clients.
+- Limiting the documentation to successful responses.
+</CommonMistakes>
+
+<Interview>
+For the most important operation, describe the request, the successful response and two or three significant errors. For an order, you could mention an item that is out of stock and a declined payment, and explain what the client should do in each case.
+</Interview>

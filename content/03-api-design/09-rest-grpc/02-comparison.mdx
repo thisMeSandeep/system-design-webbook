@@ -1,0 +1,14 @@
+export const page = { id: "comparing-rest-grpc", title: "Comparing the two approaches" };
+
+gRPC supports four communication patterns. In the simplest, one request produces one response. In the others, the client, the server or both can send a sequence of messages during a single call.
+
+<Figure name="grpc-patterns">The four types of gRPC call. Several arrows represent a stream of messages.</Figure>
+
+| | HTTP with JSON | gRPC |
+|---|---|---|
+| Contract | Optional, often OpenAPI | Required |
+| Data format | Text that can be read directly | Compact binary format |
+| Browser support | Direct | Requires gRPC-Web and usually a proxy |
+| HTTP caching | Available for GET requests | Not generally available |
+| Streaming | Possible with other techniques | Included |
+| Testing | Common tools such as `curl` | Tools that understand the contract |

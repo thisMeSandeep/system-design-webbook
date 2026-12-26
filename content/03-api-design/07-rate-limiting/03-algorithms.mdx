@@ -1,0 +1,5 @@
+export const page = { id: "rate-limit-algorithms", title: "Fixed windows" };
+
+The simplest algorithm is the **fixed window**. The service counts the requests from each client during each minute, and resets the counter when the next minute begins. It requires only one counter for each client, but it permits a burst of traffic at the boundary between two windows.
+
+<Figure name="window-burst">With a limit of 100 per minute, 200 requests can arrive within a few seconds.</Figure>

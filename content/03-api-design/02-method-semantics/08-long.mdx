@@ -1,0 +1,7 @@
+export const page = { id: "long-operations", title: "Operations that take a long time" };
+
+Most requests should be completed within a few seconds. Some operations require longer, such as exporting all orders from the previous year. If the client waits for the result on the same connection, a proxy may close the connection before the work has been completed, as described in Section 2.10.
+
+Instead, the service can accept the request, perform the work in the background and allow the client to check its progress. The response **202 Accepted** indicates that the request has been accepted but not completed.
+
+<Figure name="async-operation">An export is started with one request and retrieved with later requests.</Figure>

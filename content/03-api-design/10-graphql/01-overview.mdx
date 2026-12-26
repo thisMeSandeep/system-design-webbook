@@ -1,0 +1,20 @@
+export const page = { id: "graphql" };
+export const concept = { title: "GraphQL", depth: "D1" };
+
+In a resource-oriented API, the server decides which fields each response contains. This can be inconvenient when several clients need different data. A web page may require a customer's recent orders with product images, whereas a mobile screen requires only the state of the latest order.
+
+**GraphQL** allows the client to specify the data it needs. The server publishes a **schema** that describes the available types and their relationships, and the client sends a query that selects fields from it.
+
+```graphql
+query {
+  order(id: "8812") {
+    state
+    items {
+      quantity
+      product { name imageUrl }
+    }
+  }
+}
+```
+
+The response has the same structure as the query, and contains only the requested fields. A single request can therefore retrieve an order, its items and their products, where a resource-oriented API might require several.

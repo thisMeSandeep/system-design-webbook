@@ -1,0 +1,26 @@
+export const page = { id: "idempotency-details", title: "Retention and stored results" };
+
+Two further decisions are required before the design is complete.
+
+## How long to retain keys
+
+Keys must be retained for longer than any client may continue to repeat a request. A period of 24 hours is common, and it should be documented. If a request is repeated after its key has been deleted, the service treats it as a new operation.
+
+<WorkedExample>
+10,000 orders per day × 2 KB for each key and response = **20 MB per day**.
+
+With a retention period of 24 hours, the table remains at approximately this size.
+</WorkedExample>
+
+## Which results to store
+
+A successful result should always be stored. If an error is stored, every repetition returns the same error.
+
+| Result | Store it? | Reason |
+|---|---|---|
+| Order created | Yes | Another order must not be created |
+| Card declined | Yes | A new attempt needs a new key |
+| Validation error | No | The client must correct the request |
+| Failure before any change | No | The client can try again with the same key |
+
+APIs make different choices here, so the behaviour of each external provider should be checked. The provider's retention period is also important, because repeating a charge after this period could charge the customer twice.

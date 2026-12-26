@@ -1,0 +1,29 @@
+export const page = { id: "error-format", title: "A standard error format" };
+
+Clients need to handle errors from every operation, so all errors should have the same structure. Otherwise, each operation requires its own error-handling code. HTTP APIs can use the **problem details** format, which is defined by RFC 9457.
+
+```http
+HTTP/1.1 409 Conflict
+Content-Type: application/problem+json
+
+{
+  "type": "https://pantry.example/problems/out-of-stock",
+  "title": "Item out of stock",
+  "status": 409,
+  "detail": "Only 1 of the 2 requested frying pans is available.",
+  "product_id": "pan-28",
+  "available": 1,
+  "request_id": "7f3a91"
+}
+```
+
+- `type` identifies the kind of problem. Clients use this value to decide what to do, so it must remain stable.
+- `title` and `status` describe the kind of problem and repeat the status code.
+- `detail` explains this particular occurrence to a person.
+
+The remaining fields are specific to Pantry, which the format permits. The client can use them to offer the one pan that is available, and support staff can use the request ID to find the log entries.
+
+## Separating identifiers from messages
+
+A client should not examine the text of `detail` to determine what happened, because the wording may be corrected or translated. The stable identifier is intended for programs, and the message is intended for people.
+

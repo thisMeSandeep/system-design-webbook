@@ -1,0 +1,23 @@
+export const page = { id: "resource-apis" };
+export const concept = { title: "Resource-oriented APIs", depth: "D3" };
+
+An API can expose a separate function for each operation, such as `/getProduct` and `/createOrder`. This is easy to begin with, but as the API grows, developers must learn the name and behaviour of every function individually.
+
+A **resource-oriented** API is organised around the things that the system manages, such as products, carts and orders. Each of these is a **resource** with its own address, and the standard HTTP methods describe the operations that can be performed on it.
+
+| Function-based | Resource-oriented |
+|---|---|
+| `GET /getProduct?id=pan-28` | `GET /products/pan-28` |
+| `POST /createOrder` | `POST /orders` |
+| `GET /listOrdersForCustomer` | `GET /orders` |
+| `POST /updateCart` | `PUT /cart` |
+
+The second form is more predictable. A developer who knows that `GET /products/pan-28` returns a product can reasonably expect `GET /orders/8812` to return an order.
+
+It also allows other software to interpret the operations. A cache can store the response to a GET request, for example, because HTTP defines the meaning of the method. This would not be possible if every operation used POST.
+
+This style is commonly called **REST**, although the original definition of REST includes further constraints that many APIs do not follow.
+
+<KeyIdea>
+Resources describe what the system manages, and HTTP methods describe what the client wants to do with them.
+</KeyIdea>

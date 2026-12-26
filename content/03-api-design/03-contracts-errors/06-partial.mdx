@@ -1,0 +1,18 @@
+export const page = { id: "partial-success", title: "Handling partial success" };
+
+Some requests contain several independent operations. The warehouse tool, for example, may mark 50 orders as shipped in one request when a delivery van departs. If 48 of them succeed and two have been cancelled, the service must have a defined way to report the result.
+
+One option is to treat the request as a single unit, so that either all the changes are applied or none of them are. This is simple for the client to understand, but two cancelled orders would prevent the other 48 from being updated.
+
+The alternative is to process each operation separately and report the individual results.
+
+```json
+{
+  "results": [
+    { "order_id": "8812", "status": "shipped" },
+    { "order_id": "8815", "status": "failed", "code": "order_cancelled" }
+  ]
+}
+```
+
+The request as a whole was processed, so the response uses 200. Since monitoring systems and clients would normally interpret this as complete success, the documentation must state clearly that the individual results have to be checked. For this reason, partial success should be used only when it provides a real benefit.

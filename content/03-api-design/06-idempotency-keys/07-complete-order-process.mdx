@@ -1,0 +1,11 @@
+export const page = { id: "complete-order-process", title: "The complete order process" };
+
+The complete process consists of three steps.
+
+1. In one transaction, store the client's key, reserve the stock and create the pending order.
+2. Call the payment provider, using the key derived from the order.
+3. In a second transaction, mark the order as paid and store the response.
+
+If the service stops after step 1 or step 2, the stored row contains the order ID and remains in progress. The background job from Chapter 1 finds the pending order and repeats the charge with the same key. The provider either performs the charge for the first time or returns its earlier result, so the order can be completed correctly in both cases.
+
+A timeout does not prove that the charge failed, so the service must not cancel the order for this reason alone. It must first obtain a definite result from the provider.

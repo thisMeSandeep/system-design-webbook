@@ -1,0 +1,21 @@
+export const page = { id: "api-versions", title: "Introducing a new version" };
+
+Some changes cannot be divided into compatible steps, such as a complete reorganisation of the resources. The service can then offer two versions at the same time, and the client must indicate which one it uses.
+
+| Method | Example | Characteristics |
+|---|---|---|
+| In the path | `/v2/orders` | Visible in logs and simple to route |
+| In a header | `Api-Version: 2` | URIs remain the same, but the version is less visible |
+| By date | `Api-Version: 2026-11-01` | Allows many small versions; requires more internal support |
+
+A version in the path is a common choice, because it is easy to understand and to test. Including `/v1` from the beginning has little cost, and allows a second version to be introduced later. The examples in this book omit it for brevity.
+
+## The cost of several versions
+
+Every supported version must be tested, documented and corrected when a security problem is found. To limit this work, the business logic should be shared, and only the outer layer should convert each version to and from the internal form.
+
+This is possible only when both versions represent the same underlying operations. If the business rules themselves are different, the two versions gradually become separate systems.
+
+<KeyIdea>
+A new version does not remove the need to support the old one. Prefer compatible changes, and introduce a version only when they are not possible.
+</KeyIdea>

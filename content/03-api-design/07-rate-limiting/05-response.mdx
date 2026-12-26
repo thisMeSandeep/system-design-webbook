@@ -1,0 +1,20 @@
+export const page = { id: "rate-limit-responses", title: "Responding to excessive requests" };
+
+When a client exceeds its limit, the service returns **429 Too Many Requests**. The response should explain which limit was reached and when the client can continue.
+
+```http
+HTTP/1.1 429 Too Many Requests
+Retry-After: 4
+Content-Type: application/problem+json
+
+{
+  "type": "https://pantry.example/problems/rate-limit",
+  "title": "Too many requests",
+  "status": 429,
+  "detail": "The limit is 5 requests per second."
+}
+```
+
+The client should wait for at least the time given in `Retry-After`. If many clients are rejected at the same moment and all wait for exactly the same period, they will return together and exceed the capacity again. Clients should therefore add a small random delay. Chapter 8 explains this technique, which is called jitter.
+
+It is also helpful to inform clients before they reach the limit. Many APIs include headers that state the limit and the number of requests remaining, but their names differ between APIs, and a common standard is still being developed.

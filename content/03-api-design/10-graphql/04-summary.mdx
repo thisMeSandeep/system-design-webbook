@@ -1,0 +1,14 @@
+export const page = { id: "chapter-3-summary", title: "Chapter summary" };
+
+This chapter developed the API for Pantry. Resources provide a predictable structure, and HTTP methods describe the operations performed on them. Consistent formats allow clients to handle data and errors in the same way for every operation. Cursors divide lists into pages, idempotency keys allow order requests to be repeated safely, and rate limits protect shared capacity. Compatible changes allow the API to develop without interrupting clients.
+
+Several of these techniques rely on the database. Cursor pagination requires an index, idempotency keys require a unique constraint, and conditional updates must be atomic.
+
+Chapter 4 examines these features. It explains how to organise Pantry's data in tables, how indexes locate rows, and how transactions prevent two customers from buying the same item.
+
+<TryIt>
+1. Pantry decides to support product reviews. Define the resources, operations and main error responses, and explain how the list of reviews is paginated.
+2. A customer sends `POST /orders` with an idempotency key, and the service stops immediately after the payment provider has charged the card. Describe the stored data, and what happens when the customer sends the request again.
+3. A bucket holds 30 tokens and receives 10 per second. A client sends 50 requests at the same moment. Calculate how many are accepted, and how long the client must wait before 20 more can be accepted. The results should be 30 requests and 2 seconds.
+4. Examine an API that you work on. Identify one change that would be compatible, one that would be breaking, and a way to introduce the second gradually.
+</TryIt>

@@ -1,0 +1,18 @@
+export const page = { id: "response-size", title: "Choosing the amount of data" };
+
+Returning too little data forces the client to send further requests. Returning too much increases the work performed by the server and the time required to download the response. A common solution is to use two representations of the same resource.
+
+- The **summary** appears in lists and contains only the fields needed for each row, such as the ID, name, price and stock label.
+- The **full representation** is returned for a single resource, and includes the description and all images.
+
+The fields that appear in both should have the same names and formats, so that clients can process them with the same code.
+
+<CommonMistakes>
+- Exposing database tables directly as resources, including their internal columns.
+- Mixing conventions, such as `/product/{id}` in one place and `/orders/{id}` in another.
+- Including the ID of the current user in the request and trusting it without verification.
+</CommonMistakes>
+
+<Interview>
+List the main resources before describing individual operations. A short statement such as "the resources are products, carts and orders" shows how the API is organised, and the operations can then be derived from the requirements.
+</Interview>

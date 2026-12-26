@@ -1,0 +1,19 @@
+export const page = { id: "resource-actions", title: "Representing actions" };
+
+Creating, reading, updating and deleting resources covers many operations, but not all of them. Cancelling an order, for example, changes its state, refunds the payment and returns the items to stock. There are several ways to represent such an action.
+
+| Approach | Example | When it is suitable |
+|---|---|---|
+| Update a field | `PATCH /orders/8812` with a new state | The change has few rules or side effects |
+| Address the action | `POST /orders/8812/cancel` | The action has its own rules and effects |
+| Create a resource | `POST /orders/8812/refunds` | The action must be recorded and retrieved later |
+
+The first approach is concise, but it suggests that the client may set any state. The service must then examine the old and new values to determine which operation was intended. This is acceptable for the warehouse tool, which only marks orders as packed or shipped.
+
+Pantry uses the second approach for cancellation. The URI contains a verb, which departs from the general convention, but the intention is clear, and the operation can have its own permissions, input and errors. If the order has already been packed, the service returns 409.
+
+The third approach is useful when the action produces something with its own data. A refund has an amount, a date and a state, and support staff may need to list all the refunds for an order. Representing it as a resource provides an address for this information.
+
+## Selecting an approach
+
+It is useful to consider whether anyone will need to refer to the action after it has been completed. If so, it is probably a resource. Otherwise, an action URI is usually clearer.

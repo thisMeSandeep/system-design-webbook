@@ -1,0 +1,14 @@
+export const page = { id: "idempotency-client", title: "Other uses of idempotency keys" };
+
+Idempotency keys are useful for any operation that creates something or has an external effect, such as issuing a refund or sending a message. They are unnecessary for GET, PUT and DELETE, which are already defined as idempotent.
+
+<CommonMistakes>
+- Generating a new key for each attempt.
+- Checking for the key and storing it in two separate steps.
+- Storing the key in a different system from the data it protects, without considering failures between the two.
+- Calling an external provider without an idempotency key.
+</CommonMistakes>
+
+<Interview>
+When discussing an order or payment, explain what happens if the response is lost. Describe the key, the unique constraint that prevents two requests from being processed at the same time, and the key that is sent to the payment provider.
+</Interview>

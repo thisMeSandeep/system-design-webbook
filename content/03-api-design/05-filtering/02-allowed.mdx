@@ -1,0 +1,15 @@
+export const page = { id: "allowed-filters", title: "Limiting the available filters" };
+
+It may seem useful to allow clients to filter and sort by any field. This would, however, allow them to create queries that the database cannot execute efficiently. Sorting 100,000 products by a column without a suitable index requires the database to read and sort all matching rows. A few such requests at the same time could affect every other operation that uses the database.
+
+Each list should therefore have a defined set of permitted filters and sort fields. For Pantry's products, these are the category, price and creation date. A field is added to the set when a client needs it, and the necessary index is added at the same time. Chapter 4 explains how to select indexes for combinations of filters and sort orders.
+
+An explicit set also avoids other problems. Parameters are not passed directly into the database query, which reduces the risk of **SQL injection**, where an attacker includes database commands in the input. In addition, internal fields cannot be discovered. If clients could filter by the purchase price, they could determine its value by trying different ranges, even though it never appears in a response.
+
+## Selecting fields
+
+Some APIs allow the client to specify which fields it requires, for example with `fields=id,name,price`. This reduces the size of the response, which is useful for mobile clients. It also increases the number of possible responses, so fewer requests can be answered from a shared cache. For Pantry, the summary and full representations described in Section 3.1 are sufficient.
+
+<KeyIdea>
+Every filter and sort field offered by an API is a query that the database must be able to execute efficiently.
+</KeyIdea>

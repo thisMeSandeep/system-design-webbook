@@ -1,0 +1,24 @@
+export const page = { id: "pagination" };
+export const concept = { title: "Pagination", depth: "D3" };
+
+Pantry has 100,000 products. If `GET /products` returned all of them, the customer would download many megabytes to view the first few items. A request for a list must therefore return a limited number of items, together with a way to request more. This is called **pagination**.
+
+Every operation that returns a list should be paginated from the beginning, even if the list is currently short. Adding pagination later changes the behaviour of the operation, because clients that expected the complete list would receive only the first part.
+
+## Offset pagination
+
+The simplest method is to specify how many items to skip and how many to return:
+
+`GET /products?offset=40&limit=20`
+
+This request skips 40 products and returns the next 20, which corresponds to the third page. The service can translate it directly into a database query:
+
+```sql
+SELECT id, name, price FROM products
+ORDER BY name, id
+LIMIT 20 OFFSET 40;
+```
+
+Offset pagination is easy to implement, and it allows the user to go directly to any page. The query must include `ORDER BY`, because a database does not guarantee the order of its results without it, and the same product could otherwise appear on two pages. The product ID is included in the ordering so that products with the same name also have a defined order.
+
+The method works well for small collections that change infrequently, but it has two limitations that become significant as the collection grows or changes more often.

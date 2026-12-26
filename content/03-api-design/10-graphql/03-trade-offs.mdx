@@ -1,0 +1,15 @@
+export const page = { id: "graphql-trade-offs", title: "When to use GraphQL" };
+
+GraphQL gives clients more flexibility, but it moves some of the complexity to the server.
+
+- **The cost of a query is difficult to predict.** A client may request orders, their products, and all other orders for each product. The server needs limits on the depth or estimated cost of a query, because counting requests alone does not reflect the work involved.
+- **Resolvers can cause the N+1 problem.** If the product of each order item is retrieved separately, an order with 200 items produces 200 queries. The server must collect these requests and retrieve the products together, which is known as batching.
+- **HTTP caching is less effective.** Queries are commonly sent as POST requests to one URI, so ordinary HTTP caches cannot reuse the responses. Additional techniques are available, but they must be configured.
+- **Errors require separate handling.** A response may contain some of the requested data together with a list of errors, so clients and monitoring systems must examine the body as well as the status code.
+- **Permissions must be checked for each type or field**, because the same data can be reached through different paths in the schema.
+
+## Selecting GraphQL
+
+GraphQL is most useful when many different clients display varied combinations of related data, and when the teams that develop them need to change their screens without waiting for new server operations. It is less suitable for a small number of clients with stable requirements, or for APIs that mainly process commands.
+
+Pantry has one web application and a limited number of screens. Its resources already include the related data that each screen requires, so GraphQL would add complexity without a corresponding benefit.

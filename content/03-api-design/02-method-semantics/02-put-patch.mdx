@@ -1,0 +1,19 @@
+export const page = { id: "put-and-patch", title: "Replacing and modifying resources" };
+
+PUT and PATCH both change an existing resource, but they interpret the request body differently. With **PUT**, the body is the complete new version of the resource. With **PATCH**, it describes only the changes.
+
+Suppose a product contains the following data:
+
+```json
+{ "name": "Frying pan", "price": "39.00", "note": "Hand wash only" }
+```
+
+The client then sends this body:
+
+```json
+{ "price": "35.00" }
+```
+
+If the request uses PATCH, the price is updated and the other fields remain the same. If it uses PUT, the body represents the entire product, so the name and note should be removed, or the request should be rejected because a required field is missing.
+
+A service that treats PUT as a partial update may appear more convenient, but clients can then no longer remove a field by omitting it, and the behaviour differs from what HTTP defines.

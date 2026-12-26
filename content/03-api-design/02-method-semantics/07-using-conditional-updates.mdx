@@ -1,0 +1,15 @@
+export const page = { id: "using-conditional-updates", title: "When to use conditional updates" };
+
+This mechanism is useful when people edit a resource over a period of seconds or minutes, as with product details or prices. The service can require it by returning **428 Precondition Required** when the `If-Match` header is absent.
+
+```http
+PATCH /products/pan-28 HTTP/1.1
+If-Match: "v7"
+Content-Type: application/merge-patch+json
+
+{ "price": "35.00" }
+```
+
+This request changes the price only if the product still has version `v7`. The new response contains a different `ETag`, which the client uses for its next update.
+
+It is less suitable for a value that changes constantly, such as the stock of a popular product. Many requests would fail and have to be repeated, although the customer only wants to reserve one item. In that case, the server should perform the check and the update itself, without requiring the client to read the value first.

@@ -1,0 +1,16 @@
+export const page = { id: "repeated-side-effects", title: "Side effects of repeated requests" };
+
+The complete operation must be considered, not only the change to the main record. Marking an order as shipped also sends an email to the customer. When the request is repeated, the order state remains the same, but a second email may be sent unless the handler checks whether the state actually changed. Only the request that performs the transition should trigger the email.
+
+The database can determine whether the transition occurred. The following statement includes the expected state in its condition:
+
+```sql
+UPDATE orders SET state = 'shipped'
+WHERE id = 8812 AND state = 'packed';
+```
+
+The first request updates one row, so the service sends the email. A repeated request finds that the order is no longer in the packed state and updates no rows. The service then returns the current order without sending another email. If two identical requests arrive at the same time, the database allows only one of them to change the row.
+
+<KeyIdea>
+A request that states the desired result can be repeated safely, whereas a request that describes a relative change usually cannot.
+</KeyIdea>

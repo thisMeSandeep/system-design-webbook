@@ -1,0 +1,16 @@
+export const page = { id: "idempotency-record", title: "The information stored with a key" };
+
+To identify a different request, the service stores a **fingerprint** of the original, such as a hash of its body. It then compares this value with the fingerprint of each later request that has the same key.
+
+## Stored information
+
+| Column | Purpose |
+|---|---|
+| Customer ID and key | Together identify the operation |
+| Fingerprint | Detects a key that is reused for a different request |
+| State | `in_progress` or `completed` |
+| Order ID | Identifies the order that was created |
+| Status and response body | Returned when the request is repeated |
+| Creation time | Used to delete old keys |
+
+The customer ID is included so that two customers who send the same key do not affect each other. It also prevents one customer from retrieving another customer's stored response by guessing a key.

@@ -1,0 +1,13 @@
+export const page = { id: "supporting-the-transition", title: "Supporting clients during the transition" };
+
+During the second stage, the service maintains both forms. This is additional work, but it is normally much less than maintaining two complete versions of the API.
+
+| Stage | Response contains | Condition for continuing |
+|---|---|---|
+| Expand | `total` and `price` | The new field is correct in every response |
+| Migrate | `total` and `price` | Requests from older clients have stopped |
+| Contract | `price` | |
+
+The same approach applies to requests. If a field is renamed, the service accepts both names during the transition, and must define what happens if a client sends both with different values.
+
+The third stage may not be possible when the clients cannot be identified or updated, as with a public API. In that case, the old field may have to remain for several years, so names and structures should be reviewed carefully before they are first published.

@@ -1,0 +1,5 @@
+export const page = { id: "graphql-resolvers", title: "How a query is resolved" };
+
+<Figure name="graphql-query">The server resolves one query by retrieving data from several sources.</Figure>
+
+For each field, the server runs a function called a **resolver**, which retrieves the value from a database, another service or the parent object. Operations that change data are called **mutations**, and are defined in the same schema. Most GraphQL APIs use a single URI, such as `/graphql`, for all operations.

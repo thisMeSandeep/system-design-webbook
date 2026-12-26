@@ -1,0 +1,13 @@
+export const page = { id: "patch-null", title: "Removing fields with PATCH" };
+
+Since omitted fields are left unchanged, PATCH requires another way to indicate removal. In the **JSON Merge Patch** format, a value of `null` removes the field:
+
+```json
+{ "note": null }
+```
+
+The service must therefore distinguish between a field that is absent and a field that is `null`. Many JSON libraries represent both in the same way by default, which can cause omitted fields to be deleted unintentionally.
+
+## Choosing between them
+
+PUT suits small resources that the client edits as a whole, such as the cart. PATCH suits larger resources, and those whose fields are changed by different clients.

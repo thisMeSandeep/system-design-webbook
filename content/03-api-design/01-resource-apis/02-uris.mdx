@@ -1,0 +1,15 @@
+export const page = { id: "resource-uris", title: "Designing URIs" };
+
+The address of a resource is its **URI**. HTTP does not require a particular structure, so consistency within the API is more important than any individual convention. The following practices are widely used, and we apply them to Pantry.
+
+**Use nouns for collections, and identifiers for individual resources.** The URI `/products` identifies the collection of products, while `/products/pan-28` identifies one product within it. Using plural names throughout avoids having to remember which resources are singular.
+
+**Use nesting only when it expresses ownership.** An order item has no meaning outside its order, so `/orders/8812/items` is appropriate. Deeper structures such as `/customers/51/orders/8812/items/2` are difficult to use, because the client must know every identifier in the path even though the order ID is already unique.
+
+**Use query parameters to select from a collection.** Category and price are properties of products rather than levels in a hierarchy. `/products?category=pans` therefore allows further conditions to be added, whereas `/categories/pans/products` would require another path for each combination.
+
+**Keep URIs stable.** Clients store them in bookmarks, logs and databases, so a URI should not include information that is likely to change, such as the name or category of a product.
+
+## Identifying the current user
+
+A customer retrieves their own orders with `GET /orders`. The service determines who the customer is from the credentials in the request, so the URI does not contain a customer ID. This also removes an opportunity for error. If the path were `/customers/51/orders`, the service would have to verify in every handler that the authenticated user is customer 51, and a missing check would expose another customer's orders.

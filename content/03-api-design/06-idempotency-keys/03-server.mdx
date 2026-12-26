@@ -1,0 +1,10 @@
+export const page = { id: "idempotency-on-the-server", title: "Processing a key on the server" };
+
+The service stores each key together with information about the operation. When a request arrives, it searches for the key and selects one of four actions.
+
+<Figure name="idempotency-decision">The action depends on whether the key exists, whether the request matches, and whether processing is complete.</Figure>
+
+- **The key is new.** The service stores the key and processes the request.
+- **The operation has been completed.** The service returns the stored response without performing the operation again.
+- **The operation is still in progress.** The service returns 409, and the client can try again after a short delay.
+- **The key exists, but the request is different.** The service returns 422, because the client has reused a key for another operation. Returning the stored response would suggest that the new order had been placed.

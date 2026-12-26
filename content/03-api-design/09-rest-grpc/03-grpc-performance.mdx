@@ -1,0 +1,7 @@
+export const page = { id: "grpc-performance", title: "Performance, compatibility and load balancing" };
+
+The binary format generally produces smaller messages and requires less processing than JSON. The effect on the total response time depends on the operation. If a request spends 28 ms in a database query and less than 1 ms processing JSON, changing the format will not produce a noticeable improvement. The benefit is greater when services exchange a large number of messages, or messages that contain many numbers.
+
+Compatibility follows similar rules in both approaches. New fields can be added, because programs ignore field numbers that they do not recognise, whereas changing the type or meaning of an existing field may break clients.
+
+The load balancer must also be considered. As explained in Section 2.8, many gRPC calls share one HTTP/2 connection. If the load balancer distributes connections rather than individual calls, one instance may receive most of the traffic.

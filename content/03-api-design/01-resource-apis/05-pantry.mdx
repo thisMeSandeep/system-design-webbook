@@ -1,0 +1,18 @@
+export const page = { id: "resources-pantry", title: "The resources in Pantry" };
+
+Applying these practices to the requirements from Chapter 1 produces the following API.
+
+| Operation | Request | Used by |
+|---|---|---|
+| List or search products | `GET /products` | Customer |
+| View a product | `GET /products/{id}` | Customer |
+| View the cart | `GET /cart` | Customer |
+| Replace the cart | `PUT /cart` | Customer |
+| Place an order | `POST /orders` | Customer |
+| List own orders | `GET /orders` | Customer |
+| View an order | `GET /orders/{id}` | Customer |
+| Cancel an order | `POST /orders/{id}/cancel` | Customer |
+| List orders to be packed | `GET /warehouse/orders` | Warehouse staff |
+| Mark as packed or shipped | `PATCH /warehouse/orders/{id}` | Warehouse staff |
+
+The cart uses a singular name because each customer has exactly one. The operations for warehouse staff have been moved under a separate path, since they return different fields and require different permissions. An order retrieved by the warehouse includes the delivery address and items, but not the payment details.

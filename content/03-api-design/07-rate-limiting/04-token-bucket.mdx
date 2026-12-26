@@ -1,0 +1,17 @@
+export const page = { id: "token-bucket", title: "The token bucket algorithm" };
+
+A **token bucket** controls bursts more precisely. Each client has a bucket that holds a limited number of tokens. Each request removes one token, and tokens are added at a constant rate until the bucket is full. If the bucket is empty, the request is rejected.
+
+<WorkedExample>
+A bucket holds 20 tokens, and 5 tokens are added per second.
+
+A customer who has been inactive can send **20 requests** at once.
+
+If the customer continues without a pause, only **5 requests per second** are accepted.
+
+An empty bucket is full again after 20 ÷ 5 = **4 seconds**.
+</WorkedExample>
+
+This behaviour suits interactive use, because opening a page often produces several requests followed by a period of inactivity. The size of the bucket determines the permitted burst, and the rate at which tokens are added determines the average over a longer period.
+
+The implementation does not need a timer that adds tokens to every bucket. It can store the number of tokens and the time of the last request, and calculate how many tokens have been added since then. Chapter 14 develops a complete rate limiter.

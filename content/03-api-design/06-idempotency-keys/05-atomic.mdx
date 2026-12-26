@@ -1,0 +1,20 @@
+export const page = { id: "idempotency-atomic", title: "Storing the key atomically" };
+
+The purpose of the key is defeated if two requests can both be treated as new. Consider an implementation that first searches for the key, and then inserts it if it was not found. When a customer presses the button twice in quick succession, two service instances may perform the search at almost the same time. Neither finds the key, so both create an order.
+
+The search and the insertion must therefore be a single operation. A **unique constraint** in the database provides this guarantee, because it permits only one row for each combination of customer and key.
+
+```sql
+INSERT INTO idempotency_keys
+  (customer_id, key, fingerprint, state)
+VALUES (51, '8e03978e...', 'b7c1...', 'in_progress')
+ON CONFLICT (customer_id, key) DO NOTHING;
+```
+
+The syntax shown is for PostgreSQL. If one row was inserted, this request is the first and can continue. If no row was inserted, the key already exists, and the service reads the stored row to determine which action to take.
+
+## Including the order in the same transaction
+
+The key and the order should be stored in one database transaction. Suppose the service stored the key, committed it, and stopped before creating the order. Every later request would find the key in progress, and the customer could never complete the purchase. If the order were created first and the service stopped before storing the key, a repeated request would create a second order.
+
+With one transaction, either both the key and the order exist or neither does. This is a significant advantage of keeping them in the same database. If the keys were stored in a separate system, such as a cache, the two could not be updated together in this way.

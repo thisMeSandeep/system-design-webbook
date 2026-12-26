@@ -1,0 +1,21 @@
+export const page = { id: "useful-errors", title: "Providing useful error information" };
+
+An error response should enable the client to take an appropriate action. It is therefore helpful to consider who will receive each error, and what they can do about it.
+
+**Validation errors** should identify every invalid field in a single response. If the service reports only the first problem, a customer may have to submit the form several times to discover all of them.
+
+```json
+{
+  "type": "https://pantry.example/problems/invalid-request",
+  "title": "The request contains invalid fields",
+  "status": 422,
+  "errors": [
+    { "field": "items[0].quantity", "code": "must_be_positive" },
+    { "field": "address.postcode", "code": "required" }
+  ]
+}
+```
+
+**Temporary errors** should be distinguishable from permanent ones. A client may repeat a request after 429 or 503, and a `Retry-After` header can indicate how long to wait. Repeating a request that received 422 will produce the same result.
+
+**Unexpected errors** should contain little detail. A database message or stack trace does not help the customer, and it may reveal table names or software versions to an attacker. The service should record these details in its log and return only a general message with the request ID.

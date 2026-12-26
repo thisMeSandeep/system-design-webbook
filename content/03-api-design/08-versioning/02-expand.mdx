@@ -1,0 +1,18 @@
+export const page = { id: "compatible-changes", title: "Making incompatible changes gradually" };
+
+Many changes that appear to require a new version can be divided into several compatible steps. Suppose Pantry decides that `total` should be replaced by an object that shows the parts of the price:
+
+```json
+{
+  "total": "83.00",
+  "price": { "items": "78.00", "delivery": "5.00", "total": "83.00" }
+}
+```
+
+If `total` were removed when `price` was added, older clients would stop working. Instead, the change can be made in three stages.
+
+<Figure name="expand-contract">The old field is removed only after clients have stopped using it.</Figure>
+
+1. **Expand.** Add the new field while continuing to return the old one with the same meaning.
+2. **Migrate.** Update the clients to use the new field, and measure how many requests still come from older clients.
+3. **Contract.** Remove the old field when it is no longer used.

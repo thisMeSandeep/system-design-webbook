@@ -1,0 +1,18 @@
+export const page = { id: "idempotency-header", title: "Creating and sending the key" };
+
+The key is commonly sent in a header named `Idempotency-Key`. This header is described in a draft of the Internet Engineering Task Force that has not yet become a standard, but payment providers and other APIs already use it widely.
+
+```http
+POST /orders HTTP/1.1
+Idempotency-Key: "8e03978e-40d5-43e8-bc93-6894a57f9324"
+```
+
+The server can recognise a repetition only if the client uses the key correctly. The key must be created once for each operation that the customer intends to perform, and not once for each request.
+
+If the client code generates a key immediately before sending each request, every attempt receives a different key and the mechanism has no effect. In Pantry's checkout page, the key is generated when the customer opens the final confirmation step. It is stored with the cart data in the browser, so the same key is used if the page is reloaded.
+
+The client should generate a new key when the customer changes the order, or decides to place another one. A random UUID is suitable, because the probability of generating the same value twice is negligible.
+
+<KeyIdea>
+An idempotency key allows the client to state that two requests represent the same operation, which the server cannot determine from their content.
+</KeyIdea>

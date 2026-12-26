@@ -1,0 +1,9 @@
+export const page = { id: "resource-boundary", title: "Separating the API from the database" };
+
+Resources often resemble database tables, but the API does not need to follow the structure of the database. A resource should represent information in the form that clients need, which may combine data from several tables or omit part of it.
+
+<Figure name="api-boundary">One order resource combines data from three tables, and excludes internal fields.</Figure>
+
+The order returned by `GET /orders/8812` includes the order items and the product names, because the order page displays them together. The supplier's purchase price is stored in the product table, but it is never included.
+
+Keeping the two structures separate allows them to change independently. If the stock data is moved to another table, or an internal column is renamed, only the code that constructs the resource must be updated. If the API returned database rows directly, the same change would affect every client.

@@ -1,0 +1,19 @@
+export const page = { id: "searching", title: "Searching text" };
+
+Filtering and searching are different operations. A filter selects the items that satisfy an exact condition, and each item either matches or does not. A text search must also determine how relevant each item is, because the most suitable results should appear first.
+
+A search for "frying pan" should find a product called "Pan for frying", and may need to tolerate spelling mistakes. A query that looks for the exact text in the product name does neither. Many relational databases provide a separate text search feature, which is often sufficient for a collection of this size. Larger systems may use a dedicated search engine.
+
+If clients send only `q=frying pan`, the implementation can be replaced without affecting them.
+
+## Complex queries
+
+Query parameters are suitable for most lists, but a search with many conditions may produce a URI that exceeds the length supported by a server or proxy. URIs are also recorded in logs, so they should not contain confidential terms.
+
+A common solution is to send the conditions in the body of a POST request, such as `POST /products/search`. The disadvantage is that other software cannot tell that the request only reads data, so it will not normally be cached or repeated automatically. HTTP now defines a **QUERY** method for this purpose, which is safe and idempotent and has a request body. It was standardised in 2026 as RFC 10008, so support in libraries, proxies and frameworks should be verified before it is used.
+
+<CommonMistakes>
+- Using different parameter names for the same purpose in different lists.
+- Ignoring unknown parameters without informing the client.
+- Offering filters that no index supports.
+</CommonMistakes>

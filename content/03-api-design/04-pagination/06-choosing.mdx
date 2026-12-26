@@ -1,0 +1,13 @@
+export const page = { id: "choosing-pagination", title: "Selecting a pagination method" };
+
+The choice depends mainly on how the list is used and how frequently it changes.
+
+| | Offset | Cursor |
+|---|---|---|
+| Go directly to page 50 | Yes | No |
+| Cost of later pages | Increases with the offset | Approximately constant |
+| Items added or removed while reading | May repeat or omit items | Existing items are not affected |
+| Implementation | Simple | Requires a unique order and a suitable index |
+| Suitable for | Small lists, administrative pages | Large or changing lists, exports |
+
+Pantry uses cursors for orders and products. Cursors do not provide page numbers, but customers usually reach a product through search or filters, and rarely need to open a particular page by its number.

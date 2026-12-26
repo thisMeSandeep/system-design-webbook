@@ -1,0 +1,20 @@
+export const page = { id: "rest-or-grpc", title: "Selecting REST or gRPC" };
+
+The type of client is usually the most important factor, followed by the communication pattern and the performance requirements.
+
+| Situation | Suitable choice |
+|---|---|
+| Public API used by other companies | HTTP with JSON, because it requires no special tools |
+| Web or mobile application | HTTP with JSON |
+| Many calls between internal services | gRPC |
+| Continuous streams between services | gRPC |
+| Services written in several languages | gRPC, because the client code is generated |
+| Small system maintained by one team | The approach that the team already knows |
+
+A system can use both. A common arrangement is to offer HTTP with JSON to external clients, while the internal services communicate with one another using gRPC.
+
+Pantry currently consists of one service, and its clients are browsers, so gRPC would provide little benefit. If the stock component later became a separate service that was called during every checkout, a gRPC interface would be a reasonable option.
+
+<Interview>
+Avoid justifying gRPC only by stating that it is faster. Explain who the clients are, how the services communicate, and whether the message format accounts for a significant part of the response time.
+</Interview>

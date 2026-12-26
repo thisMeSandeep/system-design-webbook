@@ -1,0 +1,18 @@
+export const page = { id: "idempotent-effects", title: "Implementing idempotent operations" };
+
+Idempotency concerns the effect on the server, not the response that the client receives. The first `DELETE /products/pan-28/images/3` may return 204 because the image was removed, while the second returns 404 because it no longer exists. The operation is still idempotent, since the image is absent after either request.
+
+A client that repeats a DELETE request after a timeout should therefore treat 404 as an acceptable result. Alternatively, the service can return 204 in both cases, which simplifies the client but does not reveal that an incorrect ID was used.
+
+## Expressing the final state
+
+An operation is naturally idempotent when the request describes the desired result rather than a change relative to the current value.
+
+| Request | Repeated twice |
+|---|---|
+| Set the quantity to 3 | The quantity is 3 |
+| Increase the quantity by 1 | The quantity increases by 2 |
+| Mark order 8812 as packed | The order is packed |
+| Move order 8812 to the next state | The order may move from paid to shipped |
+
+The last two rows describe the same action in the warehouse, but only one of them can be repeated safely. If the warehouse tool sends the request again after a slow response, a request for the next state could mark an order as shipped while it is still being packed.

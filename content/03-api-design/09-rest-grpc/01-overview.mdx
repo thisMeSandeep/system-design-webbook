@@ -1,0 +1,26 @@
+export const page = { id: "grpc" };
+export const concept = { title: "REST and gRPC", depth: "D2" };
+
+HTTP APIs that exchange JSON are suitable for many clients, but they are not the only option. **gRPC** is a framework in which the client calls a function that is executed by the server, known as a **remote procedure call**.
+
+The functions and messages are described in a separate file, using the Protocol Buffers language:
+
+```proto
+service Stock {
+  rpc Reserve(ReserveRequest) returns (ReserveReply);
+}
+
+message ReserveRequest {
+  string order_id = 1;
+  string product_id = 2;
+  int32 quantity = 3;
+}
+```
+
+Tools use this file to generate client and server code in many languages. A developer can then call `Reserve` in much the same way as a local function, and the compiler can detect an incorrect type.
+
+Messages are sent in a compact binary format over HTTP/2. The numbers in the definition identify the fields, so field names are not transmitted. For this reason, the number of a field must never be changed or reused for another field after it has been published.
+
+## A remote call is not a local call
+
+Although the generated function resembles a local one, it uses the network, and can therefore fail or complete without returning a result. Every call needs a time limit, which gRPC calls a **deadline**, and an operation such as `Reserve` must be safe to repeat, for the same reasons as an HTTP request.

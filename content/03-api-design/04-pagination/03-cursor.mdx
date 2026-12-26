@@ -1,0 +1,5 @@
+export const page = { id: "cursor-pagination", title: "Cursor pagination" };
+
+**Cursor pagination** avoids these limitations by recording the last item that the client received, instead of the number of items to skip. The next request asks for the items that follow it.
+
+<Figure name="cursor-page">The cursor refers to order 104, so a new order at the beginning does not affect the next page.</Figure>

@@ -1,0 +1,11 @@
+export const page = { id: "measuring-api-use", title: "Measuring the use of an old version" };
+
+The service should record which clients use each deprecated operation. Without this information, the team cannot know whether removal is safe, or whom to contact. For Pantry's mobile application, requests can include the application version in the `User-Agent` header, which shows how many customers still use an older release.
+
+If some clients remain shortly before the final date, the operation can be disabled for brief, announced periods. This reveals dependencies that were overlooked, while the operation can still be restored quickly.
+
+<CommonMistakes>
+- Changing the meaning of a field while keeping its name.
+- Creating a new version for a change that could have been compatible.
+- Announcing the removal of an operation without measuring who still uses it.
+</CommonMistakes>

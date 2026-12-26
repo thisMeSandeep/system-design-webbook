@@ -1,0 +1,24 @@
+export const page = { id: "choosing-status-codes", title: "Choosing status codes" };
+
+When designing an operation, we must decide which status codes it can return. A small set, used consistently, is easier for clients to handle than a large number of rarely used codes.
+
+For `POST /orders`, Pantry defines the following responses.
+
+| Situation | Status |
+|---|---|
+| The order was created | 201 Created |
+| The body is not valid JSON | 400 Bad Request |
+| The customer is not logged in | 401 Unauthorized |
+| An item is out of stock | 409 Conflict |
+| The quantity is negative, or the card is declined | 422 Unprocessable Content |
+| The customer has sent too many requests | 429 Too Many Requests |
+| An unexpected error occurred | 500 Internal Server Error |
+| The payment provider is unavailable | 503 Service Unavailable |
+
+With 422, the server understood the request but could not process its content. With 409, the request is valid but conflicts with the current state of the system, and might succeed later. Not all APIs distinguish between 400 and 422, and using 400 for both is acceptable if it is documented.
+
+## Protecting information
+
+A status code can reveal information unintentionally. If a customer requests an order that belongs to someone else, a 403 response confirms that the order exists. Pantry therefore returns 404, as it does for an order that does not exist.
+
+The code alone is rarely sufficient. An out-of-stock item and an order that has already been packed both produce 409, so the client needs further information from the body.

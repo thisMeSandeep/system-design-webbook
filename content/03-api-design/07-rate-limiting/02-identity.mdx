@@ -1,0 +1,19 @@
+export const page = { id: "rate-limit-identity", title: "Identifying the client" };
+
+To apply a limit, the service must decide which requests belong to the same client. Each available identifier has limitations.
+
+| Counted by | Advantage | Limitation |
+|---|---|---|
+| IP address | Available before authentication | Many people may share one address, and an attacker can use many addresses |
+| User account | Accurate for authenticated requests | Not available before login |
+| API key | Identifies a program or company | All users of that program share the limit |
+
+An office or a mobile network may use one public IP address for thousands of people. A strict limit for each address would therefore block legitimate customers. In contrast, an attacker who controls many computers can remain below the limit on each one.
+
+For this reason, several limits are often combined. Pantry applies a generous limit for each IP address at the reverse proxy, and a more specific limit for each customer after authentication. Login attempts are counted both by account and by address.
+
+## Counting across several instances
+
+Pantry has four service instances. If each instance kept its own counter, a customer whose requests were distributed evenly between them could send four times the intended number. The counters are therefore usually kept in shared storage, such as Redis, which all instances can update.
+
+This adds a small delay to each request, and the service must define what happens when the shared counters are unavailable. For product pages, it is usually preferable to accept a temporary lack of limits. For login attempts, continuing without any limit may present an unacceptable risk.

@@ -1,0 +1,22 @@
+export const page = { id: "api-compatibility" };
+export const concept = { title: "Versioning and compatibility", depth: "D2" };
+
+An API must change as the application develops, but its clients cannot all be updated at the same time. A mobile application that was installed two years ago must continue to work after the service has been changed.
+
+A change is **backward compatible** if existing clients continue to work without modification. A change that requires clients to be updated is a **breaking change**.
+
+| Compatible | Breaking |
+|---|---|
+| Add an optional request field | Add a required request field |
+| Add a field to a response | Remove or rename a response field |
+| Add a new operation | Remove an operation or change its URI |
+| Accept a wider range of values | Reject values that were previously accepted |
+| | Change the type, unit or meaning of a field |
+
+The last breaking change is easily overlooked, because the structure of the response remains the same. If `total` previously excluded the delivery charge and now includes it, some clients will display incorrect amounts without reporting an error.
+
+## Requirements for clients
+
+Adding a field to a response is compatible only if clients ignore fields that they do not recognise. Some libraries reject them by default, so this expectation should be documented.
+
+Adding a new value to a field such as `state` also requires care, because a client that recognises only the existing values may fail. The documentation should state that new values may be added, and clients should define a default behaviour for them.
