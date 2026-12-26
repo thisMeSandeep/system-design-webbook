@@ -1,0 +1,17 @@
+export const page = { id: "low-traffic-alerts", title: "Low traffic and missing data" };
+
+Rates are unreliable if they are based on few events.
+
+<WorkedExample>
+At night, Pantry receives 20 orders per hour. If a single checkout fails, the error rate is 1 ÷ 20 = **5%**, which corresponds to a burn rate of 50.
+</WorkedExample>
+
+An engineer would be woken up because of one failure. The rule can therefore require a minimum number of failures, such as 5 within the period. As a consequence, a complete failure at night would be detected later. A **synthetic check** closes this gap. It places a test order every minute, which provides regular events independent of the customers. Test orders must be marked, so that they are neither delivered nor included in the sales.
+
+## When the measurements stop
+
+If the service stops completely, it no longer sends any metrics, and the error rate is not high but undefined. A rule that only compares it with a threshold does not trigger. Missing data therefore needs its own rule.
+
+The alerting system itself can also fail, and this produces the same silence as normal operation. One solution is an alert that is always active and is sent to an independent service every few minutes. This service notifies the team when the signal does not arrive.
+
+The number of orders is a further safeguard. If it falls to less than half of the usual value for this time, something is probably wrong, even if no error is recorded anywhere.

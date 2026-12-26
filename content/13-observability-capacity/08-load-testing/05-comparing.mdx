@@ -1,0 +1,24 @@
+export const page = { id: "comparing-measurements", title: "Before and after a change" };
+
+An optimisation should be confirmed with the same test before and after the change. Only one thing is changed at a time, since the effects of two changes cannot be separated afterwards. The data, the machines, the duration and the load must be identical.
+
+The possible benefit can be estimated in advance from a trace.
+
+<WorkedExample>
+A search takes 300 ms, of which the main query needs 240 ms and the rest 60 ms.
+
+If an index makes the query 10 times faster, the search takes 24 + 60 = **84 ms**, and is 3.6 times faster.
+
+If instead the remaining code is made 10 times faster, the search takes 240 + 6 = **246 ms**, and is only 1.2 times faster.
+</WorkedExample>
+
+Repeated runs of the same version also differ. If three runs give p95 values of 180, 195 and 210 ms, a new version with 190 ms has not been shown to be faster. Several runs of both versions are necessary to distinguish an improvement from normal variation.
+
+A short test with fixed limits can be performed automatically before each release. It does not determine the capacity, but detects a version that suddenly needs twice as many queries.
+
+<CommonMistakes>
+- Using a closed model and concluding that the system does not become overloaded.
+- Testing with an almost empty database or a single product.
+- Reporting the maximum throughput without the latency.
+- Optimising a component that is not the bottleneck.
+</CommonMistakes>

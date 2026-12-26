@@ -1,0 +1,18 @@
+export const page = { id: "sli-slo-sla" };
+export const concept = { title: "SLI, SLO and SLA", depth: "D2" };
+
+Section 1.3 defined targets for Pantry, such as an availability of 99.9%. To verify whether they are met, the team needs an exact measurement and a period. Three similar terms are used for this purpose.
+
+| Term | Meaning | Example |
+|---|---|---|
+| **SLI**, service level indicator | What is measured | Share of checkouts without a server error |
+| **SLO**, service level objective | The internal target for it | 99.9% over 30 days |
+| **SLA**, service level agreement | The commitment to customers, with consequences | 99.5% per month, otherwise a refund |
+
+The SLI is a measurement, the SLO is a decision about it, and the SLA is a contract. Pantry's customers have no such contract, whereas its payment provider and its cloud provider offer SLAs to Pantry.
+
+<Figure name="slo-levels">The SLO is stricter than the SLA, so that the team can react before the contract is violated.</Figure>
+
+An SLA should be less strict than the SLO. If both were 99.9%, the team would learn about a problem only when compensation is already due.
+
+The compensation of an SLA is usually limited to a part of the fee. If the payment provider is unavailable for three hours, the credit may amount to a few hundred euros, although Pantry has lost the orders of an entire evening. An SLA is therefore not a substitute for the measures described in Chapter 8.

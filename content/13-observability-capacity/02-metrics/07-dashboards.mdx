@@ -1,0 +1,27 @@
+export const page = { id: "metric-dashboards", title: "Presenting the metrics" };
+
+A **dashboard** displays several metrics together. During an incident, its purpose is to show quickly whether customers are affected and where the investigation should start. A page with 60 charts does not achieve this.
+
+A suitable structure follows the path of a request:
+
+1. rate, errors and latency at the load balancer, for each important flow,
+2. the same values for the service, and for its calls to each dependency,
+3. the saturation of the instances, the connection pools, the database and the queues.
+
+The times of deployments should be displayed as vertical lines, because many problems begin directly after a change.
+
+The average over all instances should be supplemented by the highest individual value, since one faulty instance out of 31 hardly changes the average.
+
+<KeyIdea>
+Measure the rate, errors, latency and saturation for each important flow. Metrics show that a problem exists and where to look, whereas logs and traces explain an individual case.
+</KeyIdea>
+
+<CommonMistakes>
+- Observing only the total error rate, which conceals a failure of checkout.
+- Using customer or order numbers as labels.
+- Collecting processor values, but not the results that customers receive.
+</CommonMistakes>
+
+<Interview>
+Name the two or three metrics that show whether your design meets its targets, and state where each is measured.
+</Interview>

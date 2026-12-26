@@ -1,0 +1,28 @@
+export const page = { id: "trace-context", title: "Connecting the spans" };
+
+Each component records its own spans and sends them to a central system. This system can assemble them only if all of them contain the same trace ID. The ID must therefore be passed on with every call. The standard **W3C Trace Context** defines an HTTP header for this purpose:
+
+```text
+traceparent: 00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01
+```
+
+The parts are the version, the ID of the trace, the ID of the calling span, and flags that state, for example, whether the trace is recorded.
+
+**OpenTelemetry** is a widely used set of libraries and conventions for creating traces, metrics and logs. It can automatically create spans for incoming requests, outgoing HTTP calls and queries of common database libraries. The application adds spans for its own important steps:
+
+```js
+await tracer.startActiveSpan("reserve-stock", async (span) => {
+  try {
+    span.setAttribute("order.items", order.items.length);
+    return await reserveStock(order);
+  } catch (error) {
+    span.recordException(error);
+    span.setStatus({ code: SpanStatusCode.ERROR });
+    throw error;
+  } finally {
+    span.end();
+  }
+});
+```
+
+For a queue, the header is stored in the message. The worker may process the job several minutes later, so its work is often recorded as a separate trace with a **link** to the original one. The trace of the checkout then does not appear to last for minutes.

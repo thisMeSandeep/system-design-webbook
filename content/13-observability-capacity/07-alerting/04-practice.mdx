@@ -1,0 +1,25 @@
+export const page = { id: "useful-alerts", title: "Keeping alerts useful" };
+
+If most alerts require no action, engineers begin to ignore them, including the important ones. This effect is called **alert fatigue**, and is itself a risk for the availability.
+
+An alert should contain what the recipient needs at three o'clock in the morning:
+
+```text
+Checkout: 20% of requests fail (objective: 0.1%)
+Since:     18:04, all zones
+Changes:   configuration of payment client, 18:02
+Dashboard: <link>    Instructions: <link>
+```
+
+The instructions, often called a **runbook**, describe how to confirm the problem, which measures reduce its effect, and whom to contact. If the reaction is always the same, such as restarting a process, it should be automated.
+
+Related alerts should be combined. If the database fails, a single message about the failure is more useful than 40 messages from all the components that depend on it.
+
+Every alert should be reviewed after it has occurred. If nobody had to act, the rule should be changed, converted to a normal task or deleted.
+
+<CommonMistakes>
+- Sending an urgent alert for every unusual processor or memory value.
+- Reporting an error rate at night that is based on one request.
+- Having no alert for the case that measurements are missing.
+- Sending alerts to a channel for which nobody is responsible.
+</CommonMistakes>

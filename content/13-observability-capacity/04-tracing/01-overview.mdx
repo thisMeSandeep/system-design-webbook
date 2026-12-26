@@ -1,0 +1,12 @@
+export const page = { id: "distributed-tracing" };
+export const concept = { title: "Distributed tracing", depth: "D2" };
+
+The metrics may show that checkout is slow, but not which of its steps is responsible. A **trace** records the path of one request through the system together with the duration of each step.
+
+A trace consists of **spans**. A span represents one operation, such as a database query or a call to another service, with a start time and a duration. Each span except the first also refers to its parent, which is the operation that started it.
+
+<Figure name="trace-checkout">The trace of a normal checkout. The charge accounts for 400 of the 425 ms.</Figure>
+
+The figure shows at once that the database would be the wrong place to optimise checkout. Even if all its transactions took no time, the customer would save only 25 ms.
+
+A trace differs from logs with a common request ID in that it contains the structure. It records which operation caused which other one, and whether two operations ran at the same time or one after the other. The two can be combined by including the ID of the trace in every log record.

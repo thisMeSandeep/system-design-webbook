@@ -1,0 +1,18 @@
+export const page = { id: "incidents-postmortems" };
+export const concept = { title: "Incidents and postmortems", depth: "D1" };
+
+An **incident** is an unplanned event that affects the customers or threatens to do so, and requires an immediate reaction.
+
+The following example continues the calculation from Section 13.6. At 18:02, a changed setting reduces the limit for the complete charge from 3 seconds to 0.6 seconds on all instances. About 20% of the checkouts then fail.
+
+<Figure name="incident-timeline">The incident lasts 25 minutes, of which 5 pass before it is detected.</Figure>
+
+The duration consists of several parts, and each can be shortened by different means.
+
+| Part | Shortened by |
+|---|---|
+| Until the detection | Alerts on symptoms, comparison during the rollout |
+| Until the cause or a remedy is found | Dashboards, traces, a record of all changes |
+| Until the effect ends | A fast return to the previous version, prepared switches |
+
+The first priority is to reduce the effect, not to understand the cause. If the failures began shortly after a change, the change should be reversed immediately. The complete explanation can be found afterwards, when customers are no longer affected. Logs and measurements should be preserved for this purpose before instances are deleted.

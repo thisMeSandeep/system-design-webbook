@@ -1,0 +1,20 @@
+export const page = { id: "error-budgets" };
+export const concept = { title: "Error budgets", depth: "D1" };
+
+An objective of 99.9% also states that 0.1% of the requests may fail. This permitted amount is called the **error budget**.
+
+`error budget = (1 − SLO) × valid events in the period`
+
+<WorkedExample>
+Pantry processes 100,000 orders per day, or 3 million in 30 days. With an SLO of 99.9%:
+
+0.001 × 3,000,000 = **3,000 failed checkouts** are permitted.
+
+During a peak with 6 orders per second, 20% of the checkouts fail for 25 minutes:
+
+6 × 60 × 25 × 0.2 = **1,800 failures**, or 60% of the budget.
+</WorkedExample>
+
+<Figure name="error-budget">The remaining budget over 30 days. The incident on day 12 uses 60% of it within 25 minutes.</Figure>
+
+The budget makes the consequences of different failures comparable. A small defect that causes 0.05% of the checkouts to fail uses 50 per day, or 1,500 in 30 days. This is almost as much as the incident, although nobody would be woken up for it.

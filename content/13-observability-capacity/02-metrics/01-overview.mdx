@@ -1,0 +1,19 @@
+export const page = { id: "metrics" };
+export const concept = { title: "Metrics", depth: "D3" };
+
+A **metric** is a number that is measured repeatedly over time, such as the number of requests per second. While a log describes an individual event, a metric summarises many events. It cannot explain why order 8812 failed, but it shows within seconds that 5% of all orders are failing.
+
+Because the individual events are discarded, metrics are inexpensive. The number of stored values depends on what is measured and not on the traffic. A counter requires the same space for ten requests as for ten million.
+
+Four measurements describe the condition of most services. They are often called the **golden signals**.
+
+| Signal | Question | Example in Pantry |
+|---|---|---|
+| Request rate | How much work arrives? | 4,340 requests per second |
+| Error rate | Which share fails? | 0.05% of the responses are 5xx |
+| Latency | How long does it take? | p95 of product pages is 140 ms |
+| Saturation | How close is a limit? | 7 of 10 database connections in use |
+
+The first three describe what the customers experience. **Saturation** concerns the resources, and can indicate a future problem while the first three still appear normal.
+
+The signals must be interpreted together. A falling latency seems positive, but may result from many requests that fail immediately. A falling request rate can mean that customers can no longer reach the store.

@@ -1,0 +1,22 @@
+export const page = { id: "red-use-pantry", title: "Applying the checklists" };
+
+The following table applies the two checklists to the most important parts of Pantry.
+
+| Component | Checklist | Measurements |
+|---|---|---|
+| Load balancer | RED | Requests, 5xx responses and duration for each route |
+| Calls to the payment provider | RED | Calls, timeouts and duration |
+| Service instance | USE | Processor use, waiting processes, restarts |
+| Connection pool | USE | Connections in use, waiting requests, connection errors |
+| Primary database | Both | Queries and their duration, disk use, lock waits, failed statements |
+| Email queue | USE | Busy workers, age of the oldest message, messages in the dead-letter queue |
+
+The payment provider is measured from Pantry's side. Its own status page may report normal operation while the connection between the two systems is interrupted.
+
+The checklists do not replace knowledge of the application. They do not mention the replication delay, the hit ratio of the cache or the number of orders, although each of these is important for Pantry. They ensure that the general measurements are complete, and the specific ones are then added.
+
+<CommonMistakes>
+- Applying USE only to the hardware, and omitting connection pools and worker groups.
+- Regarding a high utilisation as a problem although no work is waiting.
+- Measuring the service, but not its calls to external providers.
+</CommonMistakes>

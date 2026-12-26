@@ -1,0 +1,23 @@
+export const page = { id: "performing-load-tests", title: "Performing the test" };
+
+The load is increased in steps, and each step continues until the values are stable. The first minutes are not included, because the caches are empty and the connections are not yet open. The following results are an example for one instance with 2 cores.
+
+| Offered per second | Completed per second | p95 | Errors | Processor |
+|---|---|---|---|---|
+| 100 | 100 | 60 ms | 0% | 45% |
+| 150 | 150 | 80 ms | 0% | 68% |
+| 200 | 200 | 185 ms | 0% | 91% |
+| 220 | 206 | 1,900 ms | 4% | 99% |
+
+At 200 requests per second, the target of 200 ms is still met. At 220, the instance can no longer process all requests, and the latency increases by a factor of ten. The assumption from Chapter 1 is confirmed for this example. Pantry's utilisation of 70% corresponds to 140 requests per second, at which the latency is still low.
+
+Different questions require different tests.
+
+| Test | Load | Question |
+|---|---|---|
+| Load test | Expected peak | Are the targets met? |
+| Stress test | Beyond the limit | How does the system fail, and does it recover? |
+| Soak test | Normal, for many hours | Does the memory use or the latency grow? |
+| Spike test | Sudden increase | Is the reserve sufficient until new instances start? |
+
+A test in the production environment gives the most reliable results, but can affect customers. It should take place at a quiet time, with a defined limit at which it is stopped.

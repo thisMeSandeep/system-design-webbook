@@ -1,0 +1,15 @@
+export const page = { id: "incident-response", title: "Coordinating the response" };
+
+When several people work on an incident without coordination, two of them may make contradictory changes, and nobody informs the customers. The tasks are therefore divided.
+
+- One person **coordinates**, decides on the next steps and keeps an overview. This person does not search for the defect.
+- One or more people **investigate** and make the changes, each of which is announced beforehand.
+- One person **communicates** with support, management and customers.
+
+In a small team, one person may perform several of these tasks, but it should be clear who coordinates.
+
+The severity determines how many people are involved. The definition should refer to the effect on customers, such as "checkout fails for more than 5%", so that the classification needs no discussion during the incident.
+
+Updates should be sent at regular intervals, even if there is no progress. A useful message states what customers experience, what they can do, and when the next message follows: "About one in five payments currently fails. Your basket is preserved. We will provide an update at 18:45."
+
+The end of the technical fault is not always the end of the incident. The interrupted charges in the example have an unknown result. Some cards may have been charged although the order appears to have failed. The team must compare these orders with the provider, as described in Section 8.5, and then complete or refund them.

@@ -1,0 +1,22 @@
+export const page = { id: "realistic-load", title: "Creating a realistic load" };
+
+The result of a test depends strongly on how the requests are created. Many tools simulate a fixed number of users, each of whom waits for a response before sending the next request. This is called a **closed model**.
+
+<WorkedExample>
+50 simulated users send requests without a pause.
+
+At 0.1 seconds per response, they create 50 ÷ 0.1 = **500 requests per second**.
+
+If the system slows down to 1 second, they create only 50 ÷ 1 = **50 requests per second**.
+</WorkedExample>
+
+The test reduces its own load exactly when the system has a problem. Real customers behave differently. Thousands of them arrive independently, and new ones continue to arrive when the store is slow. With an **open model**, the tool starts requests at a fixed rate, regardless of the responses. This is the appropriate choice for a public website.
+
+The content must be realistic as well.
+
+- **Distribution of the products.** If all requests concern the same product, the cache answers them. If they are distributed evenly, the hit ratio is lower than in practice.
+- **Size of the database.** A query is fast with 1,000 orders, whatever its plan.
+- **Mix of operations.** Searches and checkouts require more work than product pages.
+- **External providers.** The payment provider must be replaced by a simulation with a realistic delay, unless it has agreed to the test.
+
+The tool itself can also be the bottleneck. Its processor use and its number of connections should be observed during the test.

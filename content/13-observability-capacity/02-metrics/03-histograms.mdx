@@ -1,0 +1,19 @@
+export const page = { id: "latency-histograms", title: "Measuring latency with a histogram" };
+
+Section 1.3 explained that percentiles from different servers cannot be averaged. Histograms solve this problem, because the counts of all instances can be added before the percentile is calculated.
+
+<Figure name="latency-histogram">The number of requests in each range. The dashed line marks the target of 200 ms.</Figure>
+
+<WorkedExample>
+Of 10,000 requests, 9,000 were completed within 100 ms and 9,600 within 200 ms.
+
+The p95 is the duration of the 9,500th request, which lies between 100 and 200 ms. If the 600 requests in this range are distributed evenly:
+
+100 + (500 ÷ 600) × 100 ≈ **183 ms**
+
+The share within the target of 200 ms is 9,600 ÷ 10,000 = **96%**.
+</WorkedExample>
+
+The percentile is an estimate, because the exact durations within a range are unknown. The share within 200 ms is exact, since 200 ms is one of the limits. The limits should therefore include the values of the targets.
+
+If all ranges were wide, for example from 0 to 1 second and from 1 to 10 seconds, the result would be almost useless. If the slowest range is exceeded frequently, the high percentiles cannot be determined either. The ranges should cover the expected values as well as those during a failure.

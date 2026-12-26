@@ -1,0 +1,26 @@
+export const page = { id: "structured-logs" };
+export const concept = { title: "Structured logs and correlation IDs", depth: "D3" };
+
+A **log** is a sequence of records, each of which describes an event at a particular time. When a customer reports that an order failed at 11:12, the logs are usually the only place where the details of this individual request can be found.
+
+Many programs write their logs as sentences:
+
+```text
+11:12:07 Payment for order 8812 failed after 3004 ms (timeout)
+```
+
+A person can read this line easily, but a program must extract the order number and the duration from the text. If a developer changes the wording, every search that relied on it stops working. A **structured log** records the same event as named fields:
+
+```json
+{
+  "time": "2026-12-26T11:12:07.318Z",
+  "level": "error",
+  "event": "payment.failed",
+  "requestId": "req-7f3a",
+  "orderId": 8812,
+  "reason": "timeout",
+  "durationMs": 3004
+}
+```
+
+The log system can now answer questions such as "how many payments failed because of a timeout in the past hour?" without interpreting sentences. The names of the fields should be the same in all components. If one service writes `orderId` and another `order_id`, a search for one of them returns only part of the events.

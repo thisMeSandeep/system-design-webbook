@@ -1,0 +1,9 @@
+export const page = { id: "observability-capacity" };
+export const chapter = {
+  title: "Observability and capacity",
+  question: "How do we know whether the system works, and how much it can support?",
+};
+
+The previous chapters described how Pantry should behave, for example that 95% of the product pages are answered within 200 ms and that a slow payment provider does not affect browsing. Whether the running system actually behaves in this way can only be determined by measuring it.
+
+**Observability** is the degree to which the internal condition of a system can be understood from the data that it produces. This chapter describes the three main types of this data, which are logs, metrics and traces. It then explains how measurements are compared with targets, when they should notify an engineer, how the capacity of a system is tested, and how a team responds to a failure.

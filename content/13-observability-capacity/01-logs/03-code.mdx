@@ -1,0 +1,29 @@
+export const page = { id: "logging-context", title: "Adding the ID automatically" };
+
+If every function had to receive the request ID as a parameter in order to log it, some records would inevitably lack it. Most languages can attach a context to the current operation instead. In Node.js, this is provided by `AsyncLocalStorage`:
+
+```js
+const context = new AsyncLocalStorage();
+
+app.use((req, res, next) => {
+  const requestId = req.get("X-Request-Id") ?? randomUUID();
+  res.set("X-Request-Id", requestId);
+  context.run({ requestId }, next);
+});
+
+function log(level, event, fields = {}) {
+  console.log(JSON.stringify({
+    ...fields,
+    ...context.getStore(),
+    time: new Date().toISOString(),
+    level,
+    event,
+  }));
+}
+```
+
+The code assumes that the gateway has removed any ID sent by the client. The business logic can then call `log("error", "payment.failed", { orderId })`, and the ID is added.
+
+The shared functions for outgoing HTTP calls and for queue messages read the ID from the same context and add it to the call. A worker reads the ID from the message and starts a new context before it processes the job.
+
+The service writes its records to the standard output, and a separate process on the machine sends them to the log system.

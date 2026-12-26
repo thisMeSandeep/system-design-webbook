@@ -1,0 +1,23 @@
+export const page = { id: "metric-labels", title: "Labels and their cost" };
+
+A **label** divides a metric into several series. With the label `route`, the error rate of checkout can be observed separately from that of the product pages. This is essential, because checkout accounts for only 6 of 4,340 requests per second. If every checkout failed, the total error rate would be only 0.14%.
+
+Each combination of label values creates a separate series, which the metric system must keep in memory. The number of combinations is called the **cardinality**.
+
+<WorkedExample>
+A histogram with 10 counts is recorded for 40 routes on 31 instances:
+
+10 × 40 × 31 = **12,400 series**
+
+With the ID of 200,000 customers as an additional label, up to 12,400 × 200,000 ≈ **2.5 billion series** could arise.
+</WorkedExample>
+
+Labels must therefore have a small, limited number of values. The route is recorded as `/orders/:id` and not as `/orders/8812`. Customer numbers, order numbers and complete error messages belong in the logs.
+
+| Suitable label | Unsuitable label |
+|---|---|
+| Route, method, status code | Complete URL |
+| Name of the dependency | Text of the error |
+| Version of the software | Request ID, customer ID |
+
+Addresses that do not match any route should share one value, such as `unknown`. Otherwise, a program that requests random addresses could create an unlimited number of series.

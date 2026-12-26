@@ -1,0 +1,16 @@
+export const page = { id: "load-testing" };
+export const concept = { title: "Load testing and finding bottlenecks", depth: "D2" };
+
+Since Chapter 1, the calculations have assumed that one instance processes 200 requests per second. A **load test** replaces such assumptions with measurements. It sends artificial requests to the system and records three values at each level of load.
+
+- **Throughput:** the number of requests completed per second,
+- **Latency:** the distribution of the response times,
+- **Errors:** the share of failed requests.
+
+None of them is meaningful alone. A system can achieve a high throughput with unacceptable response times, or short response times because most requests are rejected.
+
+<Figure name="load-curve">The latency remains almost constant at first, and increases steeply near the capacity.</Figure>
+
+The curve has a similar shape for most systems. As long as resources are free, additional requests are processed at the same speed. As the limit approaches, requests wait for each other. Beyond it, the throughput no longer increases, and the additional requests only extend the queue.
+
+The usable capacity is the highest load at which the targets are still met. It is lower than the maximum throughput. A system that is planned for its maximum has no reserve for a failed instance or a sudden increase.

@@ -1,0 +1,16 @@
+export const page = { id: "using-slos", title: "Using the objectives" };
+
+SLOs are useful only if they influence decisions. When an objective is missed, the team should have agreed in advance what follows, such as giving priority to a particular reliability problem. If nothing happens, either the objective is not important or the agreement is missing.
+
+Meeting an objective is also informative. If checkout has remained far above its target for a year, the team may be able to release more frequently or reduce expensive reserves.
+
+The number of objectives should be small. Two or three for each important flow can be observed and discussed, whereas fifty cannot. They must be determined together with the people responsible for the product, because they express how much reliability the business needs.
+
+The objective applies to an average of all customers. An SLI of 99.9% can mean that every customer rarely has a failure, or that a small group can never pay. A separate evaluation, for example by payment method or application version, can reveal such a group.
+
+<CommonMistakes>
+- Defining an SLO for the processor use, which customers do not notice.
+- Counting invalid requests or declined cards as failures of the system.
+- Setting 99.99% without calculating whether the dependencies permit it.
+- Promising customers the same value that is used internally.
+</CommonMistakes>

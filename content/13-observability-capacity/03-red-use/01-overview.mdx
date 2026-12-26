@@ -1,0 +1,20 @@
+export const page = { id: "red-and-use" };
+export const concept = { title: "RED and USE", depth: "D1" };
+
+A system offers thousands of possible metrics, and it is easy to omit an important one. Two short checklists help to select them systematically.
+
+**RED** applies to services, meaning everything that answers requests:
+
+- **Rate:** the number of requests per second,
+- **Errors:** the number or share of failed requests,
+- **Duration:** the distribution of the response times.
+
+**USE** applies to resources, meaning everything that has a limited capacity:
+
+- **Utilisation:** the share of the resource that is in use,
+- **Saturation:** the amount of work that is waiting for it,
+- **Errors:** the number of failures of the resource itself.
+
+<Figure name="red-use">RED describes the requests that pass through a component. USE describes the resources on which the component depends.</Figure>
+
+The two methods answer different questions. RED shows whether the customers are affected, and USE helps to find the reason. An investigation therefore usually begins with RED at the entrance of the system, follows the slow or failing calls to one component, and then applies USE to the resources of that component.

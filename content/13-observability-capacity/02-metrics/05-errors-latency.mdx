@@ -1,0 +1,16 @@
+export const page = { id: "measuring-errors", title: "Defining errors and durations" };
+
+The error rate depends on what is counted as an error. Responses with a 5xx status are failures of the system. Responses with 4xx usually result from the request, such as a page that does not exist, and are recorded separately. They should not be ignored, since a sudden increase of 401 or 400 responses after a release often indicates a defect.
+
+The rate is the quotient of two counters over the same period. In the query language of Prometheus, it can be written as follows:
+
+```text
+  sum(rate(http_requests_total{status=~"5.."}[5m]))
+/ sum(rate(http_requests_total[5m]))
+```
+
+Some failures return a successful status. A page that displays "no products found" because the search is unavailable returns 200, although the customer has not received the expected result. Fallback responses should therefore have their own counter, as Section 8.9 recommended.
+
+The durations of successful and failed requests should be separated as well. If the database refuses connections, requests may fail within 2 ms and reduce the average, although the store is not usable.
+
+The place of the measurement also matters. The service begins to measure when it starts to process a request. Requests that wait in front of a fully occupied instance, or that never reach one, are missing. The load balancer observes these cases, and its measurements correspond more closely to the experience of the customer.

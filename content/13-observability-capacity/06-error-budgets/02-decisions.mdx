@@ -1,0 +1,22 @@
+export const page = { id: "budget-decisions", title: "Using the budget in decisions" };
+
+Every release carries a risk of failure, but a store that is never changed does not improve. Discussions about the speed of development and the reliability can therefore become a matter of opinion. The error budget replaces them with a rule that both sides have agreed on in advance.
+
+| Remaining budget | Possible policy |
+|---|---|
+| More than 50% | Normal releases and planned experiments |
+| 10% to 50% | Smaller steps, and a longer observation of each canary |
+| Less than 10% | Only low-risk changes, and priority for reliability |
+| None | Only corrections, until the budget has recovered |
+
+In the example, 1,800 of the 3,000 failures were used by one incident. If the ordinary failures use another 600, 20% remains. The team should postpone a risky change of the payment process, but can continue to correct the text of a page.
+
+The budget may be used deliberately. A planned interruption, a test of the failover or a faster rollout consumes some of it in exchange for a benefit. An unused budget has no value in itself.
+
+If an external provider caused the failures, the budget is still reduced, because the customers were affected. The appropriate reaction is then not to stop the releases, but to improve the handling of this dependency.
+
+<CommonMistakes>
+- Calculating the budget without agreeing on any consequences.
+- Excluding incidents that were caused by a provider.
+- Using the budget to judge individual developers, which discourages them from reporting failures.
+</CommonMistakes>

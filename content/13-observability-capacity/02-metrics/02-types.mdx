@@ -1,0 +1,25 @@
+export const page = { id: "metric-types", title: "Counters, gauges and histograms" };
+
+Most metric systems provide three basic types.
+
+- A **counter** only increases, such as the total number of requests since the instance started. The rate is calculated from the difference between two readings.
+- A **gauge** can rise and fall, such as the number of connections in use.
+- A **histogram** counts how many measurements fall into each of several ranges, such as response times.
+
+```js
+const requests = new Counter({
+  name: "http_requests_total",
+  help: "Completed requests",
+  labelNames: ["route", "status"],
+});
+const duration = new Histogram({
+  name: "http_request_duration_seconds",
+  help: "Time to complete a request",
+  labelNames: ["route"],
+  buckets: [0.05, 0.1, 0.2, 0.5, 1, 2, 5],
+});
+```
+
+A counter is preferable to a gauge that contains the current rate. The metric system reads the values only at intervals, for example every 15 seconds. A gauge shows only the condition at that moment, so a short peak between two readings remains invisible. A counter includes all events, even if one reading is missed.
+
+When an instance restarts, its counters begin at zero again. The functions for calculating a rate recognise this decrease as a restart. The raw values of a counter should therefore not be subtracted manually.

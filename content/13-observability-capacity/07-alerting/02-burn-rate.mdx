@@ -1,0 +1,18 @@
+export const page = { id: "burn-rate-alerts", title: "Choosing the threshold" };
+
+A threshold such as "more than 1% errors for one minute" is difficult to justify. The error budget provides a basis. The **burn rate** states how much faster the budget is being used than the objective permits.
+
+`burn rate = current error rate ÷ permitted error rate`
+
+At a burn rate of 1, the budget is used up exactly at the end of the period. At 14.4, a period of 30 days is reduced to about 2 days.
+
+<WorkedExample>
+The SLO for checkout is 99.9%, so the permitted error rate is 0.1%.
+
+- 1.44% failures correspond to a burn rate of **14.4**. In one hour, 14.4 ÷ 720 = **2%** of the budget is used, since 30 days have 720 hours.
+- 0.3% failures correspond to a burn rate of **3**. In one day, 3 ÷ 30 = **10%** of the budget is used.
+</WorkedExample>
+
+The first case should notify an engineer immediately, whereas the second can be handled during working hours. Using both rules covers sudden failures as well as slow losses.
+
+The period of the measurement is a compromise. A short one reacts quickly, but also to brief disturbances. A long one is reliable, but continues to report the problem after it has been solved. A common solution requires that both a long period, such as one hour, and a short one, such as 5 minutes, exceed the threshold. The long period confirms that the problem is significant, and the short one that it still exists.

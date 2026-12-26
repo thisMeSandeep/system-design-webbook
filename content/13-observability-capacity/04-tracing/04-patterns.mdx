@@ -1,0 +1,17 @@
+export const page = { id: "trace-patterns", title: "Common patterns in traces" };
+
+Several patterns can be recognised in traces.
+
+| Pattern | Probable cause |
+|---|---|
+| Many short, similar spans in sequence | A query for each element, as in Section 2.2 |
+| One long span without children | Missing measurements, or computation in the service |
+| Independent calls one after the other | They could be executed at the same time |
+| Two or three equal spans, the first ones failed | Retries |
+| A gap before a span in another service | Network, or waiting in front of an occupied instance |
+
+The clocks of two machines can differ by several milliseconds. A child span may therefore appear to start before its parent. Durations within one machine are reliable, whereas small differences between machines should not be overinterpreted.
+
+The place of the unexplained time is also informative. If the service reports 50 ms, but the span of the caller lasts 400 ms, the remaining 350 ms were spent on the network, in a queue in front of the service, or in establishing a connection.
+
+A single trace may be an exception. Before a conclusion is drawn, several slow traces should be compared with several normal ones for the same operation. A step that takes long in both groups does not explain the difference between them.

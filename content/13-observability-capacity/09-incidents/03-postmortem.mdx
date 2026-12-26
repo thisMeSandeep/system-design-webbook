@@ -1,0 +1,23 @@
+export const page = { id: "postmortems", title: "Learning from an incident" };
+
+A **postmortem** is a written analysis after the incident. It describes the effect, the sequence of events, the causes and the measures that follow.
+
+It should be **blameless**. An engineer changed the setting, but the more useful question is why the system allowed one incorrect value to reach all instances at once. If people expect to be punished, they conceal details that the team needs. The analysis therefore assumes that everyone acted reasonably on the basis of what they knew.
+
+Serious incidents rarely have a single cause:
+
+| Finding | Measure |
+|---|---|
+| The setting was applied to all instances at once | Introduce settings gradually, like code |
+| No check rejected a limit below the p99 of 1.2 seconds | Validate limits against measured values |
+| The review did not show which calls were affected | Name the setting after the payment call |
+| Resetting the value took 8 minutes | Provide a faster way to restore a setting |
+
+A measure such as "be more careful" has no lasting effect. Each one should change the system or the process, and needs a responsible person and a date. A few that are completed are better than twenty that remain in a list.
+
+<CommonMistakes>
+- Searching for the complete cause while customers are still affected.
+- Naming a person as the cause.
+- Ending the analysis at the first cause that is found.
+- Writing measures without a responsible person or a date.
+</CommonMistakes>

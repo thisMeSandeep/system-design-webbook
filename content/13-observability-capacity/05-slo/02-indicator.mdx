@@ -1,0 +1,19 @@
+export const page = { id: "choosing-an-sli", title: "Choosing the indicator" };
+
+A common form of an SLI is the share of good events among all valid events:
+
+`SLI = good events ÷ valid events`
+
+For each important flow, the team must define what is valid and what is good.
+
+| Flow | Valid events | Good events |
+|---|---|---|
+| Browse products | Requests for product pages, without 4xx | Not 5xx, and within 200 ms |
+| Place an order | Checkout requests with valid content | A definite result within 3 seconds |
+| Emails | Paid orders | Email sent within 5 minutes |
+
+A payment that is declined by the bank is a definite result, and therefore good. The store has worked correctly, even though the customer cannot buy the product. If declined cards were counted as failures, the indicator would depend on the customers' bank accounts.
+
+The form as a share has several advantages. It includes slow responses, gives more weight to busy periods, and can be applied to requests as well as to background jobs. A measurement in minutes of downtime must first define when the system counts as unavailable, which is difficult if only 20% of the requests fail.
+
+The indicator should be measured as close to the customer as is practical, for example at the load balancer. Failures between the customer and the load balancer are still missing. They can be detected by an external service that performs a test request every minute from several places.

@@ -1,0 +1,20 @@
+export const page = { id: "measuring-saturation", title: "Saturation and business metrics" };
+
+**Saturation** shows how much of a limited resource is in use, and whether work is already waiting for it. For Pantry, the following values are important.
+
+| Resource | In use | Waiting |
+|---|---|---|
+| Processor | Share of time in use | Runnable processes without a core |
+| Database connections | 7 of 10 | Requests waiting for a connection |
+| Workers | 2 of 3 busy | Age of the oldest message |
+| Disk | Occupied space | Time until an operation starts |
+
+The work that is waiting is often more informative. A pool in which all ten connections are busy may be used efficiently. If 40 requests are waiting for a connection as well, the pool has become the bottleneck.
+
+For resources that fill slowly, the trend is important. A disk that is 70% full is not a problem in itself. If it grows by 2% per day, the remaining 30% are used in 15 days.
+
+## Business metrics
+
+Technical measurements do not detect every failure. If the button for placing an order disappears, all requests succeed and the latency is normal. The number of paid orders per minute decreases regardless of the cause. It should be compared with the same time in previous weeks, because it varies during the day.
+
+Two values that ought to agree are also useful, such as the number of paid orders and the number of confirmation emails sent.

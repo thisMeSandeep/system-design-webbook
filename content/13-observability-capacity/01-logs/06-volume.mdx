@@ -1,0 +1,23 @@
+export const page = { id: "log-volume", title: "Volume and retention" };
+
+Logs can require more storage than the data of the application itself, so their volume should be estimated in advance.
+
+<WorkedExample>
+Pantry processes about 75 million requests per day. Each produces 3 records of 500 bytes.
+
+75,000,000 × 3 × 500 bytes = **112.5 GB per day**
+
+With a retention of 30 days, this is about **3.4 TB**, before compression, indexes and copies.
+</WorkedExample>
+
+The cost can be reduced in several ways.
+
+- **Reduce the records.** One summary for each request instead of three records divides the volume by about three.
+- **Sample successful requests.** If only 10% of the fast, successful requests are recorded, all errors and slow requests can still be kept.
+- **Separate the retention periods.** Records are searchable for a week and are then moved to less expensive object storage.
+
+Sampling should be decided for each request and not for each record. If every record were selected at random, an investigation would find only fragments of a request. A calculation based on the request ID ensures that all components make the same decision.
+
+Sampled records can no longer be counted directly. If 10% are kept, each represents ten requests, so the rate must be stored with the record. For exact numbers, metrics are more suitable, as the next section explains.
+
+A sudden defect can also multiply the volume, for example when every request writes a long stack trace. A limit for each instance prevents this from filling the disk or exhausting the budget.

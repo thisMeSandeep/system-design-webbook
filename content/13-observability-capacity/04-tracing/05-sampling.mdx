@@ -1,0 +1,24 @@
+export const page = { id: "trace-sampling", title: "Sampling" };
+
+Recording every trace is often too expensive, because each request creates many spans.
+
+<WorkedExample>
+75 million requests per day with 8 spans of 500 bytes each:
+
+75,000,000 × 8 × 500 bytes = **300 GB per day**
+
+If 1% of the traces are kept, 3 GB per day remain, from about 750,000 requests.
+</WorkedExample>
+
+With **head sampling**, the decision is made at the beginning of the request and passed on in the header. This is simple and ensures that a trace is either complete or absent. However, the result of the request is still unknown. If one request in 10,000 fails, 1% of the traces include only 1% of these failures.
+
+With **tail sampling**, the spans are first collected and the decision is made after the request has ended. All failed and slow requests can be kept, together with a small share of the normal ones. The collecting system must keep the spans of all current requests in memory, and all spans of a trace must arrive at the same collector.
+
+Pantry can begin with head sampling and a higher share for checkout. At 100,000 orders per day, all of its traces can be kept.
+
+<CommonMistakes>
+- Losing the trace at the queue, because the header is not stored in the message.
+- Omitting a span for the time spent waiting for a connection.
+- Deriving error rates from sampled traces instead of metrics.
+- Adding personal data to the attributes of a span.
+</CommonMistakes>

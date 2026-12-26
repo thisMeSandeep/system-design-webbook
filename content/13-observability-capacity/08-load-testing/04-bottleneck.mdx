@@ -1,0 +1,15 @@
+export const page = { id: "locating-bottlenecks", title: "Locating the bottleneck" };
+
+The test of one instance does not show the limit of the whole system. The next step is to increase the number of instances and to observe whether the throughput grows accordingly. The following values are again an example.
+
+| Instances | Expected per second | Measured per second | Service processors | Database processors |
+|---|---|---|---|---|
+| 10 | 2,000 | 2,000 | 91% | 41% |
+| 20 | 4,000 | 3,950 | 90% | 80% |
+| 31 | 6,200 | 4,700 | 69% | 97% |
+
+Between 20 and 31 instances, the throughput increases by only 19%, although 55% more instances are available. The processors of the service are no longer fully used, whereas those of the database are. The bottleneck has moved from the service to the database, and further instances would have no effect.
+
+The location can be found with the USE checklist. For each resource, the team examines whether it is fully used and whether work is waiting for it. If no resource is fully used and the latency is still high, the requests are probably waiting for something that is not measured, such as a lock, a connection or a limit of an external provider. A trace of a slow request usually shows where.
+
+There is always one bottleneck. When it has been removed, a different component becomes the limit. The work ends when the required load is supported with a sufficient reserve.

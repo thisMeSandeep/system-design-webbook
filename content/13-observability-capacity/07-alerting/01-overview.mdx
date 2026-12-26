@@ -1,0 +1,18 @@
+export const page = { id: "alerting" };
+export const concept = { title: "Alerting", depth: "D2" };
+
+An **alert** notifies a person that the system needs attention. It interrupts someone's work or sleep, so it is justified only if this person must act now and is able to do so.
+
+Alerts can be based on symptoms or on causes. A **symptom** is an effect that customers notice, such as failing checkouts. A **cause** is an internal condition that may lead to it, such as a processor load of 90%.
+
+| Alert | Type | Difficulty |
+|---|---|---|
+| 5% of the checkouts fail | Symptom | None, since customers are affected |
+| Processor load above 90% | Cause | May be harmless, for example during a report |
+| One instance has stopped | Cause | The load balancer has already excluded it |
+
+Urgent alerts should concern symptoms. They detect every cause, including those that nobody has anticipated, and remain silent when the system has handled a failure by itself. Metrics about causes are still needed, but for the investigation that follows.
+
+There is one important exception. A resource that will soon be exhausted, such as a disk that is full in 4 hours, should be reported before a symptom occurs, because the time for a reaction would otherwise be too short.
+
+<Figure name="alert-routing">The urgency and the possibility of action determine how a condition is reported.</Figure>

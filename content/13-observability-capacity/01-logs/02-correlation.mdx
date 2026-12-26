@@ -1,0 +1,13 @@
+export const page = { id: "correlation-ids", title: "Correlation IDs" };
+
+An instance of Pantry processes up to 200 requests per second, so the records of many requests are mixed in its log. The time alone does not show which of them belong together. Each request therefore receives a **correlation ID**, which is included in every record that the request causes. Section 2.2 introduced it as the request ID.
+
+<Figure name="correlation-id">The gateway assigns the ID, and every component passes it on and includes it in its own records.</Figure>
+
+A search for `req-7f3a` then returns the complete sequence of events, regardless of the machine on which they occurred.
+
+The ID must also continue through the queue. The confirmation email is sent by a worker after the request has ended, so the ID has to be stored in the outbox with the message. Without it, a customer who has not received an email cannot be connected to the order that should have caused it.
+
+The ID is returned to the client in a response header, and error pages can display it. A customer who contacts support can then quote a value that leads directly to the relevant records.
+
+The gateway should create the ID itself, or accept one only from trusted callers. An ID from an unknown client could be repeated for many requests or contain unsuitable text. A useful client ID can be recorded in a separate field.

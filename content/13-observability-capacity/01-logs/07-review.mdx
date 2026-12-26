@@ -1,0 +1,26 @@
+export const page = { id: "reviewing-logs", title: "Verifying that the logs are useful" };
+
+Whether the logs are sufficient is best tested with a real question. A developer can select one order from the previous day and try to answer the following without reading the code.
+
+1. Which requests concerned this order, and in which sequence?
+2. How long did the payment take, and how often was it attempted?
+3. When was the confirmation email sent?
+4. Which version of the software processed the request?
+
+If one of the answers is missing, the necessary field should be added before an incident requires it.
+
+<KeyIdea>
+Record events as named fields and include the same ID in every record that belongs to one request. The events can then be searched and connected across all components.
+</KeyIdea>
+
+<CommonMistakes>
+- Writing sentences from which the values must be extracted.
+- Losing the ID when a job passes through a queue.
+- Recording complete requests, including passwords or tokens.
+- Catching an error, recording it and throwing it again in every layer, so that one failure appears several times.
+- Counting events in sampled logs without correcting for the sampling.
+</CommonMistakes>
+
+<Interview>
+When your design contains several services or a queue, mention that a request ID is created at the gateway and passed on with every call and message.
+</Interview>

@@ -1,0 +1,15 @@
+export const page = { id: "sensitive-log-data", title: "Data that must not be recorded" };
+
+Logs are read by many people, copied to other systems and stored for weeks. Data that is well protected in the database can therefore be exposed through them. The following must not appear in the logs:
+
+- passwords, session IDs, tokens and keys,
+- complete request and response bodies, which may contain any of these,
+- names, addresses and email addresses, unless there is a specific reason.
+
+An internal number such as `customerId: 51` is usually sufficient, because an authorised employee can use it to find the customer. It is still personal data in many jurisdictions, since it refers to an identifiable person. Access to the logs must therefore be restricted, and the records must be deleted after a defined period.
+
+A list of permitted fields is safer than a list of prohibited ones. With a list of prohibited fields, a new field called `cardHolder` is recorded until someone notices it. With a list of permitted fields, it is missing until someone decides that it is needed.
+
+Errors deserve particular attention. The message of a database error may include the values of the failed statement, and an HTTP library may attach the complete request, including the `Authorization` header. The function that records errors should select the type, the message and the stack trace, and should remove known secret patterns as an additional measure.
+
+The logs also differ from the audit log described in Section 12.1, which must be complete and protected against changes.

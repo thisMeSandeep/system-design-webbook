@@ -1,0 +1,27 @@
+export const page = { id: "what-to-log", title: "Choosing what to record" };
+
+A useful starting point is one summary record for each completed request. It contains the route, the status, the total duration and the most important durations inside it:
+
+```json
+{
+  "event": "request.completed", "requestId": "req-7f3a",
+  "route": "POST /orders",
+  "status": 503, "durationMs": 3041,
+  "paymentMs": 3004, "dbMs": 14,
+  "customerId": 51,
+  "version": "2026-12-26.2"
+}
+```
+
+This single record often answers the first questions of an investigation. It shows that the payment caused the delay, and which version was running.
+
+Additional records are appropriate for events that cannot be derived from the summary, such as a retry, a circuit breaker that opens, or a change of the order state.
+
+| Level | Meaning | Example |
+|---|---|---|
+| `error` | An operation failed and could not be completed | Payment failed after all attempts |
+| `warn` | Unusual, but handled | Fallback response from an older copy |
+| `info` | Normal, important event | Request completed, order paid |
+| `debug` | Details for development | Contents of a cache key |
+
+The level must be used consistently. If rejected passwords are recorded as errors, the number of errors no longer indicates a problem.

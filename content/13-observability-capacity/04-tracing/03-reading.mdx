@@ -1,0 +1,13 @@
+export const page = { id: "reading-traces", title: "Finding where the time goes" };
+
+The following trace belongs to a product page that took 230 ms, although each of its queries is fast.
+
+<Figure name="trace-pool-wait">A slow product page. Most of the time passes before the first query begins.</Figure>
+
+The three queries take 22 ms together. Before the first one starts, the request waits 180 ms for a connection from the pool. An index would not improve this page, and the investigation should determine why all connections are occupied.
+
+This is visible only because waiting for a connection has its own span. If it were part of the first query, that query would appear to take 188 ms, as Section 2.2 described.
+
+The three queries also run one after the other, although none of them needs the result of another. If they were combined into one query or executed at the same time, the page would save up to 14 ms. This is a minor improvement compared with the 180 ms of waiting.
+
+The next step is to examine other traces from the same minute. If they show a long query that holds a connection for several seconds, the page is slow because of a different operation. The trace of the affected request shows only that it waited, and not which request occupied the pool.
