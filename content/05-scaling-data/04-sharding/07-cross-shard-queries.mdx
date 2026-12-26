@@ -1,0 +1,15 @@
+export const page = { id: "cross-shard-queries", title: "Queries and maintenance across shards" };
+
+Queries that do not specify the shard key are also affected. To list all orders to be packed, the service must ask every shard and combine the results, which is called **scatter-gather**. The response is as slow as the slowest shard.
+
+<WorkedExample>
+Suppose 1% of the queries on each shard are slow. A request that uses 16 shards is slow if any one of them is.
+
+1 − 0.99¹⁶ ≈ **15%** of the requests are slow.
+</WorkedExample>
+
+Such queries are often answered from a separate copy that is organised for them, such as a table of open orders for each warehouse.
+
+## Maintenance
+
+Sharding also changes routine work. Every schema change must be applied to all shards, and each shard needs its own replicas and backups. A unique constraint applies within one shard, so the database can no longer ensure that an email address is unique among all customers unless the customers are sharded by it. Restoring all shards to the same moment is considerably harder than restoring one database.

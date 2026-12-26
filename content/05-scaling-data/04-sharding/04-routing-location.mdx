@@ -1,0 +1,17 @@
+export const page = { id: "routing-location", title: "Where the routing takes place" };
+
+The routing can be performed in three places.
+
+- **In the service**, using a library. This adds no network hop, but every service needs the same current table.
+- **In a proxy** between the services and the shards. The services remain simple, and the proxy must be highly available.
+- **In the database itself.** Vitess and Citus add sharding to MySQL and PostgreSQL, and distributed databases such as CockroachDB divide the data automatically.
+
+Automatic sharding in the database removes much of the operating work, but the key still determines which queries are efficient.
+
+## Requests without the shard key
+
+A request does not always contain the shard key. A member of staff may search for order 8812 without knowing the customer. The service can ask every shard, but this wastes work if such requests are frequent. Alternatively, a separate table can record the customer for each order, or the order ID can include the number of the logical shard, so that the ID alone is sufficient.
+
+## Outdated routing tables
+
+Service instances may use an outdated routing table for a short time after a logical shard has been moved. The old server must therefore reject requests for a logical shard that it no longer owns, rather than accept a write that would be lost.

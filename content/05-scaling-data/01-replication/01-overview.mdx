@@ -1,0 +1,12 @@
+export const page = { id: "replication" };
+export const concept = { title: "Replication", depth: "D2" };
+
+**Replication** means keeping copies of the same data on several database servers. It serves two purposes. If one server is destroyed, another still has the data, and queries that only read data can be distributed between the copies.
+
+In the most common arrangement, one server is the **primary** and accepts all writes. The others are **replicas**, which receive every change from the primary and apply it to their own copy. Clients can read from a replica but cannot write to it.
+
+<Figure name="replication">All writes go to the primary, which sends its changes to the replicas.</Figure>
+
+Section 4.20 described the write-ahead log, to which the database adds every change before confirming a commit. The primary sends this log to the replicas, and they apply the changes in the same order. Each replica therefore passes through the same states as the primary, although slightly later.
+
+Accepting writes on only one server avoids a difficult problem. If two servers could change the same stock row at the same time, neither could use a local lock to prevent the conflict described in Section 4.9. With a single primary, all the techniques from Chapter 4 continue to work.

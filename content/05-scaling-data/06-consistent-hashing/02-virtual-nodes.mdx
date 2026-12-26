@@ -1,0 +1,21 @@
+export const page = { id: "virtual-nodes", title: "Virtual nodes and practical use" };
+
+With only one position per server, the sections of the circle have very different sizes, and a new server relieves only one of the existing ones. Each server is therefore placed at many positions, which are called **virtual nodes**.
+
+<WorkedExample>
+We assigned 200,000 customer IDs to four servers and then added a fifth.
+
+| Method | Keys that moved | Largest and smallest share before |
+|---|---|---|
+| `hash mod n` | 80% | 25% and 25% |
+| Circle, 1 position per server | 20% | 34% and 10% |
+| Circle, 100 positions per server | 19% | 29% and 23% |
+
+A fifth server should hold one fifth of the keys, so about 20% is the least that must move.
+</WorkedExample>
+
+Virtual nodes also allow a more powerful server to receive a larger share, by giving it more positions.
+
+Consistent hashing is used by several distributed databases, including Cassandra, and by client libraries for groups of cache servers. The fixed logical shards from Section 5.4 solve the same problem in a different way, by recording each assignment in a table. The table gives more control, whereas the circle can be calculated by every client from the list of servers alone.
+
+Neither method solves the problem of a hot key, since all requests for one key are still sent to the same server.

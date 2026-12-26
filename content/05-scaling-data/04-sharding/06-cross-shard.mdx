@@ -1,0 +1,9 @@
+export const page = { id: "cross-shard-operations", title: "Operations across several shards" };
+
+Sharding by customer makes some operations of Pantry more difficult. The most important is checkout, which reserves stock and creates an order in one transaction. Stock belongs to a product, and customers from all shards buy the same product. The stock row can therefore be on a different shard from the order.
+
+<Figure name="cross-shard">The order is stored by customer and the stock by product, so one local transaction cannot include both.</Figure>
+
+The databases on the two shards do not share a transaction. The system needs either a distributed transaction or a sequence of local transactions with a method of undoing the completed steps. Sections 10.4 and 10.5 explain both. This loss is a strong reason to postpone sharding, since the single transaction is what keeps Pantry's stock correct today.
+
+Sharding both tables by product does not solve the problem, because one order can contain several products. Small tables that rarely change, such as the categories, can be copied to every shard, but this is not possible for stock, which changes with every order.

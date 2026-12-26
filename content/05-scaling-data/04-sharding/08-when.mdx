@@ -1,0 +1,23 @@
+export const page = { id: "when-to-shard", title: "Deciding whether to shard" };
+
+Because of these costs, less expensive measures should be considered first.
+
+| Problem | Measures before sharding |
+|---|---|
+| Slow queries | Indexes, better queries |
+| Too many reads | Cache, read replicas |
+| Large tables | Partitioning, moving old data to an archive |
+| Too many writes | Removing unused indexes, combining writes, a larger server |
+| One table dominates | Moving it to a separate database |
+
+Sharding is appropriate when the writes or the data exceed what one large server can manage after these measures. It should be planned before that point, because moving the data takes time and is risky on a database that is already overloaded.
+
+<CommonMistakes>
+- Sharding because growth is expected, without an estimate of when one server will be insufficient.
+- Assigning rows with `hash mod number of servers`.
+- Choosing a key that distributes the data evenly but requires every frequent query to use all shards.
+</CommonMistakes>
+
+<Interview>
+Before proposing shards, show with an estimate that one server is not sufficient. Then name the key, the queries that use one shard, and the operation that becomes more difficult.
+</Interview>

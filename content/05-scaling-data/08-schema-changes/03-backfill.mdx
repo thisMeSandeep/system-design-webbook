@@ -1,0 +1,25 @@
+export const page = { id: "backfilling", title: "Filling existing rows" };
+
+Filling a new column for existing rows is called a **backfill**. A single `UPDATE` for all orders would be simple, but it would hold locks on every changed row until the end, create a new version of each row, and send a large volume of changes to the replicas at once. The replication lag would increase, and a failure near the end would discard all of the work.
+
+A backfill is therefore divided into small transactions:
+
+```text
+repeat
+    select the next 1,000 orders after the last ID
+        where delivery is null
+    calculate and store the new value for these orders
+    commit, and record the last ID
+    wait 100 milliseconds
+until no orders remain
+```
+
+<WorkedExample>
+One year of orders contains 3.65 million rows, or **3,650 batches**.
+
+If each batch takes 50 milliseconds and is followed by a pause of 100 milliseconds, the backfill takes 3,650 × 0.15 ≈ 550 seconds, or about **9 minutes**.
+</WorkedExample>
+
+The condition `delivery is null` makes the process safe to repeat, and prevents it from overwriting a value that the service has already stored. The process should also wait longer when the replication lag or the load on the database increases.
+
+Before the service begins to read the new column, a query should confirm that no row is missing a value, and a sample should be compared with the original data.

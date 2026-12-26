@@ -1,0 +1,16 @@
+export const page = { id: "hot-partition-causes", title: "Recognising the cause" };
+
+An average across all servers can hide the problem. The load should be recorded for each partition, and the highest value compared with the average. The keys that receive the most requests can be identified by examining a sample of the traffic.
+
+The solution depends on why the traffic is uneven, so it is useful to distinguish the following cases.
+
+| Cause | Example | Characteristic |
+|---|---|---|
+| Key based on time | Partitioning events by date | The newest partition receives all writes |
+| Few distinct values | Partitioning orders by state | There are more servers than useful values |
+| A few very large owners | One business customer places 20% of all orders | The load remains on the same key |
+| A sudden event | A popular product during a sale | The load appears within minutes and then disappears |
+
+A hash function solves only some of these cases. It distributes different keys evenly, but requests for the same key always produce the same hash and reach the same server. If one product receives a third of the traffic, hashing the product ID does not divide that traffic.
+
+It is also important to determine whether the load consists of reads or writes. Reads of a hot key can be served from additional copies, whereas writes must be combined or divided.

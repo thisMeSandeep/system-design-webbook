@@ -1,0 +1,20 @@
+export const page = { id: "migration-locks", title: "Statements that block the table" };
+
+A migration can interrupt the service even if it is compatible with the code, because many `ALTER TABLE` statements prevent all other access to the table while they run. The duration depends on whether PostgreSQL must process the existing rows. We measured several changes on a table with 5 million rows.
+
+| Change | Time | Effect on other queries |
+|---|---|---|
+| Add a column with a constant default | Less than 0.1 s | Blocks all access briefly |
+| Change two columns from `integer` to `bigint` | 6.5 s | Blocks all access while the table is rewritten |
+| `CREATE INDEX` | 1.2 s | Blocks writes |
+| `CREATE INDEX CONCURRENTLY` | 2.2 s | Reads and writes continue |
+
+The times increase with the size of the table, and would be longer on a busy server. An index on a large table should therefore be created concurrently. If this fails, it leaves an invalid index that must be removed before the statement is repeated.
+
+A rule such as `NOT NULL` can also be added in two steps. The first applies it to new rows only, and the second checks the existing rows without blocking writes:
+
+```sql
+ALTER TABLE orders ADD CONSTRAINT delivery_present
+  CHECK (delivery IS NOT NULL) NOT VALID;
+ALTER TABLE orders VALIDATE CONSTRAINT delivery_present;
+```

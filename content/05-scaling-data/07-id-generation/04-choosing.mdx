@@ -1,0 +1,18 @@
+export const page = { id: "choosing-ids", title: "Ordering and choosing a format" };
+
+Time-based IDs are only approximately in order. The clocks of two machines can differ by several milliseconds, so an ID generated later on one machine may be smaller than an earlier one from another. Even a database counter assigns its number before the commit, so a transaction with a smaller number can become visible after one with a larger number. An ID is suitable for sorting a list by approximate age, but must not be used to prove which of two events happened first.
+
+| Format | Size | Time order | Main limitation |
+|---|---|---|---|
+| Database counter | 8 bytes | Approximate | Requires one source of numbers |
+| UUID v4 | 16 bytes | None | Larger index, random insertion |
+| UUID v7 | 16 bytes | Approximate | Larger; reveals the creation time |
+| Snowflake | 8 bytes | Approximate | Machine numbers and clocks must be managed |
+
+For Pantry, the counter remains suitable while there is one primary. For a new system in which several services create IDs, UUID version 7 is a reasonable default. Snowflake is useful when the smaller size justifies managing the machine numbers.
+
+<CommonMistakes>
+- Using the time in milliseconds alone as an ID. Two requests in the same millisecond produce a duplicate.
+- Treating an ID that is difficult to guess as a form of access control.
+- Storing UUIDs as text, which requires more than twice the space.
+</CommonMistakes>

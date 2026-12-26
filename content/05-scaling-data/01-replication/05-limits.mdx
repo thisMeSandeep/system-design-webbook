@@ -1,0 +1,16 @@
+export const page = { id: "replication-limits", title: "What replication does not provide" };
+
+If the primary fails, one of the replicas can be **promoted** to become the new primary. This process is called failover. The system must determine that the primary has really failed, select a replica that has the latest data, direct clients to it, and prevent the old primary from accepting writes if it returns. Section 8.4 discusses these steps. Replication makes failover possible, but does not perform it automatically.
+
+Replication also has limits that are easily overlooked.
+
+- **It is not a backup.** An incorrect `DELETE` is sent to the replicas like any other change and removes the rows from every copy within seconds. Recovery requires a backup from an earlier time.
+- **It does not increase the write capacity.** Every replica must apply every write, so adding replicas leaves the maximum write rate unchanged.
+
+Other arrangements exist. Some databases accept writes on several primaries, and must then resolve conflicts when the same row is changed in two places. Others, such as Cassandra, send each write to several equal servers and wait for a chosen number of confirmations. Chapter 10 examines the guarantees that can be provided when several machines hold the same data.
+
+<CommonMistakes>
+- Assuming that a replica contains every confirmed transaction without checking whether replication is synchronous.
+- Using a single synchronous replica, so that its failure stops all writes.
+- Treating replicas as a replacement for backups.
+</CommonMistakes>

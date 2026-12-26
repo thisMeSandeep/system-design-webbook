@@ -1,0 +1,16 @@
+export const page = { id: "expand-contract-migration", title: "Expand and contract" };
+
+Section 3.8 replaced a field of the API in three stages: expand, migrate and contract. The same method applies to the database. Suppose Pantry wants to replace the text column `delivery_address` with a `jsonb` column named `delivery`, which stores the street, city and postcode separately.
+
+| Step | Change | Service reads | Service writes |
+|---|---|---|---|
+| 1 | Add `delivery`, allowing null | Old | Old |
+| 2 | Deploy code that writes both columns | Old | Both |
+| 3 | Fill `delivery` for existing orders | Old | Both |
+| 4 | Deploy code that reads the new column | New | Both |
+| 5 | Allow null in `delivery_address`, then deploy code that no longer uses it | New | New |
+| 6 | Remove `delivery_address` | New | New |
+
+The order of these steps is important. Existing rows are filled only after every instance writes both columns, because an old instance could otherwise create an order without the new value after the process had passed that row.
+
+Until step 5, the service can return to the previous version at any time, since both columns contain current data. Step 6 cannot be reversed without a backup, so it is reasonable to wait several days before performing it. During that time, the team can verify that no report or background job still uses the old column.

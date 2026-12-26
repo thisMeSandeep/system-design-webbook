@@ -1,0 +1,9 @@
+export const page = { id: "sync-async-replication", title: "Synchronous and asynchronous replication" };
+
+The primary can confirm a commit to the client before or after a replica has received the change. This choice determines what can be lost when the primary fails.
+
+<Figure name="sync-async">The two methods differ in when the client receives the confirmation.</Figure>
+
+With **asynchronous replication**, the primary confirms the commit as soon as its own log has been written. The replica has no effect on the response time, but if the primary is destroyed, the changes that had not yet been sent are lost, even though clients were told that they had been committed.
+
+With **synchronous replication**, the primary waits until a replica confirms that it has stored the change. A confirmed transaction then exists on two machines. In return, every commit includes a network round trip to the replica.

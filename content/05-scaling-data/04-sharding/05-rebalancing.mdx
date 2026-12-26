@@ -1,0 +1,16 @@
+export const page = { id: "shard-rebalancing", title: "Moving data between shards" };
+
+**Rebalancing** moves data to make the load more even, usually after a server has been added. The data continues to change while it is being copied, so the move takes place in stages.
+
+1. Copy the logical shard to the new server while the old one continues to serve all requests.
+2. Send the changes that occurred during the copy, and continue until the new server is almost up to date.
+3. Stop writes to this logical shard for a moment, transfer the last changes, and update the routing table.
+4. Resume the writes on the new server, and delete the old copy after verifying the result.
+
+<WorkedExample>
+Four servers hold 2 TB each, and a fifth is added. An even distribution requires 8 ÷ 5 = 1.6 TB per server, so the new server receives **1.6 TB**.
+
+At a limited rate of 100 MB per second, copying takes 16,000 seconds, or about **4.5 hours**.
+</WorkedExample>
+
+The rate is limited because copying uses the disk and network of servers that are also processing customer requests. For the same reason, servers should be added before the existing ones reach their limit.

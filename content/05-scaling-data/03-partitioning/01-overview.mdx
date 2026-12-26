@@ -1,0 +1,25 @@
+export const page = { id: "partitioning" };
+export const concept = { title: "Partitioning", depth: "D2" };
+
+**Partitioning** divides one large table into smaller tables, called partitions, within the same database. Queries continue to use the name of the original table, and the database determines which partitions contain the required rows.
+
+Section 4.2 introduced the table `order_events`, which records each change in the state of an order. With about five events per order, it grows by 18 million rows per year, and most queries concern recent events. It can be divided by month:
+
+```sql
+CREATE TABLE order_events (
+  order_id   bigint NOT NULL,
+  state      text NOT NULL,
+  created_at timestamptz NOT NULL
+) PARTITION BY RANGE (created_at);
+
+CREATE TABLE order_events_2026_11 PARTITION OF order_events
+  FOR VALUES FROM ('2026-11-01') TO ('2026-12-01');
+```
+
+The column that determines the partition is the **partition key**. There are three common ways to assign rows.
+
+| Method | Rows are assigned by | Typical use |
+|---|---|---|
+| Range | An interval of values | Events or orders by month |
+| List | Specific values | Country or region |
+| Hash | The hash of a value | Even distribution when there is no natural range |

@@ -1,0 +1,23 @@
+export const page = { id: "uuids", title: "UUIDs" };
+
+A **UUID** is a value of 128 bits, usually written as 36 characters. Two versions are relevant for new systems.
+
+**Version 4** consists of 122 random bits and a few fixed ones. Any device can generate one without coordination, and the probability of a duplicate is negligible. The values have no order, however. As Section 4.5 explained, each new entry is inserted at a random position in the index, which leaves pages partly empty and requires more of the index to be kept in memory.
+
+**Version 7** begins with 48 bits that contain the time in milliseconds, followed mainly by random bits. New values are therefore larger than older ones, and are added near the end of the index.
+
+```text
+version 4   3f8a1c52-9d0e-4b7a-a6c1-52e90d7b48f3
+version 7   01a1a189-baa1-7c3e-9f21-8d4b06e7a159
+            time in ms    random
+```
+
+<WorkedExample>
+We inserted 5 million rows into PostgreSQL tables that differed only in the type of the primary key, and measured the index.
+
+- `bigint` from a counter: **107 MB**
+- UUID version 7: **150 MB**
+- UUID version 4: **193 MB**
+</WorkedExample>
+
+Versions 4 and 7 both occupy 16 bytes. The difference of 43 MB between them results only from the order of insertion.

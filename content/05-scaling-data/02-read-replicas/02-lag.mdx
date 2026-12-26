@@ -1,0 +1,11 @@
+export const page = { id: "replication-lag", title: "Replication lag" };
+
+The time between a commit on the primary and its appearance on a replica is the **replication lag**. It is often only a few milliseconds, but there is no fixed upper limit. It increases when the primary writes faster than the replica can apply the changes, for example during a large import, or when a long query on the replica delays the changes that conflict with it.
+
+Suppose a customer places an order, and the browser then opens the order page. If the second request reads from a replica that has not received the order, the service responds with `404 Not Found`.
+
+<Figure name="stale-read">The order exists, but the replica has not received it yet.</Figure>
+
+This is more serious than an old price, because the customer may conclude that the order failed and place it again. The guarantee that is missing is called **read-your-writes consistency**: after a client has changed something, its own later reads include that change.
+
+Synchronous replication does not necessarily solve this problem. The replica usually confirms that it has stored the log entry, which can happen before the change is visible to queries. Any other asynchronous replicas may also be further behind.

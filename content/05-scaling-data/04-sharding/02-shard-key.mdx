@@ -1,0 +1,19 @@
+export const page = { id: "shard-key", title: "Choosing the shard key" };
+
+The **shard key** is the column that determines where a row is stored. A suitable key distributes the data and the traffic evenly, is included in the most frequent queries, and keeps rows that change together on the same shard.
+
+For the orders in the previous example, there are several candidates.
+
+| Shard key | Advantage | Problem |
+|---|---|---|
+| `created_at` | Old data is easy to locate | All new orders go to one shard |
+| `id` | Even distribution | The orders of one customer are on every shard |
+| `customer_id` | One customer's orders are together | Staff queries by state use every shard |
+
+The access patterns in Section 4.2 favour `customer_id`. A customer lists their own orders, and the service obtains the customer's ID from the login. The order, its items and its events should all use the same key, so that they can still be written in one local transaction. This requires `customer_id` to be stored in each of these tables.
+
+The key is difficult to change later, because almost every row would have to be moved to another server. It therefore deserves the same care as the partition key of a wide-column database.
+
+<KeyIdea>
+A shard key should allow the most frequent operations to use only one shard. Operations that need several shards remain possible, but become slower and more complex.
+</KeyIdea>

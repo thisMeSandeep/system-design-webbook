@@ -1,0 +1,14 @@
+export const page = { id: "chapter-5-summary", title: "Chapter summary" };
+
+This chapter examined two ways of using more than one database server. Replication copies all data to other servers, which protects confirmed orders and increases the read capacity, but some reads may return outdated results. Sharding divides the data, which increases the write capacity, but transactions and queries that involve several shards become difficult. Partitioning divides a table within one server and mainly simplifies the management of old data.
+
+For Pantry, the estimates justify a primary with two replicas, one of which must confirm each commit. Product pages can be read from a replica when necessary, while checkout and a customer's own orders use the primary. Partitioning is useful for the order events, and sharding is not required.
+
+The calculation in Section 5.2 also showed that replicas alone are an expensive way to serve repeated reads. Chapter 6 explains how a cache can answer most of them without using the database.
+
+<TryIt>
+1. The primary and one replica are in the same data centre, and a second replica is in another. Explain which failures can cause the loss of a paid order if either replica may confirm a commit.
+2. A messaging application stores 400 million messages per day. Compare the sender, the conversation and the date as shard keys, and identify the hot partitions that each could produce.
+3. Plan the steps for changing `orders.id` from `integer` to `bigint` on a table with 500 million rows without stopping the service.
+4. For a system that you work on, list the reads that could use a replica, and state how old each result may be.
+</TryIt>

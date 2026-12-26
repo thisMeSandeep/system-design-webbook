@@ -1,0 +1,13 @@
+export const page = { id: "distributed-ids" };
+export const concept = { title: "Distributed ID generation", depth: "D2" };
+
+Pantry's orders receive their IDs from a counter in the database. This is a good choice for one database, because the numbers are short, unique and approximately ordered by time. It becomes a problem in two situations.
+
+- **There are several primaries or shards.** Each one has its own counter, so two shards could both create an order 8812.
+- **The ID is needed before the row is inserted.** For example, a mobile application may create an item while it has no network connection.
+
+Consecutive numbers also reveal information. A competitor who places one order each week can estimate the number of orders in between. A random public identifier avoids this, but does not replace the check that a customer may view an order.
+
+One solution to the first problem is to give each shard different numbers. With four shards, the first can generate 1, 5, 9 and the second 2, 6, 10. This is simple, but the interval must be changed when shards are added. A central service that issues numbers is another possibility. It can provide blocks of 1,000 numbers to each instance, so that it is not contacted for every ID, but it is an additional component that must remain available.
+
+More commonly, each server generates IDs independently, using a format that makes duplicates impossible or extremely unlikely. The two main types are random IDs and IDs based on time.

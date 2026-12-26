@@ -1,0 +1,17 @@
+export const page = { id: "removing-partitions", title: "Removing old data" };
+
+The most reliable advantage of partitioning is often the removal of old data. Suppose Pantry keeps detailed events for one year. In an ordinary table, a monthly job must delete about a million rows or more.
+
+<WorkedExample>
+We removed the oldest month, about 1 million rows, from both versions of the table.
+
+`DELETE` from the ordinary table took about **0.9 seconds**, and left the space to be cleaned by autovacuum.
+
+`DROP TABLE` on one partition took about **0.02 seconds**, and returned the space immediately.
+</WorkedExample>
+
+The difference grows with the number of rows and indexes. A deletion must process every row and write the changes to the log, which also increases the lag of the replicas. Dropping a partition removes complete files.
+
+Dropping a partition does require a brief exclusive lock on the main table. PostgreSQL can first separate the partition with `DETACH PARTITION ... CONCURRENTLY`, which permits other queries to continue, and the separated table can then be archived or dropped.
+
+Other maintenance also becomes easier to manage. Vacuuming or rebuilding an index can be done for one partition at a time, and the older partitions, which no longer change, need very little of either.

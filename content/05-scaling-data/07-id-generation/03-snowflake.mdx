@@ -1,0 +1,19 @@
+export const page = { id: "time-based-ids", title: "Time-based IDs in 64 bits" };
+
+A UUID is twice as large as a `bigint`, and it is repeated in every index and foreign key that refers to the row. Twitter developed a format called **Snowflake** that fits into 64 bits, and many systems use a variation of it.
+
+<Figure name="snowflake">The parts of a 64-bit ID. The first bit is unused, so that the number is always positive.</Figure>
+
+<WorkedExample>
+**41 bits** for milliseconds: 2⁴¹ ms ≈ **69 years** from a chosen start date.
+
+**10 bits** for the machine: 2¹⁰ = **1,024 machines**.
+
+**12 bits** for a sequence: 2¹² = **4,096 IDs** per machine in each millisecond.
+</WorkedExample>
+
+Two machines cannot produce the same ID, because their machine numbers differ. The system must therefore ensure that no two running instances ever have the same number, which requires some coordination when an instance starts.
+
+The format also depends on the clock. If a machine's clock is set back, it could generate an ID that it has already used. The generator should detect this, and wait or report an error until the time has passed the last value that it used.
+
+Large 64-bit values should be sent to clients as strings. JavaScript represents numbers exactly only up to 2⁵³, so a browser could change the last digits of an ID.

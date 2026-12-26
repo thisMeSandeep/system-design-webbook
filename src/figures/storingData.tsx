@@ -1,40 +1,5 @@
 // Diagrams for chapter 4.
-import { Arrow, Box, Label, sequence, Store, type Figure } from "./kit";
-
-// One table row or index entry, drawn as a strip of cells.
-function Strip({
-  at: [x, y],
-  cells,
-  widths,
-  filled,
-  height = 20,
-}: {
-  at: [number, number];
-  cells: string[];
-  widths: number[];
-  filled?: boolean;
-  height?: number;
-}) {
-  const total = widths.reduce((sum, w) => sum + w, 0);
-  let left = x;
-  return (
-    <g>
-      <rect x={x} y={y} width={total} height={height} className={filled ? "filled" : undefined} />
-      {cells.map((cell, i) => {
-        const start = left;
-        left += widths[i];
-        return (
-          <g key={i}>
-            {i > 0 && <path d={`M${start} ${y}v${height}`} />}
-            <Label at={[start + widths[i] / 2, y + height / 2 + 4]} size={11.5}>
-              {cell}
-            </Label>
-          </g>
-        );
-      })}
-    </g>
-  );
-}
+import { Arrow, Box, Label, sequence, Store, Strip, type Figure } from "./kit";
 
 export const storingData: Record<string, Figure> = {
   "pantry-schema": {

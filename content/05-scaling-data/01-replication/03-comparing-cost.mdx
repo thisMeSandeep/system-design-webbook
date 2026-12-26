@@ -1,0 +1,22 @@
+export const page = { id: "replication-delay-loss", title: "Comparing the delay with the loss" };
+
+The choice between the two methods depends on the value of the most recent transactions and on the distance between the servers.
+
+<WorkedExample>
+Pantry receives about one order every two seconds at the evening peak.
+
+If an asynchronous replica is 30 seconds behind when the primary is destroyed, about **15 confirmed orders** are lost.
+
+With a synchronous replica in the same region, a round trip of about 1 millisecond is added to each commit. Checkout may take 2 seconds, so this cost is negligible.
+</WorkedExample>
+
+The distance matters because the round trip is added to every commit. A replica on another continent might require 100 milliseconds for each one, so such replicas are normally asynchronous. The additional time also extends the period for which the transaction holds its locks, which reduces the number of orders per second that can update the same stock row.
+
+| | Asynchronous | Synchronous |
+|---|---|---|
+| Commit waits for | The log of the primary | The log of the primary and of a replica |
+| Loss if the primary is destroyed | The most recent transactions | No confirmed transactions, if the replica survives |
+| If the replica stops | Writes continue | Writes wait, unless another replica can confirm |
+| Suitable for | Replicas in distant regions, data that can be lost | Orders and payments |
+
+The two methods can be combined. A system may wait for a replica in the same region, and also maintain an asynchronous copy in another region in case the entire region becomes unavailable.

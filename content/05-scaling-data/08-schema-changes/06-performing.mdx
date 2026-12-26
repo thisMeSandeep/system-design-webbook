@@ -1,0 +1,23 @@
+export const page = { id: "performing-migrations", title: "Performing a migration" };
+
+Changes to the schema and to the code should be deployed separately. If the migration and the new code are released together and an error occurs, it is difficult to determine which of them caused it, and neither can easily be reversed alone.
+
+Before a migration is applied to the main database, it is useful to answer the following questions:
+
+1. Does the version that is running now continue to work after the change?
+2. Can the previous version be deployed again if the new one fails?
+3. Which lock does each statement require, and must it process existing rows?
+4. How long does it take on a copy with a realistic amount of data?
+5. How will the team notice a problem, and how will it stop the process?
+
+The precautions should be proportionate. A small table that is rarely used can be changed in one step at a quiet time, because rewriting a few thousand rows takes only milliseconds. The complete sequence is needed for tables that are large or used by every request, such as `orders` and `stock`.
+
+<KeyIdea>
+Divide a schema change into steps that work with both the old and the new code, and ensure that no step holds or waits for a lock on a busy table for long.
+</KeyIdea>
+
+<CommonMistakes>
+- Renaming or removing a column in the same release that stops using it.
+- Testing a migration only on a small table, where every statement appears to be fast.
+- Running a migration from every service instance at startup, without ensuring that only one performs it.
+</CommonMistakes>

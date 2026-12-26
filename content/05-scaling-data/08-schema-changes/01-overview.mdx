@@ -1,0 +1,12 @@
+export const page = { id: "schema-changes" };
+export const concept = { title: "Schema changes without downtime", depth: "D2" };
+
+The schema must change as the application develops, while customers continue to use the store. A change to the schema is called a **migration**, and is normally stored as a script with the code so that it is applied in the same way in every environment.
+
+The difficulty is that the code and the schema cannot change at the same instant. When a new version of the service is deployed, instances are usually replaced one at a time, and for several minutes both versions use the same database.
+
+<Figure name="mixed-versions">During a deployment, the schema must work with both versions of the service.</Figure>
+
+Suppose Pantry renames the column `delivery_address` in one step. If the migration runs before the deployment, the old instances fail because they use the old name. If it runs afterwards, the new instances fail until it is complete. Returning to the previous version after a problem would also fail.
+
+Each migration must therefore be compatible with the version that is currently running and with the version that will replace it. Adding a table or an optional column usually satisfies this condition. Renaming or removing a column, or adding a rule that the old code does not follow, does not.

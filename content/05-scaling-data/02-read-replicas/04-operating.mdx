@@ -1,0 +1,23 @@
+export const page = { id: "operating-replicas", title: "Monitoring the lag" };
+
+With several replicas, a customer can also observe time moving backwards. The first request reads a new price from a replica that is up to date, and the next one reads the old price from a replica that is behind. Sending all requests of one customer to the same replica avoids this, unless that replica fails. This guarantee is called **monotonic reads**.
+
+The lag must be measured, because replicas continue to answer queries normally when they are behind. Pantry could apply these limits, since prices may be one minute old:
+
+| Lag | Action |
+|---|---|
+| Less than 5 seconds | Normal operation |
+| More than 5 seconds | Notify the team |
+| More than 30 seconds | Stop sending queries to this replica |
+
+Removing a replica moves its queries to the remaining servers. If all replicas fall behind together, sending every read to the primary could overload it and stop the orders as well. Showing slightly old product pages may be better.
+
+<CommonMistakes>
+- Sending all `SELECT` statements to replicas without considering what each result is used for.
+- Assuming that the lag is always a few milliseconds.
+- Adding replicas when the cause is writes or a missing index.
+</CommonMistakes>
+
+<Interview>
+When you add read replicas, state which reads will use them, how old their results may be, and which reads remain on the primary.
+</Interview>

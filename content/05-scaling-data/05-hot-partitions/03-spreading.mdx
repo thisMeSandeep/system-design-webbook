@@ -1,0 +1,20 @@
+export const page = { id: "spreading-hot-keys", title: "Distributing the load" };
+
+If the key itself is unsuitable, it can be extended with a second column. Section 4.18 combined the sensor and the date, so that current writes are distributed between all sensors and no partition grows indefinitely.
+
+If a few owners are responsible for most of the load, their data can be moved to a server of their own. Logical shards make this possible, because the routing table can assign one of them to a dedicated server.
+
+If many reads concern one key, a cache or replicas can answer them. Section 6.9 describes this case.
+
+## Dividing a hot key
+
+Writes to one key can be divided by adding a suffix. Suppose the system counts the views of each product. Instead of one counter, it can maintain ten, and select one at random for each view:
+
+```text
+views:pan-28:0    1,204
+views:pan-28:1    1,187
+...
+views:pan-28:9    1,215
+```
+
+Each counter receives about a tenth of the writes, and the counters can be stored on different servers. To obtain the total, the reader must retrieve all ten values and add them. The method therefore makes writes less expensive and reads more expensive, and should be applied only to keys that need it.

@@ -1,0 +1,16 @@
+export const page = { id: "read-replicas" };
+export const concept = { title: "Read replicas and lag", depth: "D2" };
+
+A replica used to answer queries is called a **read replica**. This suits a system such as Pantry, which processes about 750 reads for every order, because most queries can be moved away from the primary.
+
+Chapter 1 estimated that ten times the current traffic would produce 13,020 queries per second at the peak, and assumed that one server supports 1,500.
+
+<WorkedExample>
+At a utilisation of 70%, one server should process at most 1,500 × 0.7 = **1,050 queries per second**.
+
+13,020 ÷ 1,050 = 12.4, so **13 servers** would be needed if replicas were the only measure.
+
+If a cache answers 90% of the reads, about 1,300 queries remain, and **2 servers** are sufficient.
+</WorkedExample>
+
+Replicas can therefore support the traffic, but each one stores and maintains a complete copy of the data. A cache holds only the data that is requested often, so it is usually the less expensive way to serve repeated reads. Replicas are more useful for queries that are varied or cannot be cached, and for reports that would otherwise compete with customer requests on the primary.

@@ -1,0 +1,11 @@
+export const page = { id: "partition-pruning", title: "Reading only the relevant partitions" };
+
+If a query contains a condition on the partition key, the database can exclude the partitions that cannot contain matching rows. This is called **partition pruning**.
+
+<Figure name="partition-pruning">A condition on the date limits the query to one partition. A condition on the order does not.</Figure>
+
+To measure the effect, we stored 12 million events from one year in a PostgreSQL table with monthly partitions, and counted the events of November by state. The database read one partition of 7,331 pages, out of about 88,000 pages in the whole table.
+
+A query for the events of order 8812 had no condition on the date. Without an index on `order_id`, the database scanned all twelve partitions. An index on that column solves this problem, but the database must still search the index of each partition, so the query performs twelve small lookups instead of one.
+
+Partitioning is therefore not a replacement for indexes. In the same test, an ordinary table with an index on the date also answered the November query without scanning the whole table, although it read about 12,700 pages. A query that returns a few rows through a suitable index gains little from partitioning, because the height of a B-tree increases very slowly with the size of the table.

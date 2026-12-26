@@ -1,0 +1,13 @@
+export const page = { id: "synchronous-replica-failure", title: "When a synchronous replica fails" };
+
+Synchronous replication creates a new dependency. If the only synchronous replica stops, the primary cannot obtain a confirmation, and commits wait until the replica returns or an operator changes the configuration. A replica that was added to protect the data can therefore stop the store from accepting orders.
+
+The usual solution is to have two replicas and require a confirmation from either of them. In PostgreSQL, this is configured as follows:
+
+```text
+synchronous_standby_names = 'ANY 1 (replica_a, replica_b)'
+```
+
+One replica can then fail without interrupting the writes, and every confirmed commit still exists on at least two machines. The replicas should be in different data centres of the same region, so that they do not fail together but the round trip remains short.
+
+Pantry requires that a paid order is not lost if a machine is destroyed. It therefore uses two replicas and waits for one of them.

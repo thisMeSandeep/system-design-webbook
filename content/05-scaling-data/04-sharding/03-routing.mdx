@@ -1,0 +1,11 @@
+export const page = { id: "shard-routing", title: "Finding the correct shard" };
+
+A simple method calculates `hash(customer_id) mod 4` for four servers. The hash function converts the ID into a number that appears random, so that customers are distributed evenly. However, if a fifth server is added, the formula becomes `mod 5`, and about 80% of the customers are assigned to a different server.
+
+A better design separates the calculation into two steps. The hash assigns each customer to one of a large, fixed number of **logical shards**, for example 1,024, and a small table records which server holds each logical shard.
+
+<Figure name="shard-routing">The number of logical shards never changes. Only their assignment to servers does.</Figure>
+
+When a server is added, some logical shards are moved to it and the table is updated. The customers in all the other logical shards are unaffected.
+
+The number of logical shards should be much larger than the expected number of servers, because a logical shard is moved as a unit. With 1,024 of them on four servers, each server holds 256, and a small part of the load can be moved at a time.

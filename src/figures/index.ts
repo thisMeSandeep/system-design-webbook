@@ -2,6 +2,7 @@ import { apiDesign } from "./apiDesign";
 import { approaching } from "./approaching";
 import type { Figure } from "./kit";
 import { requestPath } from "./requestPath";
+import { scalingData } from "./scalingData";
 import { storingData } from "./storingData";
 
 // Pages refer to these by name: <Figure name="smallest-design">
@@ -10,4 +11,5 @@ export const figures: Record<string, Figure> = {
   ...requestPath,
   ...apiDesign,
   ...storingData,
+  ...scalingData,
 };

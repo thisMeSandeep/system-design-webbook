@@ -1,0 +1,10 @@
+export const page = { id: "consistent-hashing" };
+export const concept = { title: "Consistent hashing", depth: "D1" };
+
+Section 5.4 showed that the formula `hash(key) mod number of servers` assigns most keys to a different server when the number of servers changes. For a database, this means moving most of the data. For a group of cache servers, most requests would suddenly find no cached value and would be sent to the database. **Consistent hashing** is a method of assignment that limits this movement.
+
+The possible hash values are arranged in a circle, so that the highest value is followed by the lowest. Each server is placed on the circle by hashing its name, and each key by hashing the key. A key belongs to the first server found when moving clockwise from its position.
+
+<Figure name="hash-ring">When server D is added, it receives only the keys between B and D.</Figure>
+
+If a server is added, it takes over the keys between its own position and the previous server. All other keys keep their server. If a server is removed, only its own keys are reassigned.

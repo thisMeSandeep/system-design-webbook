@@ -1,0 +1,19 @@
+export const page = { id: "hot-stock-row", title: "A popular product during a sale" };
+
+A hot key can also occur in a single database without any partitioning. During checkout, the transaction locks the stock row of each product until it commits. Orders for the same product must therefore be processed one after another.
+
+<WorkedExample>
+If each transaction holds the lock for 10 milliseconds, one stock row supports at most 1,000 ÷ 10 = **100 orders per second**.
+
+If the lock is held for 200 milliseconds, for example because the transaction calls another service, the limit is **5 orders per second**.
+</WorkedExample>
+
+Pantry's average of one order every 8.6 seconds is far below either limit. Even so, the example shows that shortening the transaction should be the first measure, because it improves the limit without changing the design.
+
+If this is not sufficient, the stock can be divided. A product with 1,000 units can have ten rows of 100 units, and each checkout selects one of them. The complication appears when the stock is almost sold out. The selected row may be empty while others still contain units, so the service must try the other rows before it reports that the product is unavailable.
+
+<CommonMistakes>
+- Monitoring only the average load of all servers.
+- Expecting a hash function to divide the requests for a single key.
+- Dividing every key in advance, which makes all reads more expensive.
+</CommonMistakes>

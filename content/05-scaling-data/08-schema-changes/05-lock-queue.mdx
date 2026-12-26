@@ -1,0 +1,14 @@
+export const page = { id: "migration-lock-queue", title: "Waiting for a lock" };
+
+Even a change that takes a few milliseconds can stop the store if it has to wait. Suppose a report has been reading `orders` for ten minutes. An `ALTER TABLE` statement must wait for it to finish, and every query that arrives afterwards must wait behind the `ALTER TABLE`.
+
+<Figure name="lock-queue">The report does not block other reads, but the waiting migration does.</Figure>
+
+A limit on the waiting time prevents this. If the lock is not available within two seconds, the statement fails, the waiting queries continue, and the migration can be attempted again later.
+
+```sql
+SET lock_timeout = '2s';
+ALTER TABLE orders ADD COLUMN delivery jsonb;
+```
+
+The failure of the migration has no effect on customers, whereas a queue of waiting queries could occupy all the connections in the pool within seconds, as Section 4.14 described.

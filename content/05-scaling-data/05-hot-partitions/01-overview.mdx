@@ -1,0 +1,14 @@
+export const page = { id: "hot-partitions" };
+export const concept = { title: "Hot partitions and hot keys", depth: "D2" };
+
+Dividing data between servers increases the capacity only if the traffic is divided as well. A **hot partition** receives much more traffic than the others, and a **hot key** is a single key that causes much of the load. This section uses the word partition for any part of the data that is assigned to one server, including a shard.
+
+<Figure name="hot-partition">The total load is below the total capacity, but one server is overloaded.</Figure>
+
+<WorkedExample>
+Ten servers support 1,000 writes per second each, or 10,000 in total.
+
+The system receives 6,000 writes per second, which is 60% of the total capacity. If 30% of the writes concern one partition, its server receives **1,800 writes per second**, almost twice its limit.
+</WorkedExample>
+
+Requests for the hot partition become slow or fail, while the other nine servers have unused capacity. Adding servers does not help, because the hot partition still belongs to one of them.

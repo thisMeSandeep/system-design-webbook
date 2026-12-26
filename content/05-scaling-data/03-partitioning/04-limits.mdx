@@ -1,0 +1,15 @@
+export const page = { id: "partitioning-limits", title: "Restrictions and suitable tables" };
+
+In PostgreSQL, a primary key or unique constraint on a partitioned table must include the partition key, because uniqueness is checked separately within each partition. If `orders` were partitioned by `created_at`, its primary key would have to be `(id, created_at)`. The database would then no longer prevent the same `id` from appearing in two months, and foreign keys that refer to an order would need both columns.
+
+Future partitions must also be created in advance. If the partition for January does not exist, every insertion on 1 January fails. A scheduled job should create partitions several months ahead, and an alert should report if one is missing.
+
+These costs are justified when a table is very large, when its queries usually include the partition key, or when old data is removed regularly. The `order_events` table meets the last two conditions. The `orders` table, with 3.65 million rows per year, does not need to be partitioned.
+
+All partitions remain on one server and share its processors, memory and disk. Partitioning makes a large table easier to manage, but does not add capacity.
+
+<CommonMistakes>
+- Partitioning by a column that most queries do not use as a condition.
+- Creating thousands of small partitions, which makes planning each query slower.
+- Forgetting to create the next partition.
+</CommonMistakes>

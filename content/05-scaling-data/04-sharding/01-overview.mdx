@@ -1,0 +1,23 @@
+export const page = { id: "sharding" };
+export const concept = { title: "Sharding", depth: "D2" };
+
+**Sharding** divides the rows of a table between several database servers. Each server, called a **shard**, stores a different part of the data and accepts the writes for that part. It is therefore the main method of increasing write and storage capacity beyond one server.
+
+| | Replication | Partitioning | Sharding |
+|---|---|---|---|
+| Each server contains | All data | All data, in several tables | Part of the data |
+| Read capacity | Increases | Unchanged | Increases |
+| Write capacity | Unchanged | Unchanged | Increases |
+| Main difficulty | Lag | Choice of key | Operations that involve several shards |
+
+The terms are not used consistently. Many distributed databases, such as Cassandra and DynamoDB, use the word partition for data that is placed on different servers. In this book, partitioning refers to one server unless a specific product is discussed.
+
+<WorkedExample>
+Suppose Pantry processed 10 million orders per day, 1,000 times the current number.
+
+10 million × 2 KB = 20 GB per day, or **7.3 TB per year**.
+
+With indexes and other overhead, a factor of four gives about **29 TB per year**.
+</WorkedExample>
+
+At this size, backups, restores and index changes on one server would take many hours, and the growth would continue every year. This is a more realistic reason for sharding than the present 7.3 GB per year.
