@@ -1,0 +1,17 @@
+export const page = { id: "ticket-seat-states", title: "The states of a seat" };
+
+<Figure name="booking-states">The states of a seat. Only the hold ends through the passage of time.</Figure>
+
+There is no column for the state, because it follows from the other columns.
+
+| State | Condition |
+|---|---|
+| Free | `booking_id` is empty, and `held_until` is empty or in the past |
+| Held | `booking_id` is empty, and `held_until` is in the future |
+| In payment, or sold | `booking_id` is set |
+
+A separate column would have to be changed at the moment when a hold expires. Without it, a seat becomes free by itself. The deep dive explains why this is important.
+
+A held seat and a seat in payment look the same to other customers, but they behave differently. The hold ends through the passage of time, whereas the payment ends only with a result.
+
+A seat in payment and a sold seat have the same values in this table. The difference is recorded in the state of the booking. For everybody else, it has no meaning, because the seat is not available in either case.

@@ -1,0 +1,14 @@
+export const page = { id: "ticket-places", title: "Assigning the places fairly" };
+
+If the places were assigned in the order of arrival, the fastest connection would win, and all visitors would send their request in the same millisecond. The waiting room therefore opens an hour before the sale, and the places are drawn at random.
+
+- **Before the start,** each visitor receives a random place between 1 and 10 million. It does not matter whether the visitor arrives an hour or a minute before.
+- **After the start,** the places continue after 10 million in the order of arrival, with a counter in Redis.
+
+<Figure name="booking-places">Places before the start are drawn at random. The limit moves to the right, and all visitors with a lower place are admitted.</Figure>
+
+With one million visitors, only about every tenth number is used. If the published limit is increased by 1,000, about 100 visitors are admitted. Two visitors can receive the same number, which has no harmful effect.
+
+The advantage of this method is that no sorted list of a million visitors is needed. A place consists of one random number, and a visitor is admitted if it is below the limit.
+
+A visitor could register repeatedly in order to receive a better number. The first place is therefore stored for each account and event, and every further request returns the same one. The place is displayed only after the start, so that a visitor with a high number does not look for another account in the meantime.

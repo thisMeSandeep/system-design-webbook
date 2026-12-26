@@ -425,4 +425,119 @@ export const walkthroughs: Record<string, Figure> = {
       </>
     ),
   },
+  "booking-states": {
+    height: 96,
+    alt: "A free seat becomes held, then in payment, then sold. A held seat becomes free again after 8 minutes. A seat in payment returns to held if the card is declined.",
+    draw: () => (
+      <>
+        {["free", "held", "in payment", "sold"].map((name, i) => (
+          <g key={name}>
+            <Box at={[4 + i * 114, 30]} size={[90, 38]} label={name} filled={i === 3} />
+            {i < 3 && <Arrow path={[[96 + i * 114, 49], [115 + i * 114, 49]]} />}
+          </g>
+        ))}
+        <Arrow path={[[152, 70], [152, 84], [49, 84], [49, 71]]} dashed />
+        <Label at={[100, 80]} size={12} soft>time ends</Label>
+        <Arrow path={[[277, 28], [277, 14], [174, 14], [174, 27]]} dashed />
+        <Label at={[225, 10]} size={12} soft>declined</Label>
+      </>
+    ),
+  },
+  "booking-first": {
+    height: 92,
+    alt: "Visitors send requests to the booking service, which uses the database with the seats and calls the payment provider.",
+    draw: () => (
+      <>
+        <Box at={[4, 24]} size={[100, 44]} label="Visitors" />
+        <Arrow path={[[106, 46], [155, 46]]} />
+        <Box at={[158, 24]} size={[110, 44]} label="Booking service" filled />
+        <Arrow path={[[270, 38], [327, 24]]} />
+        <Arrow path={[[270, 54], [327, 72]]} />
+        <Store at={[330, 2]} size={[106, 44]} label="Seats" />
+        <Box at={[330, 54]} size={[106, 34]} label="Payments" dashed />
+      </>
+    ),
+  },
+  "booking-race": sequence(
+    "Asha starts the payment before her hold expires. The hold then expires and Ben holds the same seat. The provider confirms Asha's charge afterwards.",
+    ["Asha", "Service", "Payments", "Ben"],
+    [
+      [0, 1, "10:09:50 pay"],
+      [1, 2, "charge"],
+      [3, 1, "10:10:05 hold same seat"],
+      [1, 3, "held, since time ended", true],
+      [2, 1, "10:10:10 charged", true],
+    ],
+  ),
+  "booking-payment": sequence(
+    "The service assigns the seats to booking 4417 in the database, then charges the provider, and then confirms the booking and creates the tickets.",
+    ["Browser", "Service", "Database", "Payments"],
+    [
+      [0, 1, "pay"],
+      [1, 2, "assign seats"],
+      [1, 3, "charge 178.00"],
+      [3, 1, "successful", true],
+      [1, 2, "confirm, tickets"],
+      [1, 0, "confirmed", true],
+    ],
+  ),
+  "booking-waiting": {
+    height: 84,
+    alt: "One million visitors are in the waiting room. 16.7 per second receive a pass and enter the booking, in which at most 5,000 customers are active. They select from 50,000 seats.",
+    draw: () => (
+      <>
+        <Box at={[4, 14]} size={[128, 52]} label="Waiting room" sub="1,000,000 visitors" />
+        <Arrow path={[[134, 40], [197, 40]]} />
+        <Label at={[165, 32]} size={12}>pass</Label>
+        <Label at={[165, 58]} size={11.5} soft>16.7 per s</Label>
+        <Box at={[200, 14]} size={[116, 52]} label="Booking" sub="5,000 customers" filled />
+        <Arrow path={[[318, 40], [345, 40]]} />
+        <Store at={[348, 10]} size={[88, 60]} label="Seats" sub="50,000" />
+      </>
+    ),
+  },
+  "booking-places": {
+    height: 92,
+    alt: "A line with the places from 1 to 10 million, which are drawn before the start, followed by places in the order of arrival. The visitors below the limit are admitted.",
+    draw: () => (
+      <>
+        <Box at={[4, 26]} size={[90, 30]} label="admitted" filled />
+        <Box at={[94, 26]} size={[216, 30]} label="waiting, drawn at random" />
+        <Box at={[310, 26]} size={[126, 30]} label="order of arrival" dashed />
+        <Arrow path={[[94, 18], [130, 18]]} />
+        <Label at={[88, 20]} anchor="end" size={12}>limit</Label>
+        <Label at={[4, 76]} anchor="start" size={12} soft>1</Label>
+        <Label at={[310, 76]} size={12} soft>10 million</Label>
+        <Label at={[310, 90]} size={12} soft>start of the sale</Label>
+      </>
+    ),
+  },
+  "booking-design": {
+    height: 224,
+    alt: "Visitors read the status file and the map from the CDN and register in the waiting room, which uses Redis and publishes the limit to the CDN. Visitors with a pass use the booking service, which uses the database and the payment provider. Workers read the outbox from the database, send emails, request refunds and resolve payments.",
+    draw: () => (
+      <>
+        <Box at={[4, 78]} size={[84, 44]} label="Visitors" />
+        <Arrow path={[[90, 88], [131, 30]]} />
+        <Box at={[134, 6]} size={[92, 40]} label="CDN" sub="status, map" />
+        <Arrow path={[[268, 26], [229, 26]]} />
+        <Label at={[248, 18]} size={11.5} soft>limit</Label>
+        <Box at={[270, 6]} size={[84, 40]} label="Waiting room" filled />
+        <Arrow path={[[90, 100], [312, 100], [312, 49]]} />
+        <Label at={[200, 92]} size={12}>register</Label>
+        <Arrow path={[[356, 26], [373, 26]]} />
+        <Store at={[376, 2]} size={[60, 48]} label="Redis" />
+        <Arrow path={[[46, 124], [46, 168], [131, 168]]} />
+        <Label at={[90, 160]} size={12}>with pass</Label>
+        <Box at={[134, 146]} size={[92, 44]} label="Booking" filled />
+        <Arrow path={[[228, 168], [267, 168]]} />
+        <Store at={[270, 140]} size={[74, 56]} label="Database" sub="with outbox" />
+        <Arrow path={[[346, 168], [363, 168]]} />
+        <Box at={[366, 146]} size={[70, 44]} label="Workers" filled />
+        <Arrow path={[[401, 144], [401, 119]]} />
+        <Box at={[350, 82]} size={[86, 34]} label="Payments" dashed />
+        <Arrow path={[[214, 144], [240, 118], [347, 110]]} />
+      </>
+    ),
+  },
 };

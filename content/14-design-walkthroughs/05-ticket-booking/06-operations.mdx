@@ -1,0 +1,15 @@
+export const page = { id: "ticket-operations", title: "The operations and their results" };
+
+| Operation | Request | Special results |
+|---|---|---|
+| Map of a section | `GET /events/{id}/sections/{section}` | A few seconds old |
+| Hold selected seats | `POST /events/{id}/holds` | 409 if a seat is taken |
+| Hold the best seats | The same, with `{ "quantity": 2 }` | 409 if none are available |
+| Release a hold | `DELETE /events/{id}/holds` | |
+| Pay | `POST /events/{id}/bookings` | 409 expired, 402 declined, 202 unresolved |
+
+The separation into two operations has a further consequence. Between them, the customer can close the page, lose the connection or continue on another device. The hold belongs to the account and not to the browser, so the customer can continue on the phone with the same seats.
+
+The first operation needs no idempotency key. If its response is lost and the browser repeats the request, the service finds that the seats are already held by the same customer. It returns the existing hold with the original end.
+
+The second operation needs a key, because a repetition could charge the card twice. The browser creates it when the customer opens the payment page, as described in Section 3.6.

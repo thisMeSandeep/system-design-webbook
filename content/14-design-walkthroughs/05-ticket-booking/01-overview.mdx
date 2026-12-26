@@ -1,0 +1,16 @@
+export const page = { id: "ticket-booking" };
+export const concept = { title: "Ticket Booking", depth: "D3" };
+
+A company sells tickets for concerts and sports events. Most events are sold over several weeks without difficulty. For a few of them, a million people want one of 50,000 seats, and all of them arrive at the moment when the sale begins.
+
+Every seat exists only once. If two people hold a ticket for the same seat, the error is discovered at the entrance, and no other unit can replace it. In Section 14.4, the units of a product were interchangeable. Here, each seat is a separate item that a customer chooses deliberately.
+
+## Step 1: Functional requirements
+
+1. Customers can view an event and a map with the available seats.
+2. They select up to four seats, which are then held for them while they pay.
+3. After the payment, they receive their tickets. If they do not pay in time, the seats become available again.
+4. For events with standing places, customers select only a quantity.
+5. The organiser can cancel an event, and all customers receive a refund.
+
+The following are excluded: the creation of events and maps, the resale between customers, and the inspection of the tickets at the entrance.

@@ -1,0 +1,18 @@
+export const page = { id: "ticket-failures", title: "The effect of failures" };
+
+## Step 8: Bottlenecks and failures
+
+| Failure | Effect | Reaction |
+|---|---|---|
+| Booking instance | Requests in progress fail | Holds and bookings remain in the database |
+| Primary database | No holds for about 30 seconds | Failover to a synchronous replica |
+| Payment provider | Bookings remain `paying` | Admission stops until it responds |
+| Redis of the waiting room | No new places or invitations | The status file shows the last limit |
+| Process for the limit | The limit does not increase | A second process takes over |
+| CDN | Visitors receive no status | The browsers wait longer and try again |
+
+After a failover of the database, many holds may have expired without a fault of the customers. The operators can extend these holds with one statement, as long as nobody else has taken the seats. This is a benefit of storing them as ordinary data.
+
+The places in Redis need a copy, because a million people have waited for them. As each place is signed and stored in the browser, a visitor can present it even if Redis has lost it. Redis is needed only to prevent a second registration, and its data can be created again from the presented places.
+
+If the sale must be stopped completely, the state in the file changes to `paused`. The page explains the reason, and all places remain valid. Without such a message, visitors would reload the page and open further windows.

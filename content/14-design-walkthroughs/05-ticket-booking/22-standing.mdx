@@ -1,0 +1,20 @@
+export const page = { id: "ticket-standing", title: "Standing places" };
+
+Standing places are not numbered. The simplest model is a counter, with the conditional update from Section 4.9. A hold additionally needs an expiry time, which a counter does not have.
+
+A hold is therefore a row of its own with a quantity and an end. When it expires, the counter must be increased again. This requires a job, and the property that expiry needs no process is lost.
+
+As an alternative, one row can be created for each place, with numbers that are never displayed. A hold takes any free ones:
+
+```sql
+SELECT seat_id FROM seats
+WHERE event_id = 7 AND section = 'STANDING' AND booking_id IS NULL
+  AND (held_until IS NULL OR held_until <= now())
+LIMIT 2 FOR UPDATE SKIP LOCKED;
+```
+
+The found rows are then updated like selected seats. The complete process for the payment and the expiry remains the same.
+
+This also removes the contention from Section 4.11. With one counter and a transaction of 5 milliseconds, at most 200 holds per second are possible. Here, the quantity is divided between 20,000 rows, and `SKIP LOCKED` gives each transaction different ones.
+
+A table with 20,000 small rows for an event is inexpensive. Section 5.5 described the division into ten rows, for which a customer may have to try several. With one row for each place, this complication does not arise.

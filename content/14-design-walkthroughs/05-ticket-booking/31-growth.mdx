@@ -1,0 +1,17 @@
+export const page = { id: "ticket-growth", title: "Capacity and growth" };
+
+A popular sale uses 450 of the 1,500 statements per second that we assume for the database. The normal load of 190 is added. If three popular sales begin at the same time, 3 × 450 + 190 = 1,540 are needed, which is too much.
+
+Several solutions are possible.
+
+1. **Different times.** The sales begin at 10:00, 10:30 and 11:00. This costs nothing and should be agreed with the organisers first.
+2. **Fewer active customers** for each event. The sales take longer, but the total load remains constant.
+3. **Separate databases.** Every row belongs to exactly one event, so the events can be distributed between several databases. A directory states where each event is stored.
+
+The third solution is much simpler here than in Section 14.4. A booking never includes seats of two events, so all transactions remain within one database. The list of all bookings of a customer is the only query that needs several databases, and it can be answered from a separate copy.
+
+A single event cannot be divided as easily. Even the largest building has only about 100,000 seats, however. The number of bookings for an event is therefore limited by nature, and only the number of visitors can increase further. The waiting room is responsible for them, and its load is mostly processed by the CDN.
+
+## Old data
+
+After an event has taken place, its seats are no longer needed. The rows are deleted some weeks later, whereas the bookings and tickets are retained for accounting.

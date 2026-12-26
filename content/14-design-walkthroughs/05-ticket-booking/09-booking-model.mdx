@@ -1,0 +1,27 @@
+export const page = { id: "ticket-booking-model", title: "Bookings and tickets" };
+
+```sql
+CREATE TABLE bookings (
+  id          bigint PRIMARY KEY,
+  event_id    bigint NOT NULL,
+  customer_id bigint NOT NULL,
+  state       text NOT NULL,     -- 'paying', 'confirmed', 'failed'
+  total       numeric(10, 2) NOT NULL,
+  created_at  timestamptz NOT NULL
+);
+CREATE TABLE tickets (
+  code         text PRIMARY KEY, -- random, shown as a barcode
+  booking_id   bigint NOT NULL REFERENCES bookings (id),
+  event_id     bigint NOT NULL,
+  seat_id      text NOT NULL,
+  cancelled_at timestamptz
+);
+CREATE UNIQUE INDEX one_ticket_per_seat
+  ON tickets (event_id, seat_id) WHERE cancelled_at IS NULL;
+```
+
+A ticket is created only after the payment has been confirmed. Its code is a random value of 128 bits, so that nobody can guess a valid one.
+
+The last statement creates a unique index that includes only valid tickets. If an error in the code ever allowed a second booking of the same seat, the database would reject the second ticket. The conditions in the later statements prevent this case, and the index is an additional protection for the most important rule of the system.
+
+All tables contain the ID of the event. No operation of a customer concerns two events at the same time, so the data can later be divided by event without difficulty.

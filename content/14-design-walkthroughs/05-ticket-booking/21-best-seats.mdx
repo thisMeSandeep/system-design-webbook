@@ -1,0 +1,25 @@
+export const page = { id: "ticket-best-seats", title: "Selecting seats automatically" };
+
+The seats of one booking should be next to each other. The following function receives the free seat numbers of one row in ascending order:
+
+```js
+function findAdjacent(free, count) {
+  let fallback = null;
+  let start = 0;
+  for (let i = 1; i <= free.length; i++) {
+    if (i < free.length && free[i] === free[i - 1] + 1) continue;
+    const length = i - start; // a group of adjacent seats has ended
+    if (length >= count) {
+      const seats = free.slice(start, start + count);
+      if (length - count !== 1) return seats;
+      fallback ??= seats; // would leave a single seat
+    }
+    start = i;
+  }
+  return fallback;
+}
+```
+
+A single remaining seat is difficult to sell, because most people attend in groups. The function therefore prefers a group that does not leave one, and uses the others only if necessary.
+
+If all customers received the first suitable row, they would compete for the same seats again. The service therefore selects a random row among the best 20. It locks the free seats of this row with `FOR UPDATE SKIP LOCKED`, so that a row on which another customer is working appears to have fewer free seats. The service does not wait, but tries another row if none are suitable.

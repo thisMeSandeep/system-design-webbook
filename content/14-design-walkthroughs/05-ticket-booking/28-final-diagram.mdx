@@ -1,0 +1,14 @@
+export const page = { id: "ticket-final-diagram", title: "The complete design" };
+
+<Figure name="booking-design">The complete design. The upper part serves a million visitors, and the lower part a few thousand customers.</Figure>
+
+| Component | Reason |
+|---|---|
+| CDN | Status file, map and static pages for all visitors |
+| Waiting room with Redis | Places, invitations and active customers |
+| Booking service | Requests with a valid pass |
+| Relational database | Holds, bookings and tickets in short transactions |
+| Job for unresolved payments | Every booking receives a final result |
+| Outbox and workers | Email with the tickets, and refunds |
+
+For normal events, the waiting room is not used, and the booking service creates the pass itself. The remaining process is identical. A separate system for popular events would be tested only on the days on which a failure has the worst consequences.

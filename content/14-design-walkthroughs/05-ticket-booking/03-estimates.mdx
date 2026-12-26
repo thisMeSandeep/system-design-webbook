@@ -1,0 +1,19 @@
+export const page = { id: "ticket-estimates", title: "Estimating the normal load" };
+
+## Step 3: Estimates
+
+We assume 300,000 tickets per day for all events, 2.5 tickets for each booking, 100 page views for each booking, and a peak of five times the average.
+
+<WorkedExample>
+**Bookings:** 300,000 ÷ 2.5 = 120,000 per day, which is 1.4 per second on average and **7 per second** at the peak.
+
+**SQL statements:** about 27 for each booking, including unsuccessful selections. At the peak, this is 7 × 27 ≈ **190 per second**.
+
+**Page views:** 12 million per day, or **694 per second** at the peak.
+
+**Seats:** 20,000 future events with 5,000 seats on average are **100 million rows**. With 100 bytes each, they need 10 GB.
+</WorkedExample>
+
+These values are small. One database and a few service instances could process them, and the pages of the events can be cached.
+
+The normal load therefore does not justify a complicated design. Everything unusual in this system is caused by the few events for which the demand is far greater than the number of seats. The estimate for such an event follows on the next page.

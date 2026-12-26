@@ -1,0 +1,24 @@
+export const page = { id: "ticket-hold-transaction", title: "Holding the seats" };
+
+Customer 51 selects two seats. They are held together or not at all:
+
+```sql
+BEGIN;
+SELECT seat_id FROM seats
+WHERE event_id = 7 AND seat_id IN ('B-12-4', 'B-12-5')
+ORDER BY seat_id FOR UPDATE;
+
+UPDATE seats
+SET held_by = 51, held_until = now() + interval '8 minutes'
+WHERE event_id = 7 AND seat_id IN ('B-12-4', 'B-12-5')
+  AND booking_id IS NULL
+  AND (held_until IS NULL OR held_until <= now());
+-- Two rows must have been updated. Otherwise: ROLLBACK.
+COMMIT;
+```
+
+The update contains the complete rule. A seat can be held if it has no booking and no current hold. If only one of the two rows is changed, the service rolls the transaction back and returns 409 with the seat that is no longer available.
+
+The first statement locks the rows in a fixed order. Without it, two customers who select the same two seats could each lock one of them and wait for the other. PostgreSQL would recognise this deadlock and end one transaction, as described in Section 4.11, but only after a delay of about one second.
+
+The transaction takes a few milliseconds and does not wait for the customer. The lock of the database and the hold of the customer are thus two different mechanisms. The lock protects the change, and the hold is ordinary data.

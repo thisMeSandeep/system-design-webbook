@@ -1,0 +1,23 @@
+export const page = { id: "ticket-duration", title: "The duration of a hold" };
+
+The duration is a compromise. A short hold causes stress and unsuccessful payments. A long one blocks seats for customers who will not pay.
+
+<WorkedExample>
+Suppose that 30% of the holds are not paid, and that each contains 2.5 seats. During a popular sale, 16.7 holds per second are created.
+
+Unpaid seats: 16.7 × 0.3 × 2.5 ≈ 12.5 per second.
+
+With a duration of **8 minutes**, 12.5 × 480 = **6,000 seats** are blocked by holds that will expire. This is 12% of the building.
+
+With **15 minutes**, it would be 12.5 × 900 = **11,250 seats**.
+</WorkedExample>
+
+The blocked seats are not lost, because they become free again. They extend the sale, however, and visitors see them as unavailable in the meantime.
+
+The actual times should be measured. If 95% of the customers complete the payment within 6 minutes, 8 minutes are sufficient.
+
+## Preventing misuse
+
+Without limits, one person could hold many seats repeatedly without buying them. A customer can therefore hold at most four seats for an event, and a new selection releases the previous one. After five expired holds for the same event, the account must wait for some minutes.
+
+A hold must not be extended by selecting the same seats again. Before the old hold is released, the service therefore compares the selections. If a requested seat is already held by the same customer, the new hold keeps the original end.

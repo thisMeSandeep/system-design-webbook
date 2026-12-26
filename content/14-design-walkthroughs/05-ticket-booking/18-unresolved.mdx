@@ -1,0 +1,15 @@
+export const page = { id: "ticket-unresolved", title: "Payments without a result" };
+
+A booking in the state `paying` has no time limit, so it must be guaranteed that it ends. Otherwise, a failed instance could block a seat until the event.
+
+A scheduled job examines all bookings that have been in this state for more than two minutes, and asks the provider for the current result. Three cases are possible.
+
+1. **The charge is complete.** The job stores the result, in the same way as the service would have done.
+2. **The bank is waiting for the customer.** The customer has not yet confirmed the payment on the phone. The job continues to wait until 10 minutes have passed.
+3. **No result after 10 minutes.** The job asks the provider to cancel the payment.
+
+The third case requires care. The seat may be released only after the provider has confirmed the cancellation. If the customer confirmed the payment at the same moment, the provider answers that the payment has succeeded, and the booking is completed.
+
+The provider thus decides which of the two events was first. The rule is the same as before, but it is applied in the external system: exactly one place must make the decision.
+
+If the provider does not respond at all, the seats remain blocked. During an outage of an hour, this can affect several thousand seats. They are not lost, because the sale continues afterwards, and this is less harmful than a seat with two paying customers.

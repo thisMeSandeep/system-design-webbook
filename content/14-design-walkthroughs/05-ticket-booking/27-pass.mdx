@@ -1,0 +1,22 @@
+export const page = { id: "ticket-pass", title: "The pass and automated programs" };
+
+A visitor below the limit exchanges the place for a **pass**. This is a signed value with the account, the event and an expiry time of 20 minutes:
+
+```text
+event=7; customer=51; expires=1795170120; signature=9f3a...
+```
+
+Every request to the booking service must contain it. The service verifies the signature without a database query, as with the tokens in Section 12.2. A visitor who knows the address of the booking page therefore cannot avoid the waiting room.
+
+The place itself is signed as well. Otherwise, a visitor could change the number in the browser.
+
+## Automated programs
+
+The random places remove the advantage of speed, but not that of many accounts. A person with 1,000 accounts has 1,000 chances. The following measures make this more expensive:
+
+- The account must have a verified telephone number and must have been created before the sale was announced.
+- One payment card can be used for at most four tickets for each event.
+- Registrations from the same address or device are limited, as in Section 14.2.
+- Suspicious bookings are examined after the sale. The tickets can be cancelled and offered again.
+
+No measure is complete, and each can affect honest customers, such as families that share a connection. A person should therefore examine doubtful cases before tickets are cancelled.

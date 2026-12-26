@@ -1,0 +1,21 @@
+export const page = { id: "ticket-waiting-room", title: "The waiting room" };
+
+## Step 7: Deep dive into a popular sale
+
+The booking works for a moderate number of customers. A **waiting room** ensures that only this number is admitted. All other visitors see a page with their position.
+
+<Figure name="booking-waiting">The waiting room is separated from the booking. Only visitors with a valid pass reach the booking service.</Figure>
+
+How many customers should be active at the same time?
+
+<WorkedExample>
+We permit **5,000 active customers**, each of whom stays for 5 minutes on average.
+
+**Admissions:** according to Little's law, 5,000 ÷ 300 s ≈ **16.7 per second**.
+
+**Load on the database:** 16.7 × 27 statements ≈ **450 per second**, or 30% of its capacity.
+
+**Duration:** if 70% of the customers buy, 20,000 ÷ 0.7 ≈ 28,571 must be admitted. The first 5,000 enter at the start, and the others need 23,571 ÷ 16.7 ≈ 1,411 seconds. With the last visits, the sale takes about **29 minutes**.
+</WorkedExample>
+
+The limit is not chosen according to the servers, which could support more customers. With 5,000 customers and 2.5 seats each, 12,500 seats are considered at the same time, or a quarter of the building. A higher number would mainly increase the conflicts.

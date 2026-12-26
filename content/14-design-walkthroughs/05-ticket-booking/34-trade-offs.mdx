@@ -1,0 +1,20 @@
+export const page = { id: "ticket-trade-offs", title: "The trade-offs" };
+
+## Step 9: Trade-offs
+
+| Decision | Advantage | Cost |
+|---|---|---|
+| Holds in the database | The promise survives a failover | Lower rate than Redis |
+| Expiry is evaluated, not executed | No job is needed | Every query must contain the condition |
+| Seats are assigned before the charge | Nobody pays for a lost seat | Seats can be blocked by unresolved payments |
+| Waiting room | Constant load, less conflict | Visitors have to wait |
+| Random places | Speed and reloading have no effect | Arriving early has no advantage |
+| Map is a few seconds old | Low load | Some selections fail |
+
+## Alternatives for the sale
+
+Some organisers avoid the simultaneous start. Customers register during a week and state their wishes. The tickets are then drawn, and the successful customers receive a message and pay within two days.
+
+This removes the peak completely, and the waiting room is not necessary. The disadvantages are a longer process and customers who no longer want their tickets when they receive the message. The remaining parts, namely the hold, the payment and the expiry, are still needed, but with a duration of days instead of minutes.
+
+The question of whether a simultaneous start is required at all should therefore be asked before the design begins.

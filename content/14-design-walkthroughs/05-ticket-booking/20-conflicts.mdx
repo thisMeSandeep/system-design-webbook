@@ -1,0 +1,18 @@
+export const page = { id: "ticket-conflicts", title: "Conflicts during the selection" };
+
+While a customer considers the map, others take seats. The probability of a conflict depends on how many free seats remain.
+
+<WorkedExample>
+During a popular sale, 16.7 × 2.5 ≈ 42 seats per second are held. A customer needs 30 seconds to select two seats. In this time, about 1,250 seats are taken.
+
+**With 25,000 free seats:** each selected seat is taken with a probability of 1,250 ÷ 25,000 = 5%. For two seats, the selection fails in 1 − 0.95² ≈ **10%** of the cases.
+
+**With 5,000 free seats:** the probability is 25% for each seat, and 1 − 0.75² ≈ **44%** for two.
+</WorkedExample>
+
+The calculation assumes that all seats are equally popular. In reality, most customers prefer the same ones near the stage, and the first seconds of a sale are considerably worse.
+
+Repeated conflicts are frustrating and cause additional load. Two measures reduce them.
+
+- **The system selects the seats.** The customer states the quantity and a price category. This is the default for popular events, and the selection on the map is offered later.
+- **The map shows changes immediately.** After a conflict, the response contains the current state of the section, so that the next attempt does not use the same outdated map.

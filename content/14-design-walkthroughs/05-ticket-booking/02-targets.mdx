@@ -1,0 +1,19 @@
+export const page = { id: "ticket-targets", title: "Non-functional requirements" };
+
+## Step 2: Non-functional requirements
+
+| Quality | Target |
+|---|---|
+| Correctness | A seat is never sold twice |
+| Payment | Nobody pays without receiving a ticket or a refund |
+| Hold | A held seat remains available to its customer for the displayed time |
+| Latency | 95% of the seat selections answered within 500 milliseconds |
+| Freshness | The map may be a few seconds old |
+| Popular sale | One million visitors, without a failure of the system |
+| Fairness | The chance does not depend on the speed of the internet connection |
+
+The third row is a promise to the customer. If the page shows five remaining minutes, the seat must not be given to somebody else after four. This is a stricter requirement than in a store, where the reservation is not visible.
+
+Fairness is an unusual requirement, but it has a large influence on the design. If the fastest request wins, automated programs win. Customers also reload the page continuously, because this appears to improve their chance, and thereby multiply the load.
+
+It is not a target that everyone can buy a ticket. With one million visitors and 50,000 seats, most will not succeed. They should learn this as early as possible, and not after an hour of error messages.

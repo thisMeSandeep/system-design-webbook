@@ -1,0 +1,17 @@
+export const page = { id: "ticket-popular-estimate", title: "Estimating a popular event" };
+
+One million visitors open the page at 10:00, when the sale of 50,000 seats begins.
+
+<WorkedExample>
+**Successful bookings:** 50,000 ÷ 2.5 = **20,000**. At most 2% of the visitors can receive tickets.
+
+**Without any control:** if each visitor sends one request every 5 seconds, 1,000,000 ÷ 5 = **200,000 requests per second** arrive.
+
+**Instances:** at 200 requests per second for each, 1,000 instances would be necessary for a few minutes.
+</WorkedExample>
+
+Even if this capacity were available, the result would be poor. All visitors would see the same map and select from the same seats. Nearly every selection would fail, because the seat had already been taken a moment before.
+
+The number of people who select seats at the same time should therefore correspond to the number of seats. The others wait outside the actual system. The work is then determined by the seats and no longer by the visitors.
+
+This is a general approach for limited goods. If the demand cannot be satisfied, additional servers only increase the speed at which people are rejected. We first design the booking for a moderate number of customers, and then the waiting room that ensures this number.

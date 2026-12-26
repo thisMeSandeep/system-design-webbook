@@ -1,0 +1,15 @@
+export const page = { id: "ticket-path", title: "Following one customer" };
+
+Asha wants two tickets for an event whose sale begins at 10:00.
+
+1. At 9:40, she opens the page and registers. She receives the random place 61,300, which is not displayed yet.
+2. At 10:00, the status file changes to `open`. The limit increases quickly at first, because 5,000 customers can enter.
+3. At 10:01, the limit exceeds 61,300. Her browser requests a pass and opens the booking.
+4. She asks for two seats in the middle category. The service finds B-12-4 and B-12-5 and holds them until 10:10.
+5. At 10:09:50, she confirms the payment. The seats are assigned to booking 4417, and the time limit ends.
+6. The bank asks for a confirmation on her phone. At 10:11, the charge succeeds.
+7. The booking is confirmed, and the tickets are created. The email follows a few seconds later.
+
+In the sixth step, the original hold would have expired one minute before. Another customer who had tried to select B-12-4 at 10:10:30 would have received the answer that the seat is not available, since `booking_id` was set.
+
+If Asha had confirmed at 10:10:05, the first transaction would have changed no row. She would have received the message that the time has ended, and no charge would have been attempted.

@@ -1,0 +1,29 @@
+export const page = { id: "ticket-api", title: "The API" };
+
+## Step 4: APIs
+
+The booking consists of two operations, since the customer needs time to pay after selecting the seats.
+
+```http
+POST /events/7/holds
+
+{ "seats": ["B-12-4", "B-12-5"] }
+
+201 Created
+{ "seats": ["B-12-4", "B-12-5"], "total": 178.00,
+  "expiresAt": "2026-11-20T10:14:30Z" }
+```
+
+```http
+POST /events/7/bookings
+Idempotency-Key: "5b0c..."
+
+{ "seats": ["B-12-4", "B-12-5"], "paymentMethodId": "pm_61" }
+
+201 Created
+{ "id": 4417, "state": "confirmed", "tickets": [ ... ] }
+```
+
+The first response contains the time at which the hold ends, and not only its duration. The browser displays the remaining time, but the server decides.
+
+The second request contains no price. The service calculates the total from the seats that it has stored.

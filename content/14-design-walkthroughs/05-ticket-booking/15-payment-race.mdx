@@ -1,0 +1,15 @@
+export const page = { id: "ticket-payment-race", title: "When the time ends during the payment" };
+
+## Step 7: Deep dive into the payment
+
+The customer confirms the payment ten seconds before the end, and the provider needs 20 seconds.
+
+<Figure name="booking-race">The hold expires while the payment is in progress. Both customers have acted correctly, but only one can receive the seat.</Figure>
+
+Three simple solutions are not sufficient.
+
+- **Checking the hold before the payment** does not help, because it was still valid at that time.
+- **Checking it after the payment** recognises the problem too late. The customer has already paid.
+- **A longer hold** makes the case less frequent, but does not exclude it.
+
+The purpose of the time limit is to release the seats of customers who do nothing. It should therefore end before the payment begins. From this moment, only the result of the payment decides about the seat.

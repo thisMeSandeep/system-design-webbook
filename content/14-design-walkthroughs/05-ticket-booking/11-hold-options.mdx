@@ -1,0 +1,19 @@
+export const page = { id: "ticket-hold-options", title: "Ways of holding a seat" };
+
+## Step 7: Deep dive into the hold
+
+A hold lasts for several minutes, during which the customer enters the payment data. Three implementations are common.
+
+| Implementation | Evaluation |
+|---|---|
+| Row lock in an open transaction | Needs one database connection for each customer for several minutes |
+| Entry in Redis with an expiry time | Fast, but can be lost during a failover |
+| Columns with an expiry time in the database | One short transaction, stored reliably |
+
+The first one is excluded. With 5,000 customers, 5,000 transactions would remain open, and a restart of the service would release all seats.
+
+The second is used by many systems. A command such as `SET seat:7:B-12-4 51 NX EX 480` holds a seat for customer 51. It is a lease, as described in Section 10.6. After a failover of Redis, the same seat might be given to a second customer, so the database must still verify the seat at the time of payment. One of the two customers would then be rejected, although the page had promised the seat.
+
+The third keeps this promise, because the hold is as durable as the booking. Its rate is limited by the database. According to the later calculation, a popular sale needs about 450 statements per second, which one database can process.
+
+We therefore use the database. Redis would be appropriate if the rate of the holds exceeded its capacity, and the weaker promise were acceptable.

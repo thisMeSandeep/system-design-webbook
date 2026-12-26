@@ -1,0 +1,19 @@
+export const page = { id: "ticket-seat-map", title: "The map of the seats" };
+
+Customers need a current map in order to select seats that are still free. The map is requested far more often than it changes.
+
+It is divided into sections. The overview shows the number of free seats in each of the 100 sections, and the customer opens one with 500 seats.
+
+<WorkedExample>
+5,000 customers request a section every 3 seconds: 5,000 ÷ 3 ≈ **1,667 requests per second**.
+
+If each response is stored for 1 second, the database is queried at most once per second for each section: **100 queries per second**.
+
+One character for each seat gives a response of about **500 bytes**.
+</WorkedExample>
+
+The response is the same for all customers, so the CDN can store it for one second. The map contains only two states, free and not free. Whether a seat is held or sold is not relevant for others.
+
+The seats of the current customer are added in the browser. They are known from the response to the hold, and would otherwise appear as taken.
+
+A connection with SSE or WebSockets would show changes earlier. However, it needs an open connection for each customer, and most changes concern seats that the customer is not considering. Requests at intervals are sufficient, since the hold verifies the selection in any case.

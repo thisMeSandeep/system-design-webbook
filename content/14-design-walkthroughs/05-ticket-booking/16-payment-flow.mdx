@@ -1,0 +1,18 @@
+export const page = { id: "ticket-payment-flow", title: "The payment process" };
+
+<Figure name="booking-payment">The seats are assigned to the booking before the charge. The hold can then no longer expire.</Figure>
+
+The first transaction creates the booking and assigns the seats to it:
+
+```sql
+INSERT INTO bookings VALUES (4417, 7, 51, 'paying', 178.00, now());
+
+UPDATE seats SET booking_id = 4417
+WHERE event_id = 7 AND seat_id IN ('B-12-4', 'B-12-5')
+  AND held_by = 51 AND held_until > now() AND booking_id IS NULL;
+-- Two rows must have been updated. Otherwise: ROLLBACK, 409.
+```
+
+If the hold has expired, no charge is attempted. If the update succeeds, `held_until` no longer has any effect, because the condition for a new hold requires that `booking_id` is empty.
+
+The charge follows after the commit, with the key `booking-4417-charge`. The second transaction changes the booking from `paying` to `confirmed`, creates the tickets and stores the event for the email in the outbox.

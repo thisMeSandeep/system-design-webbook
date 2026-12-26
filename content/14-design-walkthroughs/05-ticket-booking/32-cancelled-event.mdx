@@ -1,0 +1,18 @@
+export const page = { id: "ticket-cancelled-event", title: "Cancelling an event" };
+
+If an event does not take place, 20,000 bookings must be refunded. This is a large number of external operations that must each be performed exactly once.
+
+1. The event receives the state `cancelled` in one transaction. New holds and payments check this state, and the waiting room is closed.
+2. A job reads the confirmed bookings in groups of 500. For each one, it marks the tickets as cancelled and creates a row in the table `refunds`.
+3. Workers send the refunds to the provider, with the key `booking-4417-refund`.
+4. The customer receives a message when the refund has been accepted.
+
+<WorkedExample>
+If the provider accepts 20 refunds per second in addition to the normal traffic, 20,000 ÷ 20 = 1,000 seconds are needed, or about **17 minutes**.
+</WorkedExample>
+
+A unique constraint on `refunds.booking_id` ensures that each booking is refunded only once, even if the job is interrupted and begins again.
+
+Payments that are in progress at the moment of the cancellation need attention. Their bookings are in the state `paying` and are not included in the first run. When such a payment succeeds, the second transaction finds that the event has been cancelled, and creates a refund instead of the tickets.
+
+If the event is only postponed, the tickets remain valid for the new date, and customers can request a refund within a certain period. This is the same process, but is started by each customer individually.

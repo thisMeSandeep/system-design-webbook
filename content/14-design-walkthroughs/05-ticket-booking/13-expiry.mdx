@@ -1,0 +1,17 @@
+export const page = { id: "ticket-expiry", title: "Expiry without a scheduled job" };
+
+A common design stores the state `held` and uses a scheduled job that changes it back to `free` after the time has passed. If this job stops, no seat becomes free again. If it is delayed, seats remain blocked, and if it runs too early, a customer loses a valid hold.
+
+In our design, the condition `held_until <= now()` is evaluated when somebody else wants the seat. An expired hold has no effect from the first moment, although its values are still stored. The next hold simply overwrites them.
+
+<KeyIdea>
+If the validity of a value can be determined from a stored time, no process has to run at that moment. The correctness then does not depend on a job that might fail.
+</KeyIdea>
+
+The comparison always uses the clock of the primary database. If each service instance used its own clock, an instance that is a few seconds ahead would regard a hold as expired too early.
+
+## Releasing a hold early
+
+A customer who selects other seats or leaves the page should release the old ones. The service first releases the present holds of the customer for this event, and then creates the new one, both in the same transaction.
+
+The browser also attempts to send a request when the page is closed. This message is unreliable, so it only improves the availability. The expiry covers all other cases.

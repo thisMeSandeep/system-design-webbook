@@ -1,0 +1,21 @@
+export const page = { id: "ticket-first-diagram", title: "The first diagram" };
+
+## Step 6: High-level diagram
+
+<Figure name="booking-first">The first design. Every visitor reaches the booking service and the database.</Figure>
+
+| Requirement | Result in this design |
+|---|---|
+| Seat is never sold twice | Depends on the statements for holding and paying |
+| Promise of the hold | Unclear if the time ends during the payment |
+| Normal load | Met with a few instances |
+| One million visitors | Not met |
+| Fairness | Not met, since the fastest request wins |
+
+For most events, this design is sufficient if the first two rows are solved carefully. Three areas need a detailed design:
+
+1. How is a seat held, and how does it become free again?
+2. How are the hold and the payment combined, although the payment is performed by an external system?
+3. How are a million visitors reduced to a number that the seats and the system can support?
+
+The map of the seats needs some attention as well, because it determines which seats the customers try to select.

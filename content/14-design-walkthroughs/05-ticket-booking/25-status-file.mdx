@@ -1,0 +1,24 @@
+export const page = { id: "ticket-status-file", title: "Informing a million visitors" };
+
+A million waiting visitors want to know their position. If the service calculated each answer, the waiting room would have the same problem as the booking.
+
+The position depends on two values. The place of the visitor is known to the browser. The current limit is the same for everyone and can be published in one file:
+
+```json
+{ "limit": 84200, "registered": 1000000, "perMinute": 1000,
+  "state": "open", "nextRequestSeconds": 10 }
+```
+
+The browser compares its place with the limit, and calculates the number of people in front and the expected waiting time.
+
+<WorkedExample>
+A visitor has place 384,200. Each number is used with a probability of 1,000,000 ÷ 10,000,000 = 0.1.
+
+People in front: (384,200 − 84,200) × 0.1 = **30,000**.
+
+Expected waiting time: 30,000 ÷ 1,000 per minute = **30 minutes**. The seats will probably be sold before.
+</WorkedExample>
+
+The file is delivered by the CDN with a lifetime of 5 seconds. A million requests every 10 seconds are 100,000 per second, but each location of the CDN contacts our server only once in 5 seconds.
+
+If this is still too much, the value `nextRequestSeconds` is increased. Visitors with a high place can also use a longer interval than those who will be admitted soon. The page states honestly when the tickets will probably not be sufficient.

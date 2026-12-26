@@ -1,0 +1,24 @@
+export const page = { id: "ticket-seat-model", title: "The data model of the seats" };
+
+## Step 5: Data model
+
+The seats of a building are the same for each event, but their availability is not. When an event is created, one row is therefore generated for each seat of this event.
+
+```sql
+CREATE TABLE seats (
+  event_id   bigint NOT NULL,
+  seat_id    text NOT NULL,            -- 'B-12-4'
+  section    text NOT NULL,            -- 'B'
+  price      numeric(10, 2) NOT NULL,
+  held_by    bigint,                   -- customer
+  held_until timestamptz,
+  booking_id bigint,
+  PRIMARY KEY (event_id, seat_id)
+);
+```
+
+The primary key begins with the event, so the seats of one event are stored next to each other in the index. An additional index on `(event_id, section)` supports the map.
+
+The price is stored for each seat, because it can differ between events and between the seats of a section. The position of the seat on the map belongs to the building and is stored in a static file.
+
+The last three columns describe the availability. `held_by` and `held_until` record a hold, and `booking_id` connects the seat with a booking.

@@ -1,0 +1,21 @@
+export const page = { id: "ticket-observing", title: "Observing a sale" };
+
+A popular sale lasts for half an hour. There is no time for a long analysis, so the important values are shown together on one page.
+
+| Measurement | Expected during the sale |
+|---|---|
+| Active customers | Close to 5,000 |
+| Invitations and the share that is used | Stable |
+| Share of holds that fail because of a conflict | Below 20%, increasing near the end |
+| Share of holds that are paid | About 70% |
+| Oldest booking in the state `paying` | Below 10 minutes |
+| Seats: free, held, in payment, sold | The sum is always 50,000 |
+| Latency of the hold and the payment | Within the targets |
+
+A sudden decrease of paid holds indicates a problem with the payment, even if no errors are recorded. The number of active customers alone would remain normal.
+
+## Tests
+
+The most important property is verified with a simultaneous test. 1,000 clients try to hold and pay for 100 seats, with random delays, expired holds and lost responses of a simulated provider. At the end, each seat has at most one valid ticket, and every successful charge belongs to a ticket or a refund.
+
+A second test covers the waiting room with a million simulated visitors. As it mainly uses the CDN, it must be announced to its operator. A sale for a smaller event with the waiting room enabled is a useful rehearsal.

@@ -1,0 +1,25 @@
+export const page = { id: "ticket-payment-results", title: "The possible results" };
+
+| Result of the charge | Booking | Seats |
+|---|---|---|
+| Successful | `confirmed` | Remain assigned, and tickets are created |
+| Declined | `failed` | Return to a hold of three minutes |
+| Customer cancels | `failed` | Become free |
+| Unknown | Remains `paying` | Remain assigned until the result is known |
+
+After a declined card, the customer should be able to use another one. The seats are therefore not released immediately:
+
+```sql
+UPDATE bookings SET state = 'failed'
+WHERE id = 4417 AND state = 'paying';
+
+UPDATE seats
+SET booking_id = NULL, held_until = now() + interval '3 minutes'
+WHERE event_id = 7 AND booking_id = 4417;
+```
+
+The second statement is executed only if the first has changed a row. Otherwise, another process has already completed the booking.
+
+The next attempt creates a new booking with a new ID, and therefore also a new key for the charge. With the old key, the provider would return the earlier rejection. After three declined attempts, the seats are released, so that the time cannot be extended indefinitely.
+
+The process has the same structure as the order in Section 14.4. The difference is that the reservation begins before the customer decides to pay, and therefore needs a time limit of its own.

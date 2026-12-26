@@ -1,0 +1,26 @@
+export const page = { id: "ticket-controller", title: "Controlling the admission" };
+
+A process increases the limit once per second. It has to consider the visitors who have been invited but have not yet arrived, because their browsers read the file only every 10 seconds.
+
+```js
+// maxActive: 5000, maxStep: 100 invitations per second
+function invitations({ active, invited, maxActive, maxStep }) {
+  const free = maxActive - active - invited;
+  return Math.max(0, Math.min(free, maxStep));
+}
+
+function nextLimit(limit, count, { registered, draw }) {
+  if (limit >= draw) return limit + count; // places after the start
+  const step = Math.round((count * draw) / registered);
+  return Math.min(draw, limit + step);
+}
+```
+
+- `active` is the number of customers in the booking who have been seen within the last minute.
+- `invited` is the number of invitations during the last 30 seconds that have not been used.
+
+Without the second value, the process would see free capacity for 10 seconds after each increase, and would invite 100 more visitors every second.
+
+Many visitors have closed the page in the meantime. Their invitations expire after 30 seconds in this calculation, and others follow. A visitor who returns later may still enter, but may have to wait briefly if no capacity is free.
+
+The process needs no knowledge of the seats. It observes only the number of active customers, so it adapts automatically if they need more or less time than expected. If the booking service has problems, the operators can set `maxActive` to zero, and the waiting visitors keep their places.
