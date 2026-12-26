@@ -1,0 +1,16 @@
+export const page = { id: "acid", title: "The four guarantees" };
+
+The guarantees of a transaction are described by four properties, whose initial letters form the abbreviation **ACID**.
+
+| Property | Guarantee | Example in Pantry |
+|---|---|---|
+| **Atomicity** | All changes are applied, or none of them | The stock is not reduced without an order |
+| **Consistency** | The declared rules are satisfied when the transaction ends | Stock is not negative, and every item belongs to an order |
+| **Isolation** | Concurrent transactions affect one another only in defined ways | Another request does not see a partly created order |
+| **Durability** | A committed change is not lost after a failure | A paid order still exists after the server restarts |
+
+Atomicity in this context refers to failures and not to concurrency. It ensures that a transaction is not partly applied, while isolation determines what other transactions can observe while it is running. A single statement outside an explicit transaction is also atomic, so an `UPDATE` that matches 50 rows changes all of them or none.
+
+Consistency is a shared responsibility. The database can enforce the constraints that have been declared, but it cannot recognise a rule that exists only in the code. If the service calculates an incorrect total, the transaction is committed with the incorrect value. The word also has a different meaning in discussions of distributed systems, where it concerns whether readers observe the latest data. Chapter 10 discusses that meaning.
+
+Isolation is the least absolute of the four properties. Databases offer several levels, and the default usually permits some interactions between transactions. The next three sections examine these interactions in detail.

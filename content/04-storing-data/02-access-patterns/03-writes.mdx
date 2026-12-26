@@ -1,0 +1,13 @@
+export const page = { id: "designing-for-writes", title: "Separating data that changes differently" };
+
+Columns that describe the same item do not always belong in the same table. It is also important to consider how often each column changes, and which operations change it.
+
+In Pantry, stock is stored separately from the product details. Every order updates the stock, whereas the description of a product may remain unchanged for months. If both were stored in one row, a sale would lock and rewrite the row that contains the description, and a catalogue manager editing the text could be delayed by customers placing orders. Sections 4.11 and 4.13 explain these effects.
+
+Large values are another reason for separation. Suppose each product had a detailed manual of 200 KB. A query that lists 20 products does not need the manuals, and storing them in a separate table makes it less likely that they are read unintentionally. PostgreSQL already moves large values out of the main row, but a query that requests all columns with `SELECT *` still retrieves them.
+
+## Recording events instead of replacing values
+
+Some operations need the history of a value and not only its current state. The `state` column of an order shows that it has been shipped, but not when it was packed or by whom. Pantry can add a table named `order_events` with one row for each transition, containing the order ID, the new state, the time and the person responsible.
+
+The current state remains in `orders`, because most operations need only that value. The event is inserted in the same transaction as the update, so the two cannot disagree.

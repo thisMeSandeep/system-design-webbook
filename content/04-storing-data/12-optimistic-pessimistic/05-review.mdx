@@ -1,0 +1,16 @@
+export const page = { id: "locking-review", title: "Combining strategies safely" };
+
+Different operations may use different strategies for the same data, but they must be compatible. A version check detects only those changes that increase the version. If a script updates the price without changing the version, a manager with the old version can overwrite the new price without being informed. Some teams use a database trigger to increase the version on every update, so that no program can omit it.
+
+A version also protects only the row in which it is stored. If a decision depends on several rows, a change to one of them may not affect the version that is checked. For example, an order and its items can be treated as one unit by increasing the version of the order whenever an item changes.
+
+<CommonMistakes>
+- Holding a database lock while a user completes a form.
+- Reading the version again immediately before the update, which removes the protection for the time in between.
+- Repeating a rejected change automatically, although a person made the decision with outdated information.
+- Using a version check for a value that many requests change at the same time.
+</CommonMistakes>
+
+<Interview>
+State the expected frequency of conflicts, because it determines the choice. Then describe what the user sees when a conflict occurs.
+</Interview>

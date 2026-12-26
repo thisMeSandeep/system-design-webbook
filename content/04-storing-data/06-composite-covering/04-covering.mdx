@@ -1,0 +1,16 @@
+export const page = { id: "covering-indexes", title: "Answering a query from the index alone" };
+
+An index lookup normally has two steps. The database finds the entries in the index, and then reads the corresponding rows from the table to obtain the remaining columns. The rows may be stored in many different pages, so the second step is often the more expensive one.
+
+If the index already contains every column that the query needs, the second step can be omitted. An index with this property is called a **covering index** for that query, and PostgreSQL reports an **index-only scan**.
+
+```sql
+CREATE INDEX products_list ON products (category, price, id)
+INCLUDE (name);
+```
+
+The columns after `INCLUDE` are stored in the leaves but do not affect the order. When we listed 20 products from one category in our test, the index without the name read about 40 pages, because the 20 products were stored in different parts of the table. The covering index read 4.
+
+This benefit has a cost. The index is larger, and every change to a product name must also update it. A covering index is therefore justified for a frequent query that needs a few small columns, such as the product list, and not for queries that return the entire row.
+
+In PostgreSQL, the database may still read the table for rows in pages that have changed recently, because the index does not record which transactions may see a row. Section 4.13 explains the reason. The benefit is therefore greatest for data that changes infrequently.

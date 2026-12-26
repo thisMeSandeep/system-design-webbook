@@ -1,0 +1,11 @@
+export const page = { id: "dirty-and-non-repeatable-reads", title: "Dirty and non-repeatable reads" };
+
+Suppose a catalogue manager changes a price from 39 to 3.90 by mistake, notices the error and rolls back the transaction. If a customer's request had read the price 3.90 in the meantime, it would have used a value that was never committed. This is a **dirty read**. Almost all databases prevent it by default.
+
+A **non-repeatable read** involves only committed data. A transaction reads a row, another transaction changes it and commits, and the first transaction reads the row again.
+
+<Figure name="non-repeatable">The same transaction reads two different prices, although both were committed.</Figure>
+
+Whether this matters depends on the operation. A product page reads the price once, so the effect cannot occur. During checkout, the service might read the price to calculate the total and read it again to store the order items. If the price changed between the two reads, the total would not match the sum of the items.
+
+This example can be corrected without a higher isolation level. The service reads each price once, keeps it in memory and uses it for both calculations. Reducing the number of times that a value is read is often the simplest solution.

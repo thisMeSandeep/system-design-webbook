@@ -1,0 +1,19 @@
+export const page = { id: "index-column-order", title: "Choosing the order of the columns" };
+
+A reliable starting point is to place columns that are compared with `=` first, followed by the columns used for sorting or for a range.
+
+The warehouse query selects orders with `state = 'paid'` and returns the oldest 50. If the index is defined on `(state, created_at)`, the paid orders are adjacent and already sorted by time. The database goes to the first one and reads 50 entries.
+
+If the index is defined on `(created_at, state)`, the entries are sorted by time, and paid orders are found between orders in every other state. The oldest paid order may appear after hundreds of thousands of orders that have already been shipped.
+
+<WorkedExample>
+Both indexes were tested with 1 million orders, of which the most recent 500 were in the paid state.
+
+`(state, created_at)` read **5 pages**.
+
+`(created_at, state)` read **3,868 pages**, which is almost the entire index.
+</WorkedExample>
+
+Both indexes contain the same columns and occupy the same space, so the difference results only from their order.
+
+A range condition limits the use of the columns that follow it. With an index on `(category, price, created_at)` and the condition `price > 20`, the matching entries are sorted by price. The creation dates are in order only among products with the same price, so the index cannot return the results sorted by date.

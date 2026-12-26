@@ -1,0 +1,14 @@
+export const page = { id: "isolation-levels" };
+export const concept = { title: "Isolation levels", depth: "D3" };
+
+The safest behaviour for concurrent transactions would be to execute them one after another. No transaction could then observe the incomplete work of another. However, a transaction that takes ten seconds would delay all others, even those that use different data.
+
+Databases therefore execute transactions concurrently and offer several **isolation levels**, which define how much one transaction can be affected by others. A higher level prevents more problems, but it may cause transactions to wait or to be cancelled and repeated.
+
+The levels are commonly described by the undesirable effects, or **anomalies**, that they permit. The following pages explain three of them that the SQL standard defines.
+
+- A **dirty read** returns data that has not been committed.
+- A **non-repeatable read** occurs when the same row is read twice and has changed.
+- A **phantom read** occurs when the same query is executed twice and returns a different set of rows.
+
+It is important to understand these effects because most applications use the default level of their database without having chosen it, and the default normally permits some of them.

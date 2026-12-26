@@ -1,0 +1,20 @@
+export const page = { id: "choosing-indexes", title: "Choosing indexes from queries" };
+
+Indexes should be derived from the queries that the application executes, and not from the columns that appear important. For each access pattern in Section 4.2, we identify the columns that are used to select and order the rows.
+
+| Query | Index |
+|---|---|
+| View a product | Primary key of `products` |
+| List products in a category by price | `products (category, price, id)` |
+| List a customer's orders, newest first | `orders (customer_id, created_at, id)` |
+| List orders to be packed, oldest first | `orders (created_at, id)`, paid orders only |
+| View the items of an order | Primary key of `order_items` |
+| Log in by email | Unique constraint on `email` |
+
+The database creates an index automatically for each primary key and unique constraint, because it needs one to detect duplicate values. The last two rows therefore require no additional index.
+
+## Foreign keys
+
+PostgreSQL does not create an index for a foreign key column, although some other databases, including MySQL with InnoDB, do. The column often needs one. It is commonly used in joins, and when a referenced row is deleted, the database must check whether any other row still refers to it. Without an index, this check scans the entire table.
+
+In Pantry, `order_items.product_id` is the second column of the primary key, so that index cannot be used efficiently to find all orders for one product. If the support team needs this query, or if products are deleted, a separate index is required.

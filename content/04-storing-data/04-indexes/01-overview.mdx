@@ -1,0 +1,18 @@
+export const page = { id: "indexes" };
+export const concept = { title: "Indexes", depth: "D3" };
+
+Consider the query that lists the orders of one customer:
+
+```sql
+SELECT id, state, total, created_at FROM orders
+WHERE customer_id = 51
+ORDER BY created_at DESC LIMIT 20;
+```
+
+The rows of the table are not stored in order of customer, so the database cannot know where the orders of customer 51 are. Without further information, it must examine every row. This is called a **sequential scan** or a full table scan, and its cost grows with the size of the table.
+
+An **index** is a separate structure that contains the values of one or more columns in sorted order, together with the location of each row. The database can find a value in the index quickly and then read only the matching rows.
+
+<Figure name="index-lookup">Without an index, every row is examined. With an index, only the matching rows are read.</Figure>
+
+An index does not change the result of a query, only the work required to produce it. It can therefore be added or removed without changing the application code.

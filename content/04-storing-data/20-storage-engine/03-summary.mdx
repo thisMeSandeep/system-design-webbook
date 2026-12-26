@@ -1,0 +1,12 @@
+export const page = { id: "chapter-4-summary", title: "Chapter summary" };
+
+This chapter explained how Pantry's data is organised, retrieved and protected. The tables store each fact once, and constraints enforce the rules that must always be true. Indexes, chosen from the main queries, allow the database to read a few pages instead of an entire table. Transactions ensure that an order and its stock change together, and conditional updates prevent the last item from being sold twice. A relational database suits these requirements, while the images are kept in object storage.
+
+All of this takes place on one database server, which Chapter 1 identified as the first bottleneck and a single point of failure. Chapter 5 explains how data can be copied to other servers, and how it can be divided when one server is no longer sufficient.
+
+<TryIt>
+1. Pantry adds product reviews. Define the table with its keys and constraints, and ensure that a customer can review each product only once. Choose the index for listing the newest reviews of a product.
+2. Two customers order the last two units of a product, one unit each, while a third orders both. Describe the possible results when the service uses a conditional update.
+3. A service has 6 instances with a pool of 15 connections each, and the database permits 100. Determine what happens when a deployment temporarily doubles the number of instances. The service could require up to 180 connections.
+4. Display the plan of an important query in a system that you work on. Identify how each table is read, and compare the estimated and actual numbers of rows.
+</TryIt>

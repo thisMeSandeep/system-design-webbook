@@ -1,0 +1,15 @@
+export const page = { id: "testing-races", title: "Testing concurrent operations" };
+
+A protection against race conditions should be verified with a test that sends requests at the same time. For the stock, the test sets the available quantity to 10 and sends 50 simultaneous orders for one unit each. Exactly 10 orders must succeed, 40 must be rejected, and the final quantity must be 0.
+
+All three results should be checked. In the example at the beginning of this section, the final quantity was correct although too many orders had been accepted. The test should use the same type of database as production, because a simplified replacement in memory may process requests one after another and hide the problem. It should also be repeated several times, since a single successful run does not prove that the requests overlapped.
+
+<CommonMistakes>
+- Checking that a value is unused and then inserting it, without a unique constraint.
+- Reading a number, changing it in the code and writing it back.
+- Testing only with sequential requests.
+</CommonMistakes>
+
+<Interview>
+When a design contains a limited resource, describe the race condition before you are asked about it. Show the two requests, identify the interval between the check and the change, and explain how one conditional statement removes it.
+</Interview>

@@ -1,0 +1,21 @@
+export const page = { id: "index-not-used", title: "Conditions that prevent index use" };
+
+Some conditions refer to an indexed column but cannot use the sorted order of the index.
+
+| Condition | Problem | Solution |
+|---|---|---|
+| `lower(email) = 'asha@example.com'` | The index contains the original values, not the converted ones | Create an index on `lower(email)` |
+| `name LIKE '%pan%'` | The beginning of the value is unknown | Use a text search index |
+| `created_at + interval '1 day' > now()` | A calculation is applied to the column | Write `created_at > now() - interval '1 day'` |
+
+As the third example shows, the column should appear by itself on one side of the comparison.
+
+<CommonMistakes>
+- Creating an index for every column. Each one has a cost, and a query usually needs one index that covers its conditions together.
+- Creating an index that another index already covers, such as `(customer_id)` in addition to `(customer_id, created_at)`.
+- Adding an index to a large production table with a command that blocks writes. PostgreSQL provides `CREATE INDEX CONCURRENTLY` for this situation.
+</CommonMistakes>
+
+<Interview>
+Name the query first and then the index that supports it. Mention the cost for writes, and explain why it is acceptable for the expected ratio of reads to writes.
+</Interview>

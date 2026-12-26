@@ -1,0 +1,18 @@
+export const page = { id: "preventing-deadlocks", title: "Preventing deadlocks" };
+
+A deadlock requires a cycle, so it can be prevented if all transactions obtain their locks in the same order. In Pantry, the service sorts the items by product ID before reserving them. Both orders then attempt to lock the lid first. One succeeds, and the other waits without holding any lock that the first requires.
+
+The rule must apply to every operation that locks the same rows. Cancelling an order also updates the stock of several products, so it must use the same sorting. If an operation needs rows from more than one table, the order of the tables should be defined as well, for example orders before stock.
+
+A single statement that updates several rows does not guarantee the order in which they are locked. When this matters, the rows can be locked beforehand in a defined order:
+
+```sql
+SELECT product_id FROM stock
+WHERE product_id IN ('lid-28', 'pan-28')
+ORDER BY product_id
+FOR UPDATE;
+```
+
+Two further measures reduce the probability of a deadlock. Short transactions hold locks for less time, so they overlap less often. Suitable indexes also help, particularly in MySQL, where an update without an index may lock many more rows than it changes.
+
+Since these measures cannot exclude every case, the service should repeat a transaction that was cancelled because of a deadlock. Two or three attempts with a short random delay are normally sufficient.

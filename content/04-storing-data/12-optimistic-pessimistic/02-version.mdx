@@ -1,0 +1,17 @@
+export const page = { id: "version-column", title: "Implementing optimistic locking" };
+
+The usual implementation adds a version number to the table. Every update increases it, and includes the version that was read earlier in its condition.
+
+```sql
+SELECT name, price, version FROM products WHERE id = 'pan-28';
+-- Returns version 7.
+
+UPDATE products SET price = 35.00, version = version + 1
+WHERE id = 'pan-28' AND version = 7;
+```
+
+If one row is updated, nobody has changed the product since it was read. If no rows are updated, the version is no longer 7, and the operation must not continue with the old data. The comparison and the update are one statement, so two requests with version 7 cannot both succeed.
+
+This is the database part of the conditional updates in Section 3.2. The API returns the version as an `ETag`, the client sends it back in `If-Match`, and the service includes it in the update. The check then covers the entire period during which a person was editing the product, and not only the processing of the last request.
+
+An update time is sometimes used in place of a version number. This is less reliable, because two changes can have the same time if the clock is not sufficiently precise. A number that increases with every change does not have this limitation.

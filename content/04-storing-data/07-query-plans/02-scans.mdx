@@ -1,0 +1,22 @@
+export const page = { id: "scan-types", title: "How tables are read" };
+
+After the index is created, the plan for the same query changes:
+
+```text
+Limit  (actual time=0.093..0.157 rows=2)
+  ->  Index Scan using orders_customer_created on orders
+        Index Cond: (customer_id = 51)
+```
+
+The sort is no longer present, because the index returns the rows in the required order. The following methods of reading a table appear most often in PostgreSQL plans.
+
+| Step | Meaning | Interpretation |
+|---|---|---|
+| Seq Scan | Reads the entire table | Expected for small tables, or when most rows match |
+| Index Scan | Reads the index, then the matching rows | Efficient for a small number of rows |
+| Bitmap Heap Scan | Collects matches from the index, then reads the table pages in order | Efficient for a moderate number of rows |
+| Index Only Scan | Reads only the index | Efficient, if few table rows must be checked |
+
+A sequential scan is not necessarily a problem. It is a concern when the scan reads many rows, only a few of them are used, and the query is executed often.
+
+It is also important to distinguish between `Index Cond` and `Filter`. An index condition determines which part of the index is read, whereas a filter is applied to rows after they have been read. A plan may therefore use an index and still be slow, if the filter discards most of the rows.

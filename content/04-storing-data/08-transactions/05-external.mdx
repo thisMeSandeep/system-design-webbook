@@ -1,0 +1,17 @@
+export const page = { id: "transactions-external-effects", title: "Effects outside the database" };
+
+A rollback reverses changes in the database, but it cannot reverse actions in other systems. If a transaction sends an email and is then rolled back, the customer has received a confirmation for an order that does not exist. A charge made by the payment provider also remains in place.
+
+Calling another system during a transaction causes a second problem. While the service waits for the response, the transaction remains open and holds its locks and its connection.
+
+<WorkedExample>
+Suppose the call to the payment provider takes 2 seconds and is made inside the transaction. The transaction has already updated the stock of the frying pan, so other orders for the same pan must wait.
+
+The store can then accept at most 1 ÷ 2 = **0.5 orders per second** for this product.
+
+If the transaction contains only database statements and takes 5 milliseconds, the limit is 1 ÷ 0.005 = **200 orders per second**.
+</WorkedExample>
+
+For these reasons, Pantry divides the order process into two transactions with the payment between them, as described in Section 3.6. The first reserves the stock and stores a pending order. The second records the result of the payment. Between them, the order is in a state that other parts of the system can recognise and complete if the service stops.
+
+The confirmation email presents a similar difficulty, because the order is stored in the database and the email job is stored in a queue. Chapter 9 describes the **transactional outbox**, which allows both to be recorded in one transaction.

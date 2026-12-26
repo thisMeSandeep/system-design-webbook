@@ -1,0 +1,11 @@
+export const page = { id: "normal-forms", title: "The first three normal forms" };
+
+**First normal form (1NF)** requires each column to contain a single value. A column such as `product_ids` with the content `pan-28, lid-28` does not satisfy this requirement. The database cannot verify the references in the list or easily find the orders that contain a particular product. The solution is to store one row for each item.
+
+**Second normal form (2NF)** applies to tables whose key consists of several columns. Every other column must depend on the complete key. In the table on the previous page, the key is the combination of `order_id` and `product_id`. The quantity depends on both, but the product name depends only on `product_id`, and the email address depends only on `order_id`. These columns belong in the tables for products and orders.
+
+**Third normal form (3NF)** requires that columns do not depend on other columns that are not part of the key. After the previous step, the orders table might contain `customer_id` and `customer_email`. The email address is determined by the customer rather than by the order, so it belongs in the table of customers.
+
+In practice, these rules can be summarised in one question: does this column describe the item identified by the key, and nothing else? If it describes something else, it should usually be moved to the table for that item.
+
+The schema in Section 4.1 is in third normal form. The product name is stored only in `products`, and the email address only in `customers`.

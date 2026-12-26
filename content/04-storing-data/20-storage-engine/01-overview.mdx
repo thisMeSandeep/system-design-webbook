@@ -1,0 +1,10 @@
+export const page = { id: "storage-engine" };
+export const concept = { title: "Inside a storage engine", depth: "D1" };
+
+The **storage engine** is the part of a database that organises data on the disk and in memory. A general understanding of it explains several observations in this chapter, such as why a scan is measured in pages, and how a commit can be both fast and durable.
+
+Tables and indexes are divided into **pages** of a fixed size, for example 8 KB in PostgreSQL and 16 KB in InnoDB. The database always reads and writes complete pages. If a query needs one row of 100 bytes, the entire page that contains it is loaded.
+
+Pages that have been used recently are kept in memory, in an area called the **buffer pool** or shared buffers. If the required page is already there, no disk access is necessary. A database performs well when the frequently used pages, which are known as the **working set**, fit into memory. When the data grows beyond this point, more reads require the disk, and response times can increase noticeably without any change to the queries or the traffic.
+
+This also explains why unnecessary indexes and large columns affect other operations. They occupy pages in the same memory, and therefore reduce the space available for useful data.

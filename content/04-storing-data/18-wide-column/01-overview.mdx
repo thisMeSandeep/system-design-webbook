@@ -1,0 +1,12 @@
+export const page = { id: "wide-column" };
+export const concept = { title: "Wide-column databases", depth: "D1" };
+
+A **wide-column database** is designed for very large amounts of data and a high rate of writes. Examples are Apache Cassandra, ScyllaDB, HBase and Google Cloud Bigtable. The data is distributed between many servers, and capacity is increased by adding more of them.
+
+In Cassandra, the primary key of a table has two parts. The **partition key** determines which servers store the rows, and the **clustering columns** determine the order of the rows within the partition.
+
+<Figure name="wide-column">All readings from one sensor are stored together and sorted by time.</Figure>
+
+Suppose Pantry's warehouse had sensors that recorded the temperature every second. With the sensor and the date as the partition key and the time as the clustering column, the readings of one sensor for one day are stored next to each other. A query for a particular sensor between 10:00 and 11:00 reads one continuous section from one partition.
+
+A query for all sensors with a temperature above 30 degrees does not specify a partition. The database would have to ask every server, so such a query is normally avoided or rejected. The data would instead be written to a second table that is organised for this question.

@@ -1,0 +1,13 @@
+export const page = { id: "table-keys", title: "Primary and foreign keys" };
+
+Every table needs a reliable way to identify one row. The **primary key** is a column, or a combination of columns, whose value is unique and always present. The database rejects a second row with the same primary key.
+
+There are two ways to choose it. A **natural key** is a value that already identifies the item outside the database, such as an email address. A **surrogate key** has no meaning outside the system and is generated only to identify the row, such as the order number 8812.
+
+An email address may appear suitable for customers, but customers change their email addresses. If orders referred to a customer by email, every order would have to be updated at the same time. Surrogate keys avoid this problem because there is never a reason to change them. The email address can still be declared unique without being the primary key.
+
+## References between tables
+
+A **foreign key** is a column whose value refers to a row in another table. The column `orders.customer_id` contains the ID of a customer, and declaring it as a foreign key instructs the database to verify the reference. An order for a customer that does not exist is then rejected.
+
+Without this declaration, the column would contain the same values, but nothing would prevent an error in the code from storing an incorrect one. Such rows are usually discovered much later, when a page fails because the customer of an order cannot be found.

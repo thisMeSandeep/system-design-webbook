@@ -1,0 +1,22 @@
+export const page = { id: "four-isolation-levels", title: "The four standard levels" };
+
+The SQL standard defines four levels according to the anomalies that they must prevent.
+
+| Level | Dirty read | Non-repeatable read | Phantom read |
+|---|---|---|---|
+| Read uncommitted | Possible | Possible | Possible |
+| Read committed | Prevented | Possible | Possible |
+| Repeatable read | Prevented | Prevented | Possible |
+| Serializable | Prevented | Prevented | Prevented |
+
+**Serializable** has an additional meaning. The result must be the same as if the transactions had been executed one after another in some order. It therefore also prevents anomalies that are not included in the table.
+
+The standard specifies the minimum guarantees, and databases differ in how they implement them. The same name can therefore describe different behaviour.
+
+| Database | Default | Notable behaviour |
+|---|---|---|
+| PostgreSQL | Read committed | Repeatable read also prevents phantom reads. Read uncommitted behaves like read committed. |
+| MySQL (InnoDB) | Repeatable read | Ordinary reads use a snapshot, but updates and locking reads use the latest committed data |
+| SQL Server | Read committed | Reads may wait for writers, unless a snapshot option is enabled |
+
+An application that is moved from one database to another may therefore behave differently under concurrent load, even though every query remains valid. The documentation of the particular database should be consulted.

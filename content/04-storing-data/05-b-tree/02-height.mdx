@@ -1,0 +1,19 @@
+export const page = { id: "b-tree-height", title: "The height of the tree" };
+
+The number of pages read during a lookup depends on the number of levels, and this is small because each page contains many entries.
+
+<WorkedExample>
+In our test, an index with 1 million entries occupied about 3,850 pages, or approximately 260 entries per page. We assume that the upper levels contain a similar number of references.
+
+One level: 260 entries.
+
+Two levels: 260 × 260 ≈ **67,600** entries.
+
+Three levels: 260 × 67,600 ≈ **17.6 million** entries.
+</WorkedExample>
+
+A lookup among 1 million orders therefore reads three index pages, and the same index could grow to more than 17 million entries before a fourth level was needed. This corresponds to almost five years of orders for Pantry.
+
+In contrast, a binary tree, in which each node has only two branches, would require about 20 levels for 1 million values. If each level were read separately from a disk, the lookup would be much slower. The B-tree is designed for storage that is read in pages, because it uses the entire content of each page to reduce the number of further reads.
+
+The root and the upper levels are used by almost every lookup, so they usually remain in memory. In practice, a lookup often needs to read only the leaf and the table row from the disk, and sometimes neither.

@@ -1,0 +1,16 @@
+export const page = { id: "mvcc-cleanup", title: "Removing old versions" };
+
+Old versions occupy space and must be removed when no transaction can still need them. The method depends on the database.
+
+- **PostgreSQL** stores all versions in the table itself. A background process called **autovacuum** finds the versions that are no longer visible to any transaction and makes their space available for new rows.
+- **MySQL with InnoDB** changes the row in place and stores the information needed to reconstruct older versions in a separate area, the undo log, which is also cleaned in the background.
+
+A transaction that remains open for hours prevents this cleanup. The database cannot remove any version that the transaction might still read, so the old versions accumulate in every table that is frequently updated. Tables and indexes grow, and queries become slower because they must read more pages. This is called **bloat**. The cause may be a long report or a connection that was left inside an open transaction, and it may not appear related to the queries that become slow.
+
+Rows that are updated very frequently have a similar effect on a smaller scale. A counter that changes 100 times per second creates 100 versions per second, which is one more reason to keep such values in a small table of their own.
+
+<CommonMistakes>
+- Running long reports in a transaction on the main database without monitoring their duration.
+- Disabling autovacuum because it uses resources. The accumulated work becomes larger and is eventually unavoidable.
+- Assuming that MVCC prevents lost updates. It allows readers and writers to work together, but conflicting writes still require the techniques in this chapter.
+</CommonMistakes>

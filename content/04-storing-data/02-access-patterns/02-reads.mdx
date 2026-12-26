@@ -1,0 +1,16 @@
+export const page = { id: "designing-for-reads", title: "Following a read through the tables" };
+
+For each important operation, it is useful to write the query that it will execute. The product page requires the product details and a stock label, which are stored in two tables:
+
+```sql
+SELECT p.name, p.description, p.price, s.available
+FROM products p
+JOIN stock s ON s.product_id = p.id
+WHERE p.id = 'pan-28';
+```
+
+Both tables are accessed by primary key, so the database reads one row from each. A join of this kind is inexpensive, and there is no reason to avoid it by copying the stock into the product table.
+
+The query for an order page is similar. It retrieves the items of one order and the names of their products. With three items, the database locates the rows for the order and then looks up three products, which is still a small amount of work.
+
+Joins become expensive when they process many rows, not because they involve several tables. Listing the best-selling products of the past year must read millions of order items before it can return the first result. This query is different in kind from the others, and running it whenever a customer opens the home page would overload the database. Its result can be calculated once per hour and stored in a separate table, because a slightly outdated list is acceptable.

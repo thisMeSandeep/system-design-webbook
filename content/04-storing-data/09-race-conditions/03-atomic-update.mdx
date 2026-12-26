@@ -1,0 +1,12 @@
+export const page = { id: "atomic-update", title: "Combining the check and the change" };
+
+The simplest solution is to perform the check and the change in one statement, so that there is no interval between them.
+
+```sql
+UPDATE stock SET available = available - 1
+WHERE product_id = 'pan-28' AND available >= 1;
+```
+
+When two transactions execute this statement for the same row, the database allows one of them to proceed and requires the other to wait. After the first has been committed, the second examines the current value of the row, finds that it no longer satisfies the condition, and updates nothing.
+
+<Figure name="conditional-stock">The second update waits for the first, and then finds that no units are available.</Figure>

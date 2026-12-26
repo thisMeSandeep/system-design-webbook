@@ -1,0 +1,14 @@
+export const page = { id: "object-storage" };
+export const concept = { title: "Object storage", depth: "D2" };
+
+Chapter 1 estimated that Pantry's product images require 150 GB, compared with about 8 GB for the products and one year of orders. **Object storage** is designed for files of this kind. Examples are Amazon S3, Google Cloud Storage and Azure Blob Storage.
+
+Each file is stored as an **object**, which consists of three parts:
+
+- the **key**, which is the unique name of the object, such as `products/pan-28/8c1f-large.webp`
+- the **content**, which the service stores without interpreting it
+- the **metadata**, such as the content type, the size and the creation time
+
+Objects are grouped in **buckets**, to which settings such as access rights are applied. The key may contain slashes and resemble a path, but there are normally no real directories. The service displays keys with the same beginning as if they were in one folder.
+
+Objects are accessed through an HTTP API, using operations such as PUT, GET and DELETE. An object is generally replaced as a whole. It is not possible to change a few bytes in the middle, as with a file on a disk, so object storage is not suitable for data that is modified continuously.

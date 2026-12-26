@@ -1,0 +1,18 @@
+export const page = { id: "access-patterns-review", title: "Reviewing the model" };
+
+After writing the main queries, compare each one with the schema and ask three questions. Can the required rows be located without reading the entire table? Does the operation read much more data than it returns? Do two frequent operations modify the same row?
+
+If the answer reveals a problem, there are several possible changes, and they should be considered in order of cost. Adding an index does not affect the structure of the data. Splitting a table or storing a calculated value changes the code that writes the data, and introduces a second place that must be kept correct. Moving the data to another type of database is the most expensive change, because the application must then coordinate two systems.
+
+For Pantry, indexes are sufficient for every operation in the table on the first page of this section, except the list of best-selling products.
+
+<CommonMistakes>
+- Designing the tables without writing the queries that will use them.
+- Copying data to avoid a join before measuring whether the join is slow.
+- Using a JSON column for properties that need constraints or frequent filtering.
+- Giving a monthly report the same priority as an operation that runs every second.
+</CommonMistakes>
+
+<Interview>
+After presenting the tables, name the two or three most frequent operations and explain how each locates its rows. This shows that the model supports the requirements, and it leads naturally to a discussion of indexes.
+</Interview>

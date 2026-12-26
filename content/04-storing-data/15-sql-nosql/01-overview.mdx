@@ -1,0 +1,15 @@
+export const page = { id: "sql-vs-nosql" };
+export const concept = { title: "SQL vs NoSQL", depth: "D3" };
+
+The previous sections described relational databases, which are often called SQL databases after their query language. **NoSQL** is a general name for databases that use other models. It does not describe one technology, and the systems in this group differ from one another as much as they differ from relational databases.
+
+| Type | Data model | Examples |
+|---|---|---|
+| Key-value | A value located by its key | Redis, DynamoDB |
+| Document | Nested documents, similar to JSON | MongoDB, Firestore |
+| Wide-column | Rows grouped and sorted by a partition key | Cassandra, Bigtable |
+| Graph | Items and the connections between them | Neo4j |
+
+The boundaries are not strict. DynamoDB, for example, is a key-value database that also supports documents and sorted groups of items, while PostgreSQL can store and index JSON.
+
+Many of these systems were developed for applications whose data or write rate exceeded the capacity of one server. They distribute data between many machines, and in return they usually restrict the queries, joins or transactions that can be used. The question is therefore not which type is better, but whether an application benefits from the capabilities of a particular database and can accept its restrictions.

@@ -1,0 +1,13 @@
+export const page = { id: "write-ahead-log", title: "The write-ahead log" };
+
+A transaction may change rows in several tables and indexes, whose pages are located in different parts of the disk. Writing all of them before confirming the commit would be slow. Writing only some of them before a power failure would leave the data damaged.
+
+Databases solve both problems with a **write-ahead log**, or WAL. Before a changed page is written to its place on the disk, a description of the change is added to the end of the log. A commit requires only that the log has been written to permanent storage.
+
+<Figure name="write-ahead-log">The commit waits for the log. The changed pages are written to the tables later.</Figure>
+
+Writing to the end of one file is much faster than writing to many locations, and one write can include the commits of several transactions. The changed pages remain in memory and are written to the tables later in the background.
+
+If the server stops unexpectedly, the database reads the log when it starts again. It applies the changes of committed transactions that had not yet reached the tables, and ensures that uncommitted changes are not visible. This provides the atomicity and durability described in Section 4.8.
+
+The log is also useful for other purposes. It can be sent to another server, which applies the same changes and thus maintains a copy of the database. Chapter 5 begins with this technique.

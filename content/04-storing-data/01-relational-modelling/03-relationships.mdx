@@ -1,0 +1,11 @@
+export const page = { id: "table-relationships", title: "Representing relationships" };
+
+The relationships identified in Chapter 1 determine where the foreign keys are placed.
+
+<Figure name="pantry-schema">The main tables in Pantry. Each arrow represents a foreign key.</Figure>
+
+- **One to many.** A customer has many orders, and each order has one customer. The foreign key is stored on the "many" side, so each order contains a `customer_id`.
+- **Many to many.** An order contains many products, and a product appears in many orders. Neither table can hold the reference in a single column, so a third table is required. Each row in `order_items` connects one order with one product.
+- **One to one.** Each product has one stock record. The primary key of `stock` is also a foreign key to `products`, which ensures that a product cannot have two stock records.
+
+The table that connects two others often has data of its own. The quantity and the price paid belong neither to the order nor to the product, but to the combination of the two. When a relationship has its own properties, it is a sign that it should be represented by a table with a clear name.

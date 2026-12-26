@@ -1,0 +1,18 @@
+export const page = { id: "explicit-locks", title: "Locking a row before a decision" };
+
+Some decisions cannot be expressed as a condition in one update. The service must read several values, apply rules in the code and then write the result. It can prevent the data from changing in the meantime by locking the rows when it reads them.
+
+When a customer cancels an order, for example, the service must examine the state, determine whether a payment has to be refunded, return each item to stock and record the refund. The statement `SELECT ... FOR UPDATE` reads the order and locks it:
+
+```sql
+BEGIN;
+SELECT state, total FROM orders WHERE id = 8812 FOR UPDATE;
+-- The state is 'paid', so the order can be cancelled.
+UPDATE orders SET state = 'cancelled' WHERE id = 8812;
+UPDATE stock SET available = available + 2 WHERE product_id = 'pan-28';
+INSERT INTO refunds (order_id, amount, state)
+VALUES (8812, 78.00, 'pending');
+COMMIT;
+```
+
+The refund is sent to the payment provider after the commit, for the reasons given in Section 4.8.

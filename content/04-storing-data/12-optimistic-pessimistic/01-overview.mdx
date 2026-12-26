@@ -1,0 +1,17 @@
+export const page = { id: "optimistic-pessimistic" };
+export const concept = { title: "Optimistic vs pessimistic locking", depth: "D3" };
+
+When an operation reads data, makes a decision and writes the result, there are two general strategies for preventing conflicts.
+
+**Pessimistic locking** assumes that a conflict is likely. The operation locks the data before reading it, and others must wait until it has finished. The statement `SELECT ... FOR UPDATE` from the previous section is an example.
+
+**Optimistic locking** assumes that a conflict is unlikely. The operation reads the data without a lock, and verifies when writing that the data has not changed. If it has changed, the write is rejected and the operation must begin again.
+
+| | Pessimistic | Optimistic |
+|---|---|---|
+| When a conflict is prevented | Before the read | At the time of the write |
+| Effect on other operations | They wait | They proceed, but may fail |
+| Cost without a conflict | The lock is held, and others may be delayed | One additional comparison |
+| Cost with a conflict | Waiting time | The work must be repeated |
+
+Despite its name, optimistic locking does not hold a lock while the application is working. The database locks the row only briefly during the final update, as it does for every write.

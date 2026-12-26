@@ -1,0 +1,13 @@
+export const page = { id: "key-value-design", title: "Designing keys and values" };
+
+Because the key is the only means of finding the data, its structure is an important part of the design. A common convention combines the type of data and the identifier, as in `product:pan-28`. This prevents two features from using the same key for different purposes, and makes the content of the store easier to understand.
+
+The value should have a moderate size. If an application stores a customer's complete history under one key, every small change must read and write the entire value, and two simultaneous changes can overwrite each other. The race conditions from Section 4.9 also occur here. A sequence of `GET`, a change in the code and `SET` is not safe, so an atomic operation of the store, such as an increment or a conditional write, should be used.
+
+The durability of the data must also be known. An in-memory store may lose recent changes when it restarts, depending on its configuration. It may also be configured to remove keys when the memory is full. This is acceptable for a cached product, but not for the only copy of an order.
+
+<CommonMistakes>
+- Storing the only copy of important data in a store that is configured as a cache.
+- Searching for keys with a pattern during normal requests, which examines all keys.
+- Storing temporary data without an expiry time, so that the memory is gradually filled.
+</CommonMistakes>

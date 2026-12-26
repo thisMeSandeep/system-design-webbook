@@ -1,0 +1,19 @@
+export const page = { id: "database-pool-size", title: "Determining the size" };
+
+Little's law provides an estimate of the number of connections in use. Chapter 1 assumed 434 requests per second at the peak and three queries per request.
+
+<WorkedExample>
+434 × 3 ≈ 1,300 queries per second.
+
+If a query occupies a connection for 5 milliseconds on average, 1,300 × 0.005 = **6.5 connections** are in use across the entire service.
+
+With 4 instances and a pool of 10 connections each, 40 are available. This allows for variation, and for the loss of one instance.
+</WorkedExample>
+
+The result is often smaller than developers expect. A pool of 10 per instance is a reasonable starting point, to be adjusted using measurements.
+
+The total for all instances must remain below the limit of the database, with a reserve for background workers, administrative access and deployments, during which old and new instances may run at the same time.
+
+<Figure name="pool-total">The pools of all instances share the connections that the database permits.</Figure>
+
+If the number of instances increases from 4 to 12 while each has a pool of 10, the service may open 120 connections, which exceeds the default limit of 100. New instances then fail to connect, although each one is configured correctly.

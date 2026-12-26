@@ -1,0 +1,7 @@
+export const page = { id: "lock-effect", title: "How other operations are affected" };
+
+Suppose a member of the warehouse staff marks the same order as packed while the cancellation is in progress. The update requires a lock on the order, so it cannot proceed until the cancellation has finished.
+
+<Figure name="row-lock">The warehouse request waits until the cancellation has been committed, and then finds that the order is no longer paid.</Figure>
+
+The lock is effective only if every operation that changes the order either locks the row or includes the expected state in its update. An update that sets the state without any condition would wait for the lock and then overwrite the cancellation.

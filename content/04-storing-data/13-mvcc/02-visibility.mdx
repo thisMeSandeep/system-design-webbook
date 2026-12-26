@@ -1,0 +1,14 @@
+export const page = { id: "mvcc-visibility", title: "Determining the visible version" };
+
+In PostgreSQL, each transaction that changes data receives a number. Every row version stores the number of the transaction that created it and, if it has been replaced or deleted, the number of the transaction that did so.
+
+When a query begins, the database records which transactions have been committed. This information is the **snapshot**. A row version is visible if the transaction that created it is included in the snapshot, and the transaction that replaced it is not.
+
+The isolation levels differ in when the snapshot is created.
+
+- At **read committed**, each statement uses a new snapshot. A second query in the same transaction therefore observes changes that were committed after the first, which explains the non-repeatable read in Section 4.10.
+- At **repeatable read**, the snapshot is created by the first statement and used until the end of the transaction. All queries therefore observe the same state.
+
+A snapshot does not copy any data. It contains only information about transactions, so creating one is inexpensive regardless of the size of the database.
+
+A reader may observe an old version without being informed that a newer one exists. This is suitable for displaying data, but a decision such as reserving stock must use the current version. An `UPDATE` or `SELECT ... FOR UPDATE` therefore obtains a lock on the latest version of the row.

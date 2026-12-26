@@ -1,0 +1,13 @@
+export const page = { id: "phantom-reads", title: "Phantom reads" };
+
+A **phantom read** concerns a set of rows rather than the content of one row. A transaction executes a query with a condition, another transaction inserts or deletes a row that matches the condition, and the first query returns a different result when it is repeated.
+
+Suppose a job creates the daily sales report. It first calculates the total value of all orders for the day, and then calculates the total for each category. If an order is committed between the two queries, it is included in the second result but not in the first. The figures in the report do not agree, although every row in the database is correct.
+
+This problem cannot be solved by locking the rows that were read, because the new row did not exist at that time. The transaction needs a stable view of the entire data. At the **repeatable read** level in PostgreSQL, all queries in a transaction use the same **snapshot**, which contains the data that had been committed when the first query started. The report is then internally consistent, even if new orders are placed while it is being created.
+
+```sql
+BEGIN TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY;
+-- All queries in this transaction see the same data.
+COMMIT;
+```

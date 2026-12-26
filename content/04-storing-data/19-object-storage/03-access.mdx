@@ -1,0 +1,11 @@
+export const page = { id: "object-access", title: "Controlling access" };
+
+Product images are public, and customers receive them through the CDN. Other files are confidential. An invoice contains a name and an address, so it must be available only to the customer to whom it belongs.
+
+The bucket for invoices is therefore private, and the storage service rejects requests without valid credentials. When a customer requests an invoice, the service verifies that the order belongs to them and then creates a **presigned URL**. This is a URL that contains a signature and permits one operation on one object for a limited time.
+
+The same technique is useful for uploads. The browser can send a large file directly to the object storage, so its content does not pass through the Pantry service.
+
+<Figure name="presigned-upload">The service authorises the upload, and the browser sends the file directly to the storage.</Figure>
+
+Anyone who obtains a presigned URL can use it until it expires. The period should therefore be short, for example five minutes, and the URL should not be written to logs.

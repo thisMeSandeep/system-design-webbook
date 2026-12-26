@@ -1,0 +1,12 @@
+export const page = { id: "b-tree" };
+export const concept = { title: "How a B-tree index works", depth: "D2" };
+
+The most common type of index is the **B-tree**. It is the default in PostgreSQL, MySQL and most other relational databases. Understanding its structure explains which queries an index can support, and why its cost increases so slowly as the table grows.
+
+A B-tree consists of pages arranged in levels. The single page at the top is the **root**, and the pages at the bottom are the **leaves**. The leaves contain the indexed values in sorted order, together with the location of each row. The pages above them contain only enough values to determine which page to read next.
+
+<Figure name="b-tree">Finding customer 51. At each level, the values indicate which page to read next.</Figure>
+
+To find the orders of customer 51, the database begins at the root. The value 51 is between 40 and 80, so the database follows the second reference to a page on the next level. It repeats this process until it reaches the leaf that contains customer 51, and then reads the corresponding rows from the table.
+
+Every leaf is at the same distance from the root, so all lookups require approximately the same number of steps. This is the meaning of a **balanced** tree.

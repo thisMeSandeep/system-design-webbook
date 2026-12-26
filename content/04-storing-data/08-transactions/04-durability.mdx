@@ -1,0 +1,11 @@
+export const page = { id: "transaction-durability", title: "What durability includes" };
+
+When the database reports that a transaction has been committed, the changes must survive a sudden loss of power. The database ensures this by writing a description of the changes to a log on permanent storage before it confirms the commit. Section 4.20 describes this log.
+
+The guarantee has limits that should be understood when designing for failures.
+
+- **It applies to one database server.** If the disk is destroyed, the committed data is lost, unless it has also been copied to another machine. Pantry's requirement that a paid order must survive the loss of a machine therefore cannot be satisfied by transactions alone. It requires replication, which Chapter 5 explains.
+- **It depends on the configuration.** Most databases can be configured to confirm a commit before the log has been written to the disk. This increases the write rate, but the most recent transactions may be lost after a failure.
+- **It does not protect against errors.** A committed `DELETE` with an incorrect condition is as durable as any other change. Only a backup makes it possible to recover the data.
+
+There is also a case in which the client does not know the result. If the connection is lost while the commit is being processed, the transaction may or may not have been committed. This is the same uncertainty that Section 2.2 described for HTTP requests, and it has the same solution: the operation must be safe to repeat, or the service must verify the result by reading the data.

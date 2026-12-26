@@ -1,0 +1,11 @@
+export const page = { id: "deadlocks", title: "Deadlocks" };
+
+A **deadlock** occurs when two transactions each hold a lock that the other one requires. Neither can proceed, and waiting longer does not resolve the situation.
+
+<Figure name="deadlock">Order A has locked the pan and requires the lid. Order B has locked the lid and requires the pan.</Figure>
+
+Both customers ordered the same two products, but the products were listed in a different order in their carts. Each transaction reserved the first item successfully and then waited for the second.
+
+Databases detect this situation by examining which transactions are waiting for one another. When they find a cycle, they cancel one of the transactions with an error, and the other can then continue. PostgreSQL performs this check after a transaction has waited for one second by default, and reports error code `40P01`.
+
+A deadlock therefore does not block the system permanently, and it does not damage the data, because the cancelled transaction is rolled back completely. It does, however, delay both requests and cause one of them to fail unless the service repeats it. An occasional deadlock is acceptable, whereas a frequent one indicates that the order of operations should be changed.

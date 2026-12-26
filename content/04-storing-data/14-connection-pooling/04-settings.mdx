@@ -1,0 +1,22 @@
+export const page = { id: "pool-settings", title: "Settings and external poolers" };
+
+The following settings are available in most pool libraries under various names.
+
+| Setting | Purpose | Initial value |
+|---|---|---|
+| Maximum size | Limits the load on the database | 10 |
+| Waiting time | Returns an error instead of waiting indefinitely | 1 to 2 seconds |
+| Maximum lifetime | Replaces old connections, for example after a failover | 30 minutes |
+| Idle time | Closes connections that are not needed | 10 minutes |
+
+The service should also record the number of connections in use and the time that requests spend waiting. An increase in the waiting time is often the first sign of a problem in the database.
+
+When there are many instances, or when short-lived functions each open a connection, the individual pools can exceed the database limit even if they are small. An **external pooler** such as PgBouncer can be placed between the services and the database. It accepts thousands of client connections and shares a small number of database connections between them.
+
+In its transaction mode, a client holds a database connection only during a transaction. Features that rely on keeping the same connection, such as session settings, then do not work as expected.
+
+<CommonMistakes>
+- Creating a pool for every request instead of one for each instance.
+- Choosing the size for one instance without multiplying it by the number of instances.
+- Requesting a second connection while holding the first. If all requests do this at once, they wait for one another.
+</CommonMistakes>

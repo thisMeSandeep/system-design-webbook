@@ -1,0 +1,19 @@
+export const page = { id: "table-constraints", title: "Protecting data with constraints" };
+
+A **constraint** is a rule that the database checks on every write. If a change would violate the rule, the change is rejected and the stored data is not affected.
+
+| Constraint | Rule | Example in Pantry |
+|---|---|---|
+| `NOT NULL` | A value must be present | Every order has a state |
+| `UNIQUE` | No two rows have the same value | Customer email addresses |
+| `CHECK` | A condition must be true | Available stock is not negative |
+| `PRIMARY KEY` | Unique and present | Order ID |
+| `FOREIGN KEY` | The referenced row exists | The customer of an order |
+
+The service also validates its input, so these rules may seem to be repeated unnecessarily. The two checks have different purposes. Validation in the service produces a helpful error message for the client, whereas a constraint protects the data from every source, including background jobs, migration scripts and an engineer correcting a row by hand.
+
+Constraints also cover cases that the service cannot check reliably. If two customers register the same email address at the same moment, both requests may find that it is unused. A unique constraint ensures that only one of them succeeds, for the reasons explained in Section 4.9.
+
+<KeyIdea>
+Rules that must always be true should be declared in the database, because every program that writes the data is then subject to them.
+</KeyIdea>

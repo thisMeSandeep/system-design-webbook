@@ -1,0 +1,13 @@
+export const page = { id: "document-uses", title: "When to use a document database" };
+
+Document databases are suitable for data that is self-contained and varies in structure. Examples include articles with different types of content, product catalogues with many varying attributes, user settings, and forms whose fields are defined by the user. In each case, the application normally reads and writes one complete item.
+
+They are less suitable when many entities refer to one another, when rules must be enforced across entities, or when the data is analysed in ways that cannot be predicted.
+
+The JSON support in relational databases provides an intermediate option. As Section 4.2 showed, Pantry stores the variable properties of a product in a `jsonb` column and keeps the price and the stock in ordinary columns. This may be sufficient when only a small part of the data has a variable structure.
+
+<CommonMistakes>
+- Converting each relational table into a collection, which requires joins that the database supports only partly.
+- Embedding a list that grows without limit, such as the messages of a conversation.
+- Relying on a flexible structure without recording which fields the application expects. Many document databases can validate documents against a schema, and this feature should be used for important collections.
+</CommonMistakes>

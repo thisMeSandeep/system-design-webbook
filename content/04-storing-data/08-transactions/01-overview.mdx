@@ -1,0 +1,10 @@
+export const page = { id: "transactions" };
+export const concept = { title: "Transactions and ACID", depth: "D3" };
+
+Placing an order requires several changes. The service reduces the stock of each product, inserts the order and inserts the order items. If the service stops after the first change, the stock has been reduced for an order that does not exist. If it stops after the second, the warehouse receives an order without items.
+
+A **transaction** groups several statements into one unit. The changes become permanent only when the transaction is **committed**. If an error occurs before that point, the transaction is **rolled back**, and the database returns to the state that existed before it began.
+
+<Figure name="order-transaction">If the last product is not available, the earlier changes are also undone.</Figure>
+
+The service begins and ends the transaction, while the database guarantees the result. If the connection to the service is lost before the commit, the database rolls back the transaction by itself. No additional code is needed to remove the partial order, which is important because the service that would execute such code may no longer be running.

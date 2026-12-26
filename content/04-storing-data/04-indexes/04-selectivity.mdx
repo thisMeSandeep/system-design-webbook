@@ -1,0 +1,18 @@
+export const page = { id: "index-selectivity", title: "When an index is useful" };
+
+An index is most useful when a condition matches a small proportion of the rows. This property is called **selectivity**. A condition on `customer_id` is highly selective, because each customer has only a few of the million orders.
+
+A condition such as `state = 'shipped'` may match 97% of the table. If the database used an index, it would find almost every row there and then read each of them from the table, often returning to the same pages. Reading the table once from beginning to end requires less work, so the database ignores the index and performs a sequential scan. This is the correct decision.
+
+The condition `state = 'paid'` uses the same column but matches only the few hundred orders that are waiting to be packed. For this query, an index is very effective. The usefulness of an index therefore depends on the values that are searched, and not only on the column.
+
+## Partial indexes
+
+PostgreSQL can create an index that contains only some of the rows:
+
+```sql
+CREATE INDEX orders_to_pack ON orders (created_at, id)
+WHERE state = 'paid';
+```
+
+In our test table, 500 of the 1 million orders were in the paid state. An index on `state` and `created_at` for all orders occupied 30 MB, whereas a partial index for the paid orders occupied only 32 KB. An order is removed from it when it is packed, so the index remains small even as the table grows.

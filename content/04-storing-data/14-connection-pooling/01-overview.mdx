@@ -1,0 +1,10 @@
+export const page = { id: "database-connection-pooling" };
+export const concept = { title: "Connection pooling", depth: "D2" };
+
+Section 2.7 introduced connection pools for calls to other services. Database connections benefit from the same technique, but they are more expensive and the total number is more strictly limited.
+
+Opening a database connection requires a TCP connection, usually a TLS handshake, and authentication. PostgreSQL then starts a separate operating system process for the connection, which occupies several megabytes of memory. If each request opened its own connection, this work could take longer than the query itself.
+
+The database therefore has a maximum number of connections, which is 100 by default in PostgreSQL. Increasing the number does not proportionally increase the capacity. A server with 8 processor cores can execute only about 8 queries at the same moment, apart from those that are waiting for the disk. With several hundred active connections, the server spends more time switching between them, and all queries become slower.
+
+A **pool** in each service instance keeps a small number of connections open and lends them to requests. A request that needs a connection when all of them are in use waits until one is returned. This waiting is useful, because it limits the number of queries that reach the database at the same time.

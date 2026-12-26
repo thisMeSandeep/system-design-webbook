@@ -1,0 +1,11 @@
+export const page = { id: "document-limits", title: "Limitations" };
+
+The document model is convenient when the application reads the data in the form in which it is stored. Other questions are more difficult to answer.
+
+- **Queries across documents.** To find how many frying pans were sold last month, the database must examine the items inside many orders. This is possible with an aggregation query, but it is usually less convenient than SQL. Joins are available in some products, with restrictions.
+- **References are not verified.** Most document databases do not support foreign keys. An order can contain the ID of a customer that does not exist, and the application must prevent or tolerate this.
+- **Different structures accumulate.** After several versions of the application, older documents may lack fields that the current code expects. The code must provide default values, or a job must update the old documents.
+
+The atomic unit is another important difference. A change to a single document is atomic, even if it affects several nested fields. A change to several documents requires a transaction, where it is supported. The model should therefore place data that must change together in the same document when this is reasonable.
+
+For Pantry's stock, this is not possible. An order and the stock of its products cannot be one document, because the stock is shared by all orders. Every order would require a transaction across several documents, so the main advantage of the model would not apply to the most important operation.

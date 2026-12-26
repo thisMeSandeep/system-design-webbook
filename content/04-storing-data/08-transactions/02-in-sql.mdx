@@ -1,0 +1,25 @@
+export const page = { id: "transaction-sql", title: "The order transaction" };
+
+The first step of the order process from Section 3.6 can be written as follows. The statements that store the idempotency key are omitted.
+
+```sql
+BEGIN;
+
+UPDATE stock SET available = available - 2
+WHERE product_id = 'pan-28' AND available >= 2;
+-- The service verifies that one row was updated.
+
+INSERT INTO orders (customer_id, state, total, delivery_address)
+VALUES (51, 'pending', 78.00, '12 Lake Road, Pune')
+RETURNING id;
+-- The database returns 8812.
+
+INSERT INTO order_items (order_id, product_id, quantity, price)
+VALUES (8812, 'pan-28', 2, 39.00);
+
+COMMIT;
+```
+
+The service examines the result after each statement. If the update of the stock affects no rows, there are not enough pans, so the service executes `ROLLBACK` and returns 409 to the client. Section 4.9 explains why the condition `available >= 2` is included in the update.
+
+The service must use the same database connection for every statement, because a transaction belongs to one connection. If a function inside the transaction obtains another connection from the pool, its changes are not part of the transaction and are not undone by the rollback. This error is easy to make when the connection is not passed explicitly between functions.

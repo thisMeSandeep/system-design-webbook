@@ -1,0 +1,19 @@
+export const page = { id: "deleting-rows", title: "Deleting data that others refer to" };
+
+A foreign key also determines what happens when the referenced row is deleted. By default, PostgreSQL rejects the deletion while other rows refer to it. The alternative `ON DELETE CASCADE` deletes those rows as well.
+
+Cascading is appropriate when the dependent rows have no meaning without their parent, such as the items in a deleted cart. It would be dangerous for products, because deleting one product would remove it from past orders and change the sales records.
+
+Data with a history is therefore usually marked rather than deleted. Pantry stores a `withdrawn_at` time for a product that is no longer sold. Customers cannot find or order it, while existing orders continue to display it. This is often called a **soft delete**. Its cost is that every query for current products must exclude the withdrawn ones, and a query that omits the condition displays them again.
+
+Soft deletion does not satisfy a legal request to erase personal data, since the data is still stored. Such requests require the personal fields to be removed or replaced.
+
+<CommonMistakes>
+- Using a value that can change, such as an email address, as a primary key.
+- Omitting foreign keys and relying on the application to keep references valid.
+- Storing money in a floating-point column.
+</CommonMistakes>
+
+<Interview>
+State the main tables, their primary keys and the foreign keys between them. Identify the constraint that protects the most important rule.
+</Interview>

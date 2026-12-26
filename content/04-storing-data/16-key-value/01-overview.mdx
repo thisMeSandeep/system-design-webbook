@@ -1,0 +1,14 @@
+export const page = { id: "key-value-stores" };
+export const concept = { title: "Key-value stores", depth: "D2" };
+
+A **key-value store** associates each key with a value and provides a small set of operations: store a value, retrieve it by its key, and delete it. In the simplest systems, the database does not interpret the value, so it cannot search for values with a particular property.
+
+```text
+SET  session:9f2c71  {"customer_id": 51}  expires in 1800 seconds
+GET  session:9f2c71
+DEL  session:9f2c71
+```
+
+This restriction is the reason for its performance. Every operation concerns one key, so the database does not need to plan a query, join tables or examine many rows. The keys can also be divided between many servers, because the key alone determines which server stores the value.
+
+Key-value stores can be divided into two groups that are used for different purposes. **In-memory stores**, such as Redis, keep the data in memory and usually respond in less than a millisecond, excluding the network. They are commonly used for temporary data. **Persistent stores**, such as DynamoDB, keep the data on disk and on several machines, and can be the main database of an application.

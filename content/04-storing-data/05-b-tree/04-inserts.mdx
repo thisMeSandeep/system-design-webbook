@@ -1,0 +1,17 @@
+export const page = { id: "b-tree-inserts", title: "Inserting values" };
+
+A new entry must be placed at its correct position in the sorted order. The database finds the appropriate leaf and adds the entry there. If the page is full, it is divided into two, and a reference to the new page is added to the level above. This is called a **page split**.
+
+The order in which values arrive affects this work. When keys increase over time, as with a generated number, every new entry is added to the last leaf. That page is almost always in memory, and full pages are left behind it. When keys are random, as with a version 4 UUID, each new entry belongs to a different leaf. More pages must be read and written, they are split at arbitrary positions, and they remain partly empty. Section 5.7 returns to this when comparing methods of generating IDs.
+
+## Other types of index
+
+The B-tree is suitable for most queries, but other structures exist for conditions that it cannot support.
+
+- **Hash indexes** support only equality, and rarely provide a significant advantage.
+- **Inverted indexes** list the rows in which each word or element appears. They are used for text search and for values inside JSON or arrays. In PostgreSQL, this type is called GIN.
+- **Spatial indexes** support questions about location, such as the stores within 5 km.
+
+<KeyIdea>
+A B-tree keeps values sorted, so it supports equality, ranges and ordering, and its height increases very slowly with the number of rows.
+</KeyIdea>

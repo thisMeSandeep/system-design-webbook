@@ -1,0 +1,17 @@
+export const page = { id: "flexible-attributes", title: "Attributes that vary between items" };
+
+Products in different categories have different properties. A pan has a diameter and a material, whereas a kettle has a capacity and a power rating. There are three common ways to represent this.
+
+| Approach | Advantage | Disadvantage |
+|---|---|---|
+| One column for each property | Types and constraints apply | Many columns are empty in most rows |
+| One table for each category | Each table has precise columns | A list of all products must combine the tables |
+| One JSON column for all variable properties | New properties need no schema change | The database checks less of the content |
+
+Pantry uses the third approach. The common properties, such as the name, price and category, are ordinary columns, and the remaining ones are stored in a column of type `jsonb`:
+
+```json
+{ "diameter_cm": 28, "material": "steel", "dishwasher_safe": false }
+```
+
+This is suitable because the variable properties are mainly displayed. A property that is frequently used in filters, or that must satisfy a rule, should become a column of its own. PostgreSQL can create indexes on values inside a `jsonb` column, but it maintains less information about their distribution, so it may choose inefficient plans.

@@ -1,0 +1,21 @@
+export const page = { id: "choosing-denormalisation", title: "Deciding when to duplicate" };
+
+Duplicating a value transfers work from reads to writes, and it adds the responsibility of keeping the copies equal. It is reasonable when the following conditions are met.
+
+1. The value is read much more often than it changes.
+2. A measurement shows that calculating or joining it is too slow, and an index does not solve the problem.
+3. There is a defined method of updating the copy.
+
+There are several such methods. If both copies are in the same database, one transaction can update them together. A scheduled job can recalculate the value when readers can accept some delay, as with the list of best-selling products. PostgreSQL also provides **materialised views**, which store the result of a query and are refreshed on request.
+
+It should also be possible to rebuild the copy from the original data. If an error is discovered, the correct values can then be restored, and one of the two locations must always be regarded as authoritative.
+
+<KeyIdea>
+Begin with a normalised schema, and duplicate a value only when a measured problem justifies the work of keeping the copies consistent.
+</KeyIdea>
+
+<CommonMistakes>
+- Assuming that joins are always slow, and denormalising from the beginning.
+- Storing a calculated value without deciding how it is updated or repaired.
+- Removing the price from the order items because it appears to duplicate the product price.
+</CommonMistakes>

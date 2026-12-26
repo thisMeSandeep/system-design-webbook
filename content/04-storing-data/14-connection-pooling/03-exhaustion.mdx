@@ -1,0 +1,17 @@
+export const page = { id: "pool-exhaustion", title: "Pool exhaustion" };
+
+A pool is **exhausted** when all of its connections are in use and further requests must wait. If this continues, the requests reach their time limit and fail, although the database itself may have little work to do.
+
+<WorkedExample>
+If the average time per query increases from 5 to 100 milliseconds, the service requires 1,300 × 0.1 = **130 connections** to maintain the same rate. Only 40 are available, so requests begin to wait.
+</WorkedExample>
+
+| Cause | How to recognise it | Correction |
+|---|---|---|
+| Slow queries | High duration in the query statistics | Improve the query or index |
+| External calls during a transaction | Connections are idle in a transaction | Move the call outside the transaction |
+| Connections that are not returned | The number in use increases until the service restarts | Return the connection in every case, including errors |
+| Waiting for locks | Many queries wait for the same row | Shorten the transaction |
+| Traffic above the capacity | All queries are normal, but there are many of them | Reduce or distribute the load |
+
+Increasing the size of the pool is appropriate only when the database has unused capacity. In the other cases, it sends more work to a database that is already slow, and may extend the problem to other services that use it.

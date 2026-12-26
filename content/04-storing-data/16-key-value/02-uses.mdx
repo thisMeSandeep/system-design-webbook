@@ -1,0 +1,14 @@
+export const page = { id: "key-value-uses", title: "Suitable workloads" };
+
+A key-value store is suitable when the application always has the key at the time of the read.
+
+| Use | Key | Reason it is suitable |
+|---|---|---|
+| Login sessions | Session ID | Read on every request, and expires automatically |
+| Cached product | Product ID | Can be rebuilt from the main database |
+| Rate limit counter | Client and time window | Updated very often and needed only briefly |
+| Cart | Customer ID | Read and written as a unit |
+
+It is unsuitable when the data must be found in several ways. With sessions stored by session ID, a request such as "end all sessions of customer 51" cannot be answered without examining every key. The application can maintain a second entry, `customer-sessions:51`, that contains a list of the session IDs. It is then responsible for updating both entries, which a relational database would do automatically with an index.
+
+Some systems provide additional features that reduce this limitation. Redis supports lists, sets, sorted sets and counters that are updated atomically, and Chapter 6 describes them. DynamoDB can sort the items that share a partition key, and can maintain secondary indexes.

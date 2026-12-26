@@ -1,0 +1,11 @@
+export const page = { id: "database-operating-cost", title: "The cost of an additional database" };
+
+A system can use more than one type of database, and each can then be used for the work that suits it. However, every additional database must be operated. It requires backups that are tested, monitoring, security updates, access control and engineers who understand its failures. A managed service performs part of this work, but not all of it.
+
+The larger cost is usually in the application. Data that exists in two databases must be kept consistent, and a transaction cannot normally include both. Suppose Pantry stored orders in a relational database and stock in a key-value database. If the service reduced the stock and then stopped, there would be no order and no automatic rollback. The application would have to detect and correct this situation itself.
+
+An additional database is easier to justify when it contains **derived data**, which can be rebuilt from the main one. A search index is an example. If it is lost or incomplete, search is affected temporarily, but no order is lost. A design in which one database is authoritative and others contain copies is considerably simpler than one in which the authoritative data is divided.
+
+<KeyIdea>
+Begin with one database that satisfies the most important requirements. Add another when a specific requirement cannot be met, and prefer to use it for data that can be rebuilt.
+</KeyIdea>

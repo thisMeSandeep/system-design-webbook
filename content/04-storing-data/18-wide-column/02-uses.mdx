@@ -1,0 +1,17 @@
+export const page = { id: "wide-column-uses", title: "When to consider one" };
+
+Wide-column databases are appropriate when several conditions apply at the same time: the write rate exceeds the capacity of one server, the queries are known and always specify the partition, and transactions across partitions are not required. Typical examples are sensor measurements, activity records, message histories and event logs.
+
+<WorkedExample>
+Suppose a system has 100,000 sensors, and each sends one reading of 50 bytes per second.
+
+100,000 × 86,400 = **8.64 billion** rows per day.
+
+8.64 billion × 50 bytes = **432 GB** per day, before copies are included.
+</WorkedExample>
+
+A single relational server would have difficulty with this load, whereas it is a normal workload for a group of wide-column servers. Pantry stores 10,000 orders per day, so it has no use for such a system.
+
+The partition key requires careful selection. If it contained only the date, all current writes would be sent to the same servers. If it contained only the sensor, each partition would grow indefinitely. Section 5.5 discusses the uneven distribution of data in more detail.
+
+The name can be misleading. Wide-column databases are different from **columnar** databases such as ClickHouse or BigQuery, which store the values of each column together in order to calculate totals over many rows, and are used for analysis.

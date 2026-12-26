@@ -1,0 +1,16 @@
+export const page = { id: "lock-waiting", title: "The effect of waiting" };
+
+Waiting for a lock is normal and usually lasts a few milliseconds. It becomes a problem when a transaction holds a lock for a long time, because each waiting request occupies a database connection and a request in the service. Under load, the connections of the service may all be waiting for the same row, and operations that do not need the row are delayed as well.
+
+The most common causes are external calls inside a transaction, transactions that process many rows, and connections on which a transaction was begun but never completed. The last case can result from an error in the code that omits the rollback.
+
+Limits prevent such a situation from continuing indefinitely.
+
+```sql
+SET lock_timeout = '2s';
+SET idle_in_transaction_session_timeout = '30s';
+```
+
+With the first setting, a statement fails if it cannot obtain a lock within two seconds. With the second, PostgreSQL closes a connection whose transaction has been idle for 30 seconds, which releases its locks.
+
+A query can also state that it should not wait. `FOR UPDATE NOWAIT` returns an error immediately if a row is locked, and `FOR UPDATE SKIP LOCKED` omits the locked rows. The second form is useful when several workers take jobs from the same table, because each worker receives rows that no other worker is processing.

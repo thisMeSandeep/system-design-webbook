@@ -1,0 +1,11 @@
+export const page = { id: "update-result", title: "Using the result of the update" };
+
+The service must check the number of rows that were updated. A result of one row means that the item has been reserved. A result of zero rows means that it is not available, and the database does not report this as an error.
+
+The new value must be calculated by the database from the current one, as in `available - 1`. If the service calculated the value and sent `SET available = 0`, it would again rely on a quantity that it had read earlier.
+
+The same technique applies to any change whose condition can be evaluated from the row itself. Section 3.2 used it to mark an order as shipped only if it was in the packed state. The condition replaces a separate `SELECT`, so the operation also requires one query fewer than the version that contains the race condition.
+
+<KeyIdea>
+A decision based on stored data is safe only if the data cannot change between the decision and the resulting write.
+</KeyIdea>

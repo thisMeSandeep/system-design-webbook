@@ -1,0 +1,11 @@
+export const page = { id: "nosql-assumptions", title: "Examining common assumptions" };
+
+Several general statements about these databases are only partly correct and can lead to unsuitable decisions.
+
+**"Relational databases do not scale."** One server can store terabytes of data and process thousands of transactions per second, which exceeds the needs of most applications. Replicas can increase the read capacity further. The difficulty begins when the writes exceed the capacity of one server, and Pantry is far from this point, with one order every 8.6 seconds.
+
+**"NoSQL databases have no schema."** The database may not enforce one, but the application still expects particular fields. The schema is therefore defined in the code that reads the data. If the structure changes, the code must handle both old and new documents, or the old ones must be converted.
+
+**"NoSQL databases do not support transactions."** Many of them now do, including MongoDB and DynamoDB. The transactions may have limits on size or duration, or cost more than individual operations, so these conditions must be verified for each product.
+
+**"NoSQL databases are always eventually consistent."** Some always provide current data, some allow the choice for each request, and others return data that may be outdated. Chapter 10 explains the differences.

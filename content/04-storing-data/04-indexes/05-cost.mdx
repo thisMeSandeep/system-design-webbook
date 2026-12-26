@@ -1,0 +1,15 @@
+export const page = { id: "index-cost", title: "The cost of an index" };
+
+Every index must be kept up to date. When an order is inserted, the database adds a row to the table and an entry to each index. When an indexed column is updated, its entries change as well. An index therefore makes some reads faster and all related writes slower.
+
+<WorkedExample>
+In a test with PostgreSQL, 200,000 rows were inserted into a table that had only a primary key. This took about **0.35 seconds**.
+
+After four indexes on columns with random values had been added, the same operation took about **2 seconds**.
+</WorkedExample>
+
+The ratio varies with the data and the hardware, but the additional work is always present. For Pantry, which receives one order every few seconds, it is insignificant. For a system that stores 50,000 measurements per second, one unnecessary index could determine how many servers are needed.
+
+Indexes also occupy storage and memory. In our test, the orders table occupied 104 MB, its primary key 21 MB and the index on `customer_id` and `created_at` 30 MB. A few more indexes would exceed the size of the table itself. They also compete with the table for the memory that the database uses to avoid reading from the disk.
+
+Indexes that are no longer used should be removed. PostgreSQL records how often each index is scanned in the view `pg_stat_user_indexes`. Before deleting an index with no scans, verify that it does not enforce a unique constraint, and that it is not needed for a report that runs only once per month.

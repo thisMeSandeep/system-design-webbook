@@ -1,0 +1,16 @@
+export const page = { id: "relational-modelling" };
+export const concept = { title: "Relational data modelling", depth: "D3" };
+
+A **relational database** stores data in tables. Each **row** describes one item, such as an order, and each **column** holds one property of that item, such as its state. The columns and their types are declared in advance, and together they form the **schema**.
+
+| id | customer_id | state | total | created_at |
+|---|---|---|---|---|
+| 8811 | 207 | shipped | 24.50 | 2026-11-03 18:40 |
+| 8812 | 51 | paid | 78.00 | 2026-11-03 18:42 |
+| 8813 | 51 | pending | 12.00 | 2026-11-03 18:43 |
+
+A table does not contain nested data. The items of order 8812 are therefore stored in another table, and each of them refers to the order by its ID. When the order page is displayed, a query combines the related rows, which is called a **join**.
+
+This structure has two important advantages. Each fact is stored in one place, so it can be corrected with one change. The data can also be combined in ways that were not planned at the beginning. If the finance team later needs the total sales of each category, the existing tables can answer the question without being reorganised.
+
+**Data modelling** is the process of deciding which tables to create, which columns they contain and how they refer to one another. These decisions deserve care because they last longer than most code. A handler can be rewritten in a day, but a table containing several years of orders is much harder to change.

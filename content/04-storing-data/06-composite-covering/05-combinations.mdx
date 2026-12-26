@@ -1,0 +1,23 @@
+export const page = { id: "index-combinations", title: "Supporting several filters" };
+
+Customers can filter products by category and price, and sort them by price or creation date. An index for every combination would be excessive, so we select a small set that supports the common ones.
+
+| Request | Index |
+|---|---|
+| Category, sorted by price | `(category, price, id)` |
+| Category, newest first | `(category, created_at, id)` |
+| All products, sorted by price | `(price, id)` |
+
+The first index also supports a price range within a category, because the filter and the sort use the same column. Each index ends with the product ID, which provides the unique order required for cursor pagination.
+
+Some combinations remain without an ideal index. A request for a category and a price range, sorted by date, can use the second index and discard products outside the price range. This works well if most products match the range. An additional index can be created if the request proves to be frequent and slow.
+
+<CommonMistakes>
+- Creating a separate index for each column of a condition instead of one composite index. The database can combine separate indexes, but this is usually less efficient and does not provide the sort order.
+- Placing the sort column before the column that is compared with `=`.
+- Adding many columns to an index so that it covers every query.
+</CommonMistakes>
+
+<Interview>
+Explain the order of the columns as well as their names. For example, "customer first because we match one customer, then creation time because we display the newest orders first".
+</Interview>

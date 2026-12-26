@@ -1,0 +1,17 @@
+export const page = { id: "object-consistency", title: "Keeping files and rows consistent" };
+
+A transaction in the database does not include the object storage, so a failure can leave one without the other. The order of the operations determines which of the two cases can occur.
+
+If the row is stored first, a failure before the upload leaves a row that refers to a missing file, and customers see a broken image. If the file is uploaded first, a failure leaves an object to which no row refers. This object occupies some storage but is not visible to anyone. Pantry therefore uploads the file first and stores the row afterwards.
+
+A scheduled job can remove unused objects by comparing the keys in the bucket with those in the database. It should ignore objects that are less than a day old, because their upload may still be in progress. For deletion, the sequence is reversed: the row is removed first and the object afterwards.
+
+## Using new keys for new content
+
+When an image is changed, Pantry stores it under a new key and updates the row. If the key were reused, browsers and the CDN could continue to display the old image from their caches. With a new key, each object never changes and can be cached for a long time.
+
+<CommonMistakes>
+- Making an entire bucket public because some of the files in it are public.
+- Using a file name provided by the user as the key, which can cause conflicts or reveal information.
+- Storing the complete URL in the database. Storing the key allows the domain or the CDN to be changed later.
+</CommonMistakes>

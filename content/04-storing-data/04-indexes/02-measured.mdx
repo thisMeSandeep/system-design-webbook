@@ -1,0 +1,15 @@
+export const page = { id: "index-measured", title: "The effect on a query" };
+
+To show the difference, we loaded a PostgreSQL table with 1 million orders from 200,000 customers, which is about 100 days of orders for Pantry. The query from the previous page returned two rows for customer 51.
+
+<WorkedExample>
+**Without an index**, the database read all 13,334 pages of the table, or 104 MB. It examined 1,000,000 rows and discarded 999,998 of them.
+
+**With an index** on `customer_id` and `created_at`, it read 5 pages, or 40 KB.
+</WorkedExample>
+
+A **page** is the unit in which a database reads and writes data, and it occupies 8 KB in PostgreSQL. In this test, the query took about 90 milliseconds without the index and less than 0.2 milliseconds with it. The exact times depend on the computer, but the number of pages explains the difference.
+
+The scan is a greater problem than its duration of 90 milliseconds suggests. It occupies a processor for the whole of that time, so a few such queries running at the same moment can delay every other operation. Its cost is also proportional to the size of the table. After a year, the same query would read almost four times as many pages, although the customer may have no more orders than before. The cost of the index lookup would remain almost the same.
+
+This explains why a missing index is often not noticed during development. A table with 1,000 rows can be scanned in less than a millisecond, and the problem appears only when the table has grown.

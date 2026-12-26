@@ -1,0 +1,18 @@
+export const page = { id: "lock-contention", title: "Rows that many transactions need" };
+
+Correct locking does not remove the limit on how often one row can be changed. All transactions that update the same row are processed one after another, so the rate is limited by the time for which each one holds the lock.
+
+If the order transaction holds the lock on the stock row for 5 milliseconds, at most 200 orders per second can be accepted for that product. This is sufficient for Pantry. For a major ticket sale, in which 20,000 people attempt to buy the same item within a few seconds, it would not be.
+
+Updating the most contested row as late as possible in the transaction reduces the time for which it is locked. In the order transaction, the order can be inserted before the stock is reduced, provided that the entire transaction is rolled back if the stock is insufficient. Further techniques divide the quantity between several rows, or admit only a limited number of customers at a time. Chapter 14 examines them in the ticket booking design.
+
+<CommonMistakes>
+- Locking rows in an order determined by the user's input.
+- Holding a lock while calling an external service.
+- Treating a deadlock as an unexpected failure instead of repeating the transaction.
+- Locking an entire table to protect one row.
+</CommonMistakes>
+
+<Interview>
+If you propose a lock, explain which rows are locked, for how long, and what a waiting request experiences. Mention the order of locking when an operation affects several rows.
+</Interview>

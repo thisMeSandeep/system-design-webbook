@@ -1,0 +1,11 @@
+export const page = { id: "join-types", title: "How tables are joined" };
+
+There are three common methods of combining two tables.
+
+- A **nested loop** takes each row from the first table and looks up the matching rows in the second. It is efficient when the first table provides few rows and the second has a suitable index.
+- A **hash join** reads one table completely and stores its rows in memory, organised by the join column. It then reads the other table and finds the match for each row. It is suitable for large numbers of rows.
+- A **merge join** reads both tables in the order of the join column and combines them step by step. It is useful when both are already sorted, for example by an index.
+
+In our test database, the query for the items of one order used a nested loop. It found two order items and performed two lookups in the products table, reading 15 pages in total. A report of the quantity sold in each category used a hash join instead, because it had to process all 400,000 order items. Performing 400,000 separate lookups would have required more work.
+
+Neither method is better in general, and the planner normally makes a suitable choice. Problems occur when it chooses a nested loop because it expects a few rows, and the first step actually produces many thousands. The lookup in the second table is then repeated for each of them. In the output of `EXPLAIN ANALYZE`, this is visible as a high value for `loops`, and the reported time must be multiplied by this number to obtain the total.

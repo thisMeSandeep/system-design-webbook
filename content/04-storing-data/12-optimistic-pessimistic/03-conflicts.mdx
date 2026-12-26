@@ -1,0 +1,19 @@
+export const page = { id: "optimistic-conflicts", title: "Responding to a conflict" };
+
+After a rejected update, the correct response depends on who made the decision.
+
+If a **person** made the change, the service should not repeat it automatically. A manager who changed the price after seeing version 7 may decide differently after seeing version 8. The service returns 412, and the page displays the current values so that the manager can decide.
+
+If the **program** calculated the change, it can read the current data, perform the calculation again and attempt the update once more. The number of attempts should be limited.
+
+Repeating the work is inexpensive when conflicts are rare, but it becomes inefficient when they are frequent.
+
+<WorkedExample>
+Suppose 20 requests read the same stock row at the same time, and each attempts to update it with a version check.
+
+In the first round, 1 succeeds and 19 fail. If all 19 repeat the operation together, 1 succeeds and 18 fail, and so on.
+
+Completing 20 updates requires up to 20 + 19 + ... + 1 = **210 attempts**.
+</WorkedExample>
+
+With pessimistic locking or a single conditional update, the same 20 requests would wait for one another and perform the work 20 times. For a value that is changed by many requests at once, optimistic locking is therefore unsuitable.

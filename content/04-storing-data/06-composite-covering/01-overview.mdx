@@ -1,0 +1,10 @@
+export const page = { id: "composite-indexes" };
+export const concept = { title: "Composite and covering indexes", depth: "D2" };
+
+A **composite index** contains more than one column. The entries are sorted by the first column, entries with the same value are then sorted by the second column, and so on. A telephone directory is sorted in the same way, by surname and then by first name.
+
+The order of the columns determines which queries the index can support. Consider an index on `(customer_id, created_at)`:
+
+<Figure name="composite-order">All orders of customer 51 are adjacent and sorted by date, but the orders of one date are scattered.</Figure>
+
+The three orders of customer 51 can be read as one continuous part of the index. The orders of 3 November cannot, because they are separated by the orders of other customers and dates. The same index is therefore efficient for one of these queries and of little use for the other, although both refer to an indexed column.

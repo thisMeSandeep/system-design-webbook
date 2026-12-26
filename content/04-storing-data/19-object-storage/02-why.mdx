@@ -1,0 +1,12 @@
+export const page = { id: "files-outside-tables", title: "Why files are kept out of tables" };
+
+A relational database can store the content of a file in a column, and this has one advantage: the file and its related data can be changed in the same transaction. For large numbers of images, the disadvantages are more significant.
+
+- **Database resources are used for simple transfers.** Every image that is read occupies a connection and passes through the database memory, where it displaces rows and indexes that other queries need.
+- **Backups and replicas become much larger.** Adding 150 GB of images to 8 GB of data increases the time required to copy or restore the database by a factor of about twenty.
+- **The storage is more expensive.** Database storage is designed for small, frequent operations, and normally costs several times more per gigabyte than object storage.
+- **A CDN cannot retrieve the files directly.** The service would have to read each image from the database and forward it.
+
+Object storage keeps several copies of each object on different machines, and usually in different buildings. Its capacity does not need to be planned in advance, and clients can retrieve files from it without using the application servers.
+
+The database therefore stores only the information about each file. In Pantry, the table `product_images` contains the product ID, the object key, the width and height, and the position of the image on the page.

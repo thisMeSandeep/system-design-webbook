@@ -1,0 +1,22 @@
+export const page = { id: "choosing-isolation", title: "Choosing a level" };
+
+A practical approach is to keep the default level and protect individual operations with conditional updates, constraints or explicit locks. A higher level can then be used for transactions that need it.
+
+| Situation | Suitable approach |
+|---|---|
+| Read or change one row | Default level with a conditional update |
+| Several queries must show the same state | Repeatable read, or one combined query |
+| A rule depends on several rows | Serializable, or a lock on a shared row |
+
+Serializable isolation provides the strongest protection, but it does not remove the need for additional code. PostgreSQL allows the transactions to proceed and cancels one if it detects a dangerous combination, with error code `40001`. The service must then repeat the complete transaction, including the reads and the decisions based on them. The protection is also reliable only if all transactions that affect the rule use this level.
+
+<CommonMistakes>
+- Assuming that a transaction at the default level prevents lost updates.
+- Using a higher level without repeating transactions that the database has cancelled.
+- Repeating only the last statement after such an error, instead of the entire transaction.
+- Assuming that a level has the same behaviour in every database.
+</CommonMistakes>
+
+<Interview>
+Describe the anomaly that would affect the operation, and then name the protection. "Two requests could both count two pending orders" is more convincing than "I would use serializable isolation".
+</Interview>

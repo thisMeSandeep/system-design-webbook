@@ -1,0 +1,19 @@
+export const page = { id: "slow-queries", title: "Finding and correcting slow queries" };
+
+The first step is to determine which queries deserve attention. PostgreSQL can record statements that exceed a given duration in its log, and the extension `pg_stat_statements` collects the number of executions and the total time of each query. The total is more informative than the duration of a single execution. A query that takes 5 milliseconds and runs 1,000 times per second places a greater load on the database than a report that takes 10 seconds once a day.
+
+| Cause | Evidence | Correction |
+|---|---|---|
+| Missing index | Many rows removed by a filter | Add an index for the condition |
+| N+1 queries | Many executions of a short query | Retrieve the rows with one query |
+| Large offset | Many rows read before `LIMIT` | Use a cursor |
+| Unnecessary columns | Large rows, no index-only scan | Select only the required columns |
+| Waiting for a lock | Long duration, but little work in the plan | Shorten the transaction that holds the lock |
+
+The last row is easily misinterpreted. The query itself may be efficient, but it cannot proceed until another transaction has finished. Section 4.11 explains how this occurs.
+
+<CommonMistakes>
+- Adding an index without examining the plan, and assuming that it is used.
+- Comparing plans on a test database that contains much less data than production.
+- Running `EXPLAIN ANALYZE` with an `UPDATE` or `DELETE` outside a transaction that is rolled back.
+</CommonMistakes>

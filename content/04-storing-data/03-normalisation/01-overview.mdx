@@ -1,0 +1,18 @@
+export const page = { id: "normalisation" };
+export const concept = { title: "Normalisation and denormalisation", depth: "D2" };
+
+Suppose Pantry stored all order information in a single table, with one row for each item:
+
+| order_id | customer_email | product_id | product_name | category | quantity |
+|---|---|---|---|---|---|
+| 8812 | asha@example.com | pan-28 | Frying pan | pans | 2 |
+| 8812 | asha@example.com | lid-28 | Glass lid | lids | 1 |
+| 8830 | ravi@example.com | pan-28 | Frying pan | pans | 1 |
+
+The table is easy to read, but the same facts are repeated in many rows, and this leads to three kinds of problem.
+
+- **Update anomaly.** If the product is renamed, every row that contains it must be changed. If one is missed, the database contains two names and does not indicate which is correct.
+- **Insertion anomaly.** A new product cannot be stored until somebody orders it, because every row requires an order.
+- **Deletion anomaly.** If the only order for a product is deleted, the name and category of the product are lost as well.
+
+**Normalisation** is the process of dividing data into tables so that each fact is stored once. It is described as a series of **normal forms**, each of which removes one kind of repetition. The first three are sufficient for most applications.

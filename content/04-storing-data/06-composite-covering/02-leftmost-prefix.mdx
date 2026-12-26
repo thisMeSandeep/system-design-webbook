@@ -1,0 +1,11 @@
+export const page = { id: "leftmost-prefix", title: "Which conditions an index supports" };
+
+The following conditions all refer to columns of the index on `(customer_id, created_at)`, but only the first two can use its order.
+
+| Condition | Is the index efficient? |
+|---|---|
+| `customer_id = 51` | Yes, the entries are adjacent |
+| `customer_id = 51 AND created_at > '2026-10-01'` | Yes, one part of the adjacent entries is read |
+| `created_at > '2026-10-01'` | Generally not, because the matching entries are scattered |
+
+An index can therefore be used efficiently for its first column, for its first two columns, and so on, but usually not for a later column alone. This is known as the **leftmost prefix** rule. Some databases can partially work around it by searching once for each distinct value of the first column. This is effective only when there are few such values, and it should not be the basis of a design.

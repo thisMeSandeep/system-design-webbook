@@ -1,0 +1,11 @@
+export const page = { id: "denormalisation", title: "Duplicating data deliberately" };
+
+**Denormalisation** means storing a value in more than one place, or storing a value that could be calculated, in order to make reads less expensive. It is a deliberate decision made after the normalised design has been considered, and not the result of omitting that step.
+
+An example is the total of an order. It could be calculated from the order items, but the list of orders displays it for every row. Storing it in `orders` allows the list to be retrieved from one table. The duplication carries little risk, because the items of an order do not change after it has been placed.
+
+The number of orders placed by each customer is a less suitable candidate. It changes with every order, so each write must also update the counter. If one operation omits this step, the value becomes incorrect without producing an error.
+
+## Copies that are not duplicates
+
+Some repeated values represent different facts. As Chapter 1 explained, the price in `order_items` is the price that the customer paid, and the price in `products` is the current price. The delivery address of an order is similar. These columns are not a form of denormalisation, because the values are expected to differ over time.

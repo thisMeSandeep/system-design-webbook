@@ -1,0 +1,18 @@
+export const page = { id: "transaction-scope", title: "Choosing the boundaries" };
+
+A transaction should include every change that must succeed or fail together, and nothing else. If it is too small, a failure can leave the data in an invalid state. If it is too large, it holds locks for longer and is more likely to conflict with others.
+
+The rule to be protected determines the boundary. In Pantry, the stock must agree with the orders, so both are changed together. A record of which products the customer viewed has no such relationship, and can be stored separately.
+
+Processing a large number of rows requires particular attention. If a job updates 5 million products in one transaction, it holds locks on all of them until the end, and an error in the last row reverses the entire work. It is better to process a few thousand rows at a time and to record the progress, provided that each group is valid by itself.
+
+<CommonMistakes>
+- Calling an external service or waiting for a user while a transaction is open.
+- Ignoring the number of rows affected by an update.
+- Catching a database error and continuing as if the transaction were still valid. In PostgreSQL, the remaining statements are rejected until the transaction is rolled back.
+- Assuming that a transaction prevents every problem caused by concurrent requests.
+</CommonMistakes>
+
+<Interview>
+State which changes belong to one transaction and which rule this protects. Then explain what happens to the parts that remain outside, such as the payment and the email.
+</Interview>

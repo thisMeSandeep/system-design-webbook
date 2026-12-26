@@ -1,0 +1,13 @@
+export const page = { id: "database-questions", title: "Comparing the requirements" };
+
+The choice should follow from the requirements of the data. The following questions identify the differences that usually matter.
+
+| Question | Relational | NoSQL |
+|---|---|---|
+| Are the queries known in advance? | New queries can be added later | The data is organised for specific queries |
+| Are the items closely related? | Joins and foreign keys are available | Related data is stored together or combined by the application |
+| Must several items change together? | Transactions across any rows | Often limited to one item or partition, or more expensive beyond it |
+| Does the structure vary between items? | Possible with a JSON column | Natural in document databases |
+| Does the write rate exceed one server? | Requires sharding | Distribution is often built in |
+
+The first question deserves particular attention. In a relational database, the data is organised according to its meaning, and a new query needs at most a new index. In a key-value or wide-column database, the data is organised according to the queries. If a new query needs a different organisation, the data must be copied into another structure. This is acceptable for a mature system with stable access patterns, but inconvenient for a new product whose requirements change every month.

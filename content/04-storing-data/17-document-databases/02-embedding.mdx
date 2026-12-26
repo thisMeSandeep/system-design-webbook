@@ -1,0 +1,13 @@
+export const page = { id: "embedding-referencing", title: "Embedding and referencing" };
+
+The main decision in document modelling is whether related data is stored inside a document or in a document of its own.
+
+<Figure name="embed-reference">Order items are embedded in the order. The customer is a separate document that the order refers to.</Figure>
+
+**Embedding** places the related data inside the parent. It is suitable when the data is always used together with the parent, belongs only to it, and has a limited size. Order items satisfy all three conditions.
+
+**Referencing** stores only an identifier, as a foreign key does. It is suitable when the data is shared by many documents, changes independently, or can grow without limit. A customer has many orders over several years, so the orders should refer to the customer and should not be embedded in the customer document.
+
+The growth of a list is particularly important. MongoDB, for example, limits a document to 16 MB. Performance usually suffers well before this limit, because a document with thousands of embedded entries must be loaded even when only one of them is needed.
+
+The question is similar to that in Section 4.3. If a product name is embedded in many documents, a change to the name requires many updates, unless the old value should be preserved.

@@ -1,0 +1,11 @@
+export const page = { id: "write-skew", title: "Lost updates and write skew" };
+
+Two further problems concern writes that are based on earlier reads, and they are more likely to damage data.
+
+A **lost update** occurs when two transactions read the same row and both write a new value, as in the example of the last pan. Read committed permits this. At repeatable read, PostgreSQL detects that the row has changed since the snapshot and cancels the second transaction with an error. MySQL does not detect it at the same level.
+
+**Write skew** occurs when two transactions read the same data but write different rows. Suppose Pantry introduced a rule that a customer may have at most three pending orders. Each request counts the pending orders and inserts another one if the count is less than three.
+
+<Figure name="write-skew">Both transactions count two pending orders and insert a third, so the customer has four.</Figure>
+
+The transactions change different rows, so repeatable read detects no conflict. Serializable isolation prevents this. Alternatively, both transactions can first lock the row of the customer, so that the second one waits before it counts.

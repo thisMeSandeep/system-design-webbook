@@ -1,0 +1,29 @@
+export const page = { id: "pantry-tables", title: "The order tables in SQL" };
+
+The following statements create the two order tables in PostgreSQL. The other tables follow the same pattern.
+
+```sql
+CREATE TABLE orders (
+  id          bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  customer_id bigint NOT NULL REFERENCES customers (id),
+  state       text NOT NULL CHECK (state IN ('pending', 'paid',
+                'packed', 'shipped', 'delivered', 'cancelled')),
+  total       numeric(10, 2) NOT NULL CHECK (total >= 0),
+  delivery_address text NOT NULL,
+  created_at  timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE TABLE order_items (
+  order_id    bigint NOT NULL REFERENCES orders (id),
+  product_id  text NOT NULL REFERENCES products (id),
+  quantity    integer NOT NULL CHECK (quantity > 0),
+  price       numeric(10, 2) NOT NULL CHECK (price >= 0),
+  PRIMARY KEY (order_id, product_id)
+);
+```
+
+Amounts of money use `numeric`, which stores decimal values exactly, unlike floating-point types. The type `timestamptz` identifies a precise moment, regardless of the time zone of the server.
+
+The primary key of `order_items` combines two columns. It allows each product to appear only once in an order, so buying two pans is represented by a quantity of 2 rather than by two rows.
+
+The delivery address is copied into the order instead of referring to the customer's current address. It records where this order was sent, and must not change when the customer moves.

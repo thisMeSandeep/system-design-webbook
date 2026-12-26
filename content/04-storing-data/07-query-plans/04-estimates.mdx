@@ -1,0 +1,13 @@
+export const page = { id: "planner-estimates", title: "Estimated and actual rows" };
+
+The planner selects a plan before reading the data, so it relies on **statistics** about the tables. These include the number of rows, the most common values in each column and the approximate distribution of the others. PostgreSQL updates them automatically after a sufficient number of changes, or when the `ANALYZE` command is executed.
+
+Each step in the plan displays the estimated number of rows, and `EXPLAIN ANALYZE` displays the actual number next to it. In the example on the first page of this section, the planner expected 6 rows and found 2. A difference of this size has no effect. A difference of a hundred times or more often explains why an unsuitable plan was selected.
+
+There are several common causes.
+
+- **The statistics are outdated**, for example after a large import. Executing `ANALYZE` corrects this.
+- **The conditions are related.** The planner normally assumes that conditions are independent. If all steel pans belong to one category, it underestimates the number of products that match both the material and the category.
+- **The condition contains a calculation or function**, for which no statistics are available.
+
+The planner can also select a different plan when the data changes, even though the query remains the same. A query that has been fast for months may therefore become slow without a new release. Recording the duration of important queries makes such a change visible.

@@ -1,0 +1,17 @@
+export const page = { id: "database-locks" };
+export const concept = { title: "Locks and deadlocks", depth: "D3" };
+
+A **lock** gives a transaction temporary control over a resource, such as a row. If another transaction requires a lock that conflicts with it, it must wait. Section 4.9 relied on this behaviour when two updates changed the same stock row.
+
+Databases obtain most locks automatically. Every `UPDATE` or `DELETE` locks the affected rows, and the lock is held until the transaction is committed or rolled back. It is not released at the end of the statement, because the change could still be reversed.
+
+There are two basic types of lock.
+
+| Type | Permits at the same time | Example in PostgreSQL |
+|---|---|---|
+| **Shared** | Other shared locks | `SELECT ... FOR SHARE` |
+| **Exclusive** | No other lock on the row | `UPDATE`, `DELETE`, `SELECT ... FOR UPDATE` |
+
+In PostgreSQL and MySQL, an ordinary `SELECT` does not lock rows and does not wait for row locks. Customers can therefore continue to view a product while its stock is being updated. Section 4.13 explains how the database makes this possible.
+
+Locks may apply to rows, to ranges of an index or to entire tables. A lock on a row affects only transactions that use the same row, so two customers who buy different products do not delay each other.

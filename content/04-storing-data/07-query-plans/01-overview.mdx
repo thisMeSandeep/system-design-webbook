@@ -1,0 +1,21 @@
+export const page = { id: "query-plans" };
+export const concept = { title: "Reading a query plan", depth: "D2" };
+
+An SQL query describes the required result, but not how to obtain it. The database contains a component called the **query planner**, which considers several methods, estimates the cost of each one and selects the least expensive. The selected method is the **query plan**.
+
+When a query is slow, the plan shows what the database is doing. In PostgreSQL, it is displayed by adding `EXPLAIN` before the query. With `EXPLAIN ANALYZE`, the database also executes the query and reports the actual times and numbers of rows. A statement that changes data is executed as well, so it should be tested inside a transaction that is rolled back.
+
+The following plan is for the customer's order list without an index. Some details have been removed.
+
+```text
+Limit  (cost=25834.08..25834.09 rows=6)
+       (actual time=90.279..90.308 rows=2)
+  ->  Sort  (actual rows=2)
+        Sort Key: created_at DESC
+        ->  Seq Scan on orders  (cost=0.00..25834.00 rows=6)
+                                (actual time=29.355..90.089 rows=2)
+              Filter: (customer_id = 51)
+              Rows Removed by Filter: 999998
+```
+
+A plan is read from the most indented step outwards. Here, the database scans the table, sorts the matching rows, and returns the first 20. Almost all of the time was spent in the scan, and the line `Rows Removed by Filter` explains why: nearly a million rows were read and discarded.

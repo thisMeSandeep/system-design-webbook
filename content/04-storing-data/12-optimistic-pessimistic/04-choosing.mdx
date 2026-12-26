@@ -1,0 +1,16 @@
+export const page = { id: "choosing-locking", title: "Selecting a strategy" };
+
+The decision can be made by considering three questions in order.
+
+1. **Can the check and the change be expressed as one statement?** If so, neither strategy is required. The conditional update of the stock is the simplest and fastest solution.
+2. **Does a person or an external system act between the read and the write?** If so, use optimistic locking, because a database lock should not be held for seconds or minutes.
+3. **How likely is a conflict?** If it is frequent, use pessimistic locking so that work is not repeated. If it is rare, optimistic locking avoids delays.
+
+Applying these questions to Pantry produces the following decisions.
+
+| Operation | Strategy | Reason |
+|---|---|---|
+| Reserve stock | Conditional update | One statement is sufficient, and conflicts are common in a sale |
+| Edit a product | Optimistic | A person edits for minutes, and conflicts are rare |
+| Cancel an order | Pessimistic | Several rows change, and the transaction is short |
+| Mark an order as packed | Conditional update | The expected state is known |

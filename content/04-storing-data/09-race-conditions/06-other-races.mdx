@@ -1,0 +1,13 @@
+export const page = { id: "other-races", title: "Recognising other race conditions" };
+
+The same pattern appears in many operations that do not involve a quantity.
+
+| Operation | Possible error | Protection |
+|---|---|---|
+| Register an email address | Two accounts with the same address | Unique constraint |
+| Use an idempotency key | Two orders for one purchase | Unique constraint |
+| Cancel an order while it is being packed | A cancelled order is shipped | Condition on the current state |
+| Use a discount code once per customer | The code is used twice | Unique constraint on customer and code |
+| Edit a product in two browsers | One change is lost | Version check |
+
+The protections in the table use two principles. A unique constraint allows the database to decide which of two insertions is first. A condition in the update ensures that the row is still in the expected state. For cancellation, the condition is `WHERE id = 8812 AND state IN ('pending', 'paid')`. If the warehouse has already marked the order as packed, no row is updated and the service returns 409.

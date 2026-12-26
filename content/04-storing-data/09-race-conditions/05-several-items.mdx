@@ -1,0 +1,13 @@
+export const page = { id: "reserving-several-items", title: "Orders with several items" };
+
+An order may contain several products, and it can be accepted only if all of them are available. The service executes one conditional update for each product within a single transaction. If any of them affects no rows, the transaction is rolled back, and the products that were already reserved become available again.
+
+The updates should be executed in a consistent order, for example sorted by product ID. Section 4.11 explains why a different order could cause two transactions to block each other.
+
+## A constraint as additional protection
+
+The stock table also contains the constraint `CHECK (available >= 0)`. If another part of the system reduces the stock without the condition, such as a new tool for recording damaged items, the constraint rejects a change that would make the value negative.
+
+The constraint could also be used as the main check. The service would reduce the stock without a condition and interpret the resulting error as "not available". This is correct, but an error is less convenient to handle, since PostgreSQL then requires the transaction to be rolled back. We therefore use the condition for the expected case and the constraint to detect errors in the code.
+
+Note that the constraint does not prevent the race condition shown at the beginning of this section. In that example both requests wrote the value 0, which satisfies the constraint. It is effective only when the reduction is calculated by the database.

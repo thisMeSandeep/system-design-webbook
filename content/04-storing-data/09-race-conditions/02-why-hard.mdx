@@ -1,0 +1,19 @@
+export const page = { id: "races-hard-to-find", title: "Why race conditions are difficult to detect" };
+
+A race condition is rarely found by ordinary testing, because a developer sends one request at a time. The two requests must overlap within a few milliseconds, and this becomes likely only when many customers want the same product.
+
+<WorkedExample>
+Suppose there are 5 milliseconds between reading and writing the stock.
+
+If a product receives one order per hour, two orders almost never overlap.
+
+During a sale, 200 customers may try to buy the last 10 units within one second. On average, 200 × 0.005 = **1 other request** arrives in each interval of 5 milliseconds.
+</WorkedExample>
+
+The error therefore occurs when the store is busiest and the consequences are most serious.
+
+## Solutions that do not work
+
+**Wrapping the steps in a transaction** is not sufficient by itself. At the default isolation level of most databases, two transactions can both read the value 1 before either writes. The transaction guarantees that the changes of each request are applied together, but not that the value remains unchanged after it has been read.
+
+**Using a lock in the application code**, such as a mutex, protects only one process. Pantry has four service instances, and the two requests may be processed by different ones. The protection must be provided by a component that all instances share, which is normally the database.

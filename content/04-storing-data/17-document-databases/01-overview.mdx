@@ -1,0 +1,20 @@
+export const page = { id: "document-databases" };
+export const concept = { title: "Document databases", depth: "D2" };
+
+A **document database** stores data as documents, which are similar to JSON objects and can contain nested objects and lists. Documents of the same kind are grouped in a **collection**, but they do not need to have identical fields.
+
+```json
+{
+  "_id": "8812",
+  "customer_id": "51",
+  "state": "paid",
+  "address": { "street": "12 Lake Road", "city": "Pune" },
+  "items": [
+    { "product_id": "pan-28", "name": "Frying pan", "quantity": 2, "price": "39.00" }
+  ]
+}
+```
+
+In a relational database, this order would occupy rows in at least two tables. Here it is stored as one unit and can be retrieved with a single operation, without a join. Its structure also resembles the objects used in the application code and in the API.
+
+Unlike a simple key-value store, a document database can interpret the content. It can find documents by the value of a field, including nested fields, update part of a document, and create indexes. The principles of indexes described in this chapter, including the order of columns, also apply to these databases.

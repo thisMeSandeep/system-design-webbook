@@ -1,0 +1,12 @@
+export const page = { id: "mvcc" };
+export const concept = { title: "MVCC", depth: "D2" };
+
+If a database used only locks, a transaction that reads a row would have to wait while another transaction changes it, and a long report could prevent all updates. Most relational databases avoid this with **multi-version concurrency control**, or MVCC.
+
+With MVCC, an update does not immediately remove the previous content of a row. The database keeps the old version and creates a new one. Each transaction then reads the version that is appropriate for it.
+
+<Figure name="mvcc-versions">Transaction 120 changes the price. A report that began earlier continues to read the old version.</Figure>
+
+A writer does not block readers, because they can use the previous version. Readers do not block a writer, because the version that they are using remains available. Two transactions that change the same row still conflict, and one of them must wait, as described in Section 4.11.
+
+This behaviour is important for a store such as Pantry. Product pages can be read continuously while orders update the stock and managers edit descriptions, and an hourly report does not interrupt customers who are placing orders.

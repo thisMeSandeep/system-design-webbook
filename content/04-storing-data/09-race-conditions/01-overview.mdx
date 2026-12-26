@@ -1,0 +1,12 @@
+export const page = { id: "race-conditions" };
+export const concept = { title: "Race conditions", depth: "D3" };
+
+A **race condition** occurs when the result of an operation depends on the exact timing of other operations. Each operation is correct when it is executed alone, but an unfortunate sequence of steps produces an incorrect result.
+
+Selling the last item in stock is a common example. Suppose one frying pan remains, and the service processes an order in three steps: it reads the available quantity, verifies in the code that it is sufficient, and writes the reduced value.
+
+<Figure name="oversell">Both requests read the quantity before either has changed it, so the last pan is sold twice.</Figure>
+
+Both customers receive a confirmation. The stored quantity is 0, which appears correct, so the data does not reveal the problem. It is discovered only when the warehouse attempts to pack the second order.
+
+The error results from the interval between reading the value and writing the new one. During this time, the decision is based on information that may no longer be true. This pattern is known as **check-then-act** or read-modify-write, and it is the origin of most race conditions in backend systems.

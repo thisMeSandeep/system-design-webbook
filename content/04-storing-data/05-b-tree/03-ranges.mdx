@@ -1,0 +1,15 @@
+export const page = { id: "b-tree-ranges", title: "Range queries and sorting" };
+
+The leaves are connected to one another in sorted order. After finding the first matching value, the database can continue to the next leaf without returning to the root. A B-tree therefore supports more than searches for a single value.
+
+| Query | How the index is used |
+|---|---|
+| `price = 39` | Find the value |
+| `price BETWEEN 20 AND 50` | Find 20, then read forward until the value exceeds 50 |
+| `ORDER BY price LIMIT 20` | Read the first 20 entries |
+| `ORDER BY price DESC LIMIT 20` | Read the last 20 entries backwards |
+| `name LIKE 'Fry%'` | Find the first name with this beginning, then read forward |
+
+The last example depends on how the database sorts text. In PostgreSQL, a B-tree can support this condition only if the index uses the "C" collation or a suitable operator class, because the sorting rules of a language can differ from a comparison of individual characters.
+
+The ability to read rows in order is particularly valuable together with `LIMIT`. Without an index, the database must find all the matching products and sort them before it can return the first 20. With an index in the required order, it stops after reading 20 entries. This is why cursor pagination, described in Section 3.4, has approximately the same cost for every page.

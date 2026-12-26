@@ -1,0 +1,23 @@
+export const page = { id: "database-choice-pantry", title: "The decision for Pantry" };
+
+Applying these questions to each kind of data in Pantry leads to the following choices.
+
+| Data | Storage | Main reason |
+|---|---|---|
+| Products, stock, orders | Relational database | Transactions, relationships, varied queries |
+| Carts | Relational database | Low volume, and no additional system is required |
+| Product images | Object storage | Large files located by name |
+| Cached product pages | Key-value store, when required | Temporary copies that can be rebuilt |
+
+A cart could also be stored in a key-value or document database, because it is always read and written as a unit. This would be a valid choice, but it would add a system without solving a current problem. If the number of cart updates later affected the orders, the decision could be reviewed.
+
+<CommonMistakes>
+- Selecting a database because a large company uses it, without comparing the requirements.
+- Choosing NoSQL to avoid designing a schema.
+- Dividing data that must change together between two databases.
+- Giving "scalability" as a reason without an estimate of the expected load.
+</CommonMistakes>
+
+<Interview>
+Begin with the access patterns and the required guarantees, and then name the type of database. State what the choice makes more difficult, and which change in the requirements would lead you to reconsider it.
+</Interview>
