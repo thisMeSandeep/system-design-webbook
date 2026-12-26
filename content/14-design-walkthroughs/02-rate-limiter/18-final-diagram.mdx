@@ -1,0 +1,18 @@
+export const page = { id: "limiter-final-diagram", title: "The complete design" };
+
+<Figure name="limiter-design">The complete design. The decision is made in the gateway, and only accepted requests reach the services.</Figure>
+
+A request passes through the following steps.
+
+1. The gateway checks the approximate limit of the IP address in its own memory.
+2. It verifies the API key and determines the plan.
+3. If the key is marked as rejected in the local memory, the gateway returns 429 immediately.
+4. Otherwise it executes the script for all applicable rules.
+5. If the request is accepted, it is forwarded to the service.
+
+| Component | Reason |
+|---|---|
+| Module in the gateway | Rejects early, without an additional service |
+| Redis with a script | Shared and atomic state with one round trip |
+| Local memory | Protects Redis from clients that ignore the limit |
+| Rules in the database | Must not be lost, and are changed without a deployment |

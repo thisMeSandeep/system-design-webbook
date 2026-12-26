@@ -1,0 +1,25 @@
+export const page = { id: "limiter-windows", title: "Algorithms based on windows" };
+
+## Step 7: Deep dive into the algorithm
+
+The **fixed window** needs one counter for each client, but permits twice the limit around the boundary between two windows, as Section 3.7 showed. Two other algorithms avoid this.
+
+The **sliding log** stores the time of each accepted request. For a new request, it removes the entries that are older than the window and counts the others. The result is exact, but the memory depends on the limit.
+
+<WorkedExample>
+A limit of 1,000 requests per minute requires up to 1,000 entries for each client.
+
+With 100,000 active clients and about 70 bytes for each entry, this is up to 100,000 × 1,000 × 70 bytes = **7 GB**, compared with 30 MB for simple counters.
+</WorkedExample>
+
+The **sliding counter** keeps only the counts of the current and the previous window. It assumes that the requests in the previous window were distributed evenly, and includes the part that still lies within the last minute.
+
+<WorkedExample>
+The limit is 100 per minute. The previous minute had 80 requests. The current one has 30 so far, and 15 seconds of it, or 25%, have passed.
+
+80 × (1 − 0.25) + 30 = **90**
+
+The next request is accepted. The result is an estimate, because the actual distribution within the previous minute is unknown.
+</WorkedExample>
+
+Both are suitable if the limit is defined for a period, such as 1,000 per hour.

@@ -1,0 +1,21 @@
+export const page = { id: "limiter-several-limits", title: "Several limits and different costs" };
+
+An export must satisfy two rules: 5 requests per second for all operations, and 0.1 per second for exports. If the rules were evaluated one after the other, the first could remove a token before the second rejects the request. The client would then lose tokens for requests that were never executed.
+
+The script is therefore extended to receive all applicable rules at once. It first calculates the tokens of each bucket. Only if all of them contain enough does it remove the tokens, and otherwise it changes nothing and returns the longest waiting time.
+
+This requires that all the entries are on the same server. If the state is divided between several servers, Redis Cluster calculates the location from the name of the key. If the name contains braces, only the part inside them is used:
+
+```text
+limit:{key42}:*                 same server
+limit:{key42}:exports.create    same server
+limit:{key97}:*                 possibly another server
+```
+
+## Different costs
+
+Requests also differ in the work that they cause. A search over a large period may be 10 times as expensive as reading one object. The parameter `cost` allows such a request to remove 10 tokens. The cost must be known before the request is executed, so it is derived from the operation and its parameters.
+
+A cost that exceeds the bucket size can never be paid, and the client would wait in vain. Such a rule must be rejected when it is saved.
+
+For operations that run for minutes, the rate alone is not a suitable measure. A limit on the number of exports that run at the same time protects the system more directly.

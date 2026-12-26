@@ -1,0 +1,13 @@
+export const page = { id: "limiter-race", title: "Two requests at the same time" };
+
+The state is stored in Redis, so that all gateway instances use the same values. If an instance reads the tokens, calculates the new number and writes it back, a race condition occurs, as in Section 4.9.
+
+<Figure name="limiter-race">Both instances read the last token, and both accept a request.</Figure>
+
+The error is not limited to one additional request. The more requests a client sends at the same time, the more of them read the same value. The limiter would therefore be least accurate for exactly those clients that it is meant to restrict.
+
+<WorkedExample>
+One token is left when a program sends 200 requests at the same moment. If all of them read the state before any other has written, **all 200 are accepted** instead of 1.
+</WorkedExample>
+
+The same problem exists within a single instance. Although JavaScript executes only one function at a time, other requests are processed while the first waits for the response from Redis.

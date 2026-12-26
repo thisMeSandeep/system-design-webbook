@@ -1,0 +1,15 @@
+export const page = { id: "limiter-large-clients", title: "Clients with very high limits" };
+
+All requests of one API key use the same entry, and an entry cannot be divided between servers. For a customer with a limit of 20,000 requests per second, a single server would execute the script 20,000 times per second for this key alone.
+
+The number can be reduced if an instance obtains several tokens at once. It requests 100 tokens with one execution, and then accepts the following 100 requests from its own memory.
+
+<WorkedExample>
+**Executions:** 20,000 ÷ 100 = **200 per second** instead of 20,000.
+
+**Inaccuracy:** at most 20 × 100 = 2,000 tokens are held by the instances. This is 10% of the number that the client receives in one second.
+</WorkedExample>
+
+The tokens have already been removed from the shared bucket, so the total over a longer period remains correct. However, a client can be rejected by one instance while another still holds tokens. An instance should also discard tokens that it has not used within about a second. Otherwise, a burst could take place much later than the rule permits.
+
+This method is suitable only for high limits. With a limit of 5 per second, the first instance would take all the tokens and the other 19 would reject the client. A reasonable rule is to request at most 1% of the tokens that are added per second, and always at least one. For 20,000 per second, this gives 200, and we use 100 in order to remain within the accuracy of 10%.

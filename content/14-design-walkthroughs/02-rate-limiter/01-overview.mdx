@@ -1,0 +1,16 @@
+export const page = { id: "rate-limiter-design" };
+export const concept = { title: "Rate Limiter", depth: "D3" };
+
+Section 3.7 explained why the number of requests from each client is limited, and introduced the fixed window and the token bucket. This section designs a complete rate limiter for a company that offers an API to other developers. Every request passes through a gateway with 20 instances before it reaches one of the services.
+
+## Step 1: Functional requirements
+
+1. Each request is either accepted or rejected according to the limits of its API key.
+2. The limits depend on the plan of the customer. The free plan permits 5 requests per second and short bursts of 20.
+3. Individual operations can have a lower limit in addition, for example exports.
+4. A rejected client is informed when it can try again.
+5. The operations team can change a limit without a deployment.
+
+The following are excluded: monthly quotas used for billing, and protection against attacks that exhaust the network connection. The first requires exact and permanent counting, whereas the second must take place before the requests reach the gateway.
+
+The question of whether a limit must be exact should be settled at the beginning. For the protection of a service, it makes no difference whether a client sends 100 or 102 requests per second. If each request were billed, the same deviation would be unacceptable. We assume that the limits serve only as protection.

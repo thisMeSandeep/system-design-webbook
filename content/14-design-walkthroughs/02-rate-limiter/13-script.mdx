@@ -1,0 +1,31 @@
+export const page = { id: "limiter-script", title: "The script" };
+
+```lua
+local rate  = tonumber(ARGV[1])  -- tokens per second
+local burst = tonumber(ARGV[2])
+local cost  = tonumber(ARGV[3])
+
+local time  = redis.call('TIME')
+local now   = tonumber(time[1]) + tonumber(time[2]) / 1000000
+local saved = redis.call('HMGET', KEYS[1], 'tokens', 'at')
+local tokens = tonumber(saved[1]) or burst
+local at     = tonumber(saved[2]) or now
+now = math.max(now, at)
+
+tokens = math.min(burst, tokens + (now - at) * rate)
+local allowed, wait = 0, 0
+if tokens >= cost then
+  allowed = 1
+  tokens = tokens - cost
+else
+  wait = math.ceil((cost - tokens) / rate * 1000)
+end
+
+redis.call('HSET', KEYS[1], 'tokens', tokens, 'at', now)
+redis.call('EXPIRE', KEYS[1], math.ceil(burst / rate) + 1)
+return { allowed, math.floor(tokens), wait }
+```
+
+The script uses the clock of the Redis server and not those of the gateway instances. If an instance whose clock is two seconds ahead supplied the time, it would add 10 tokens too many on the free plan. The line with `math.max` protects against a clock that is set back, for example after a failover to a different server.
+
+A rejected request does not consume a token. A client that continues to send requests too quickly therefore still receives its permitted rate.

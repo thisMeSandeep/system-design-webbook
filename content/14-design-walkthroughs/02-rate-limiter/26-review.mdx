@@ -1,0 +1,19 @@
+export const page = { id: "limiter-review", title: "Reviewing the design" };
+
+The state of the limiter is small and short-lived, whereas the number of changes is high. The design follows from this observation: the state is in memory, one atomic script makes each decision, and the loss of the state is accepted.
+
+<Interview>
+Ask first whether the limit is a protection or part of the billing. Then explain the race condition between two gateway instances, since it is the reason for the script, and state what happens if Redis is unavailable.
+</Interview>
+
+<CommonMistakes>
+- Reading, calculating and writing the counter in separate commands.
+- Rejecting all requests when the shared state is unavailable.
+- Using the clocks of the individual gateway instances.
+</CommonMistakes>
+
+<TryIt>
+1. A bucket holds 50 tokens and receives 10 per second. Calculate after how many seconds an unused entry can be removed. The result should be 5, plus a small reserve.
+2. The limit is 200 per minute. The previous minute had 150 requests, the current one has 70 after 30 seconds. Calculate the sliding count. The result should be 145.
+3. Extend the script so that it checks two buckets and removes tokens only if both contain enough.
+</TryIt>

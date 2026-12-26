@@ -1,0 +1,21 @@
+export const page = { id: "limiter-local-counters", title: "Beginning with local counters" };
+
+## Step 6: High-level diagram
+
+In the simplest design, each gateway instance counts the requests that it receives. This needs no additional component and no network access. However, the load balancer distributes the requests of one client between all 20 instances.
+
+<Figure name="limiter-local">Each instance counts only a part of the requests, and none can determine the total.</Figure>
+
+<WorkedExample>
+The limit of the free plan is 5 requests per second.
+
+**Full limit in each instance:** a client can send up to 20 × 5 = **100 per second**.
+
+**Divided limit:** each instance permits 5 ÷ 20 = **0.25 per second**. A client that keeps one connection open reaches only one instance and is rejected after its first few requests, although it is far below its limit.
+</WorkedExample>
+
+The first variant is too generous by a factor of 20, and the second rejects legitimate clients.
+
+Alternatively, the load balancer could send all requests of one key to the same instance, for example with a hash of the key. The local counter would then be correct, but a large customer would overload one instance.
+
+The instances therefore need shared state.

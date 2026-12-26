@@ -1,0 +1,17 @@
+export const page = { id: "limiter-local-rejection", title: "Rejecting repeated requests locally" };
+
+A faulty client may send thousands of requests per second and ignore all 429 responses. Each of them would execute the script, so the client could overload the limiter, although all its requests are rejected.
+
+The result of the script contains the time at which the next token is available. Until then, every further request with the same cost will be rejected as well. The gateway instance can therefore store this time in its own memory and answer without contacting Redis.
+
+<WorkedExample>
+A client on the free plan sends 10,000 requests per second, distributed between 20 instances.
+
+**Without the local memory:** 10,000 executions of the script per second.
+
+**With it:** a new token arrives every 0.2 seconds. Each instance asks at most once in this period, which gives 20 × 5 = **100 executions per second**.
+</WorkedExample>
+
+The local decision is correct even though other instances use the same bucket. They can only remove tokens, which makes the waiting time longer but never shorter. The one exception is an increase of the limit by the operations team, which then becomes effective slightly later.
+
+An accepted request, in contrast, must not be decided from local memory in this way, because another instance may have used the remaining tokens in the meantime. The two results therefore have different properties, and only the rejection can be reused.

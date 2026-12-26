@@ -1,0 +1,17 @@
+export const page = { id: "limiter-operation", title: "Observing the limiter" };
+
+An error in the limiter can remain unnoticed, because a 429 response looks like correct behaviour. If a wrong rule rejects 10% of all requests, the service reports no errors. The following metrics are therefore required.
+
+| Metric | Indicates |
+|---|---|
+| Accepted and rejected requests for each rule | A rule that is too strict, or a faulty client |
+| Number of different keys that were rejected | Whether one client or many are affected |
+| Duration of the decision | A slow or overloaded Redis server |
+| Decisions made by the local fallback | A failure of the shared state |
+| Rejections by the services because of overload | Limits that are too generous in total |
+
+The second row is particularly informative. If one key is rejected 100,000 times, its owner has a faulty program. If 10,000 keys are rejected ten times each, the rule is probably wrong. The keys themselves are recorded in the logs and not used as labels, for the reasons given in Section 13.2.
+
+The team should also be able to answer a customer who asks why a request was rejected. The log record of a rejection contains the API key, the rule and the calculated waiting time.
+
+Clients should be told how to react. The documentation states the limits and recommends waiting for the given time with an additional random delay. Client libraries that are provided by the company can implement this automatically.

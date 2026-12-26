@@ -1,0 +1,24 @@
+export const page = { id: "limiter-capacity", title: "The capacity of the shared state" };
+
+## Step 8: Bottlenecks and failures
+
+Redis executes scripts one after the other. The number of executions per second is therefore the first limit of the design.
+
+<WorkedExample>
+We assume that one server executes 50,000 of these scripts per second. This must be measured with the actual script.
+
+The peak of 50,000 requests per second would use the server completely. With a utilisation of at most 50%, two servers are needed.
+
+With **three servers**, each executes 50,000 ÷ 3 ≈ 16,700 per second, or 33% of its capacity.
+</WorkedExample>
+
+The entries are divided according to the API key, as described earlier. Each server has a replica in a different zone, which gives six servers in total. The third pair is not strictly necessary, but provides a reserve for growth and for keys with an uneven load.
+
+## Latency
+
+A round trip within a zone takes about 0.5 ms, and between two zones about 1 to 2 ms. The script itself needs only some microseconds. The target of 5 ms can therefore be met, provided that the commands do not wait. Two causes of waiting should be excluded:
+
+- Other applications must not use the same Redis servers. A single slow command, such as `KEYS`, would delay all decisions.
+- The connections must remain open, since a new connection with TLS would require several round trips.
+
+The requests to the limiter are recorded with their own histogram, separate from the duration of the services behind the gateway.

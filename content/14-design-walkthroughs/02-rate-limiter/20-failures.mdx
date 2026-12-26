@@ -1,0 +1,21 @@
+export const page = { id: "limiter-failures", title: "When the shared state is unavailable" };
+
+If a Redis server does not respond, the gateway must still decide. The call has a timeout of 10 ms, after which one of two rules applies. **Fail open** means that the request is accepted, and **fail closed** that it is rejected.
+
+| Rule | Behaviour | Reason |
+|---|---|---|
+| General limit of the plan | Open | The API should continue to work |
+| Exports | Open, with a strict local limit | A few exports can be tolerated, a hundred cannot |
+| Login attempts | Closed after a few attempts | Unlimited attempts would allow passwords to be tested |
+
+Failing open without any limit is risky. An overload may have caused the failure of the limiter, and the services would then lose their protection at the worst moment. The gateway therefore changes to local token buckets, which were rejected as the main solution because of their inaccuracy.
+
+<WorkedExample>
+The local bucket receives the full rate of 5 per second for the free plan. In the worst case, a client can then send 20 × 5 = 100 per second.
+
+With 1,000 clients that exploit this, 100,000 requests per second would arrive, or twice the normal peak.
+</WorkedExample>
+
+The local limit alone is thus not sufficient, but it still stops a single faulty client that sends thousands of requests. The total load is limited by the load shedding of the services.
+
+A circuit breaker from Section 8.8 ensures that not every request waits 10 ms during a longer failure.

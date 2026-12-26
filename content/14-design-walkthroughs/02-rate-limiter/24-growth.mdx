@@ -1,0 +1,20 @@
+export const page = { id: "limiter-growth", title: "Growth and several regions" };
+
+If the traffic increases tenfold, each part is affected differently.
+
+| Part | At 500,000 requests per second | Necessary change |
+|---|---|---|
+| Gateway | 200 instances | More instances |
+| State | About 300 MB | None |
+| Scripts | 500,000 per second | About 20 servers at 50% utilisation, or more tokens for each call |
+| Local copies of the rules | 200 instances load them every 30 seconds | None |
+
+The division by API key allows further servers to be added, because no operation needs the entries of two keys. Obtaining several tokens at once reduces the number of calls for active clients and is less expensive than additional servers.
+
+## Several regions
+
+If the API is offered in two regions, a shared state would add the delay between them to each request. At 100 ms, the target of 5 ms could not be met.
+
+Each region therefore has its own state. The simplest rule applies the limit separately in each one, so that a client that uses both can send twice as many requests. For the protection of the services, this is correct, because each region has its own capacity.
+
+If a common limit is required, it can be divided between the regions according to their recent traffic and adjusted every few seconds. The result is again an approximation, in exchange for a decision that does not depend on another region.

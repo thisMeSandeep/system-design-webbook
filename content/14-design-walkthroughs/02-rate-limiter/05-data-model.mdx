@@ -1,0 +1,27 @@
+export const page = { id: "limiter-data-model", title: "Rules and state" };
+
+## Step 5: Data model
+
+Two types of data must be distinguished. The **rules** change rarely, must not be lost, and are read by all instances. The **state** changes with every request and may be lost.
+
+The rules are stored in a relational database:
+
+```sql
+CREATE TABLE limits (
+  plan       text NOT NULL,
+  operation  text NOT NULL,  -- '*' for all operations together
+  rate       numeric NOT NULL CHECK (rate > 0),    -- per second
+  burst      integer NOT NULL CHECK (burst >= 1),
+  PRIMARY KEY (plan, operation)
+);
+```
+
+| plan | operation | rate | burst |
+|---|---|---|---|
+| free | * | 5 | 20 |
+| free | exports.create | 0.1 | 2 |
+| business | * | 100 | 200 |
+
+A few customers have individual limits. These are stored in a second table that refers to the API key and takes precedence over the plan.
+
+The state consists of one entry for each key and rule. Its name contains both, for example `limit:{key42}:exports.create`, and its content depends on the algorithm. The braces have a function that is explained on the page about several limits.

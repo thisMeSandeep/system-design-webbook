@@ -1,0 +1,17 @@
+export const page = { id: "limiter-bucket-calculation", title: "Calculating the tokens" };
+
+A bucket does not have to be refilled by a timer. With 100,000 active clients, a timer would change all entries continuously, although most of them receive no request at that moment.
+
+The state consists of the number of tokens and the time of the last change. When a request arrives, the tokens that have been added since then are calculated:
+
+`tokens = min(burst, tokens + elapsed time × rate)`
+
+If at least one token is available, it is removed and the request is accepted.
+
+The bucket permits slightly more than the rate over a short period. A free client can send 20 + 5 = 25 requests within the first second. This is intended, but it must be considered when the capacity of the services is planned. If all clients sent a burst at the same time, the services would have to rely on load shedding.
+
+<WorkedExample>
+The largest total burst can be estimated from the number of clients. If 2,000 free clients with full buckets become active in the same second, they can send 2,000 × 25 = **50,000 requests**, which is as many as the entire normal peak.
+</WorkedExample>
+
+Such an event is unlikely when the clients are independent. It can occur if many of them run a scheduled job at the full hour. The documentation should therefore recommend a different time for each client.

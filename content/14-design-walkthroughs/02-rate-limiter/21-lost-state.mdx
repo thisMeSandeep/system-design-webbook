@@ -1,0 +1,15 @@
+export const page = { id: "limiter-lost-state", title: "Lost and duplicated decisions" };
+
+Three less obvious failures should be examined as well.
+
+**A failover loses the last changes.** Redis copies its data to the replica asynchronously. After a failover, the buckets contain the state from a moment earlier, so some tokens appear to be unused. A client can then send a few additional requests. After at most burst ÷ rate seconds, the difference has disappeared. Persistence on a disk is not necessary, and would only slow the server down.
+
+**The response of the script is lost.** The gateway does not know whether a token was removed. If it executed the script again, a second token could be used for the same request. The gateway therefore does not repeat the call and accepts the request.
+
+**The request fails after it has been accepted.** The token has been used, although the service returned an error. It is not returned, because the attempt has still caused work, and a client that repeats a failing request quickly is precisely the situation in which a limit is useful.
+
+All three cases are decided in favour of simplicity. This is possible only because the limits serve as protection. For a monthly quota that is billed, each case would require an exact solution, with an event for each request and an idempotent consumer as in the statistics of the URL shortener.
+
+<KeyIdea>
+The required accuracy determines the complexity of the design. A limit that protects a system can tolerate lost and approximate counts, whereas a value that appears on an invoice cannot.
+</KeyIdea>

@@ -1,0 +1,31 @@
+export const page = { id: "limiter-interface", title: "The interface" };
+
+## Step 4: APIs
+
+The limiter has two interfaces. The first is used inside the gateway for each request:
+
+```js
+const decision = await limiter.check({
+  key: "key42",
+  plan: "free",
+  operation: "exports.create",
+  cost: 1,
+});
+// { allowed: false, remaining: 0, retryAfterMs: 180 }
+```
+
+The result contains more than yes or no, because the response to the client should include the remaining number and the waiting time:
+
+```http
+HTTP/1.1 429 Too Many Requests
+Retry-After: 1
+Content-Type: application/problem+json
+
+{ "title": "Too many requests", "status": 429,
+  "detail": "The free plan permits 5 requests per second.",
+  "retryAfterMs": 180 }
+```
+
+The header `Retry-After` contains whole seconds, so the value is rounded up. The exact value is included in the body for clients that can use it.
+
+The second interface is used by the operations team to change limits, for example with `PUT /plans/free/limits/exports.create`. It is an ordinary administrative API with low traffic. As a mistake could block all customers, each change requires a permission and is recorded in the audit log.

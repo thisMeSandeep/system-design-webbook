@@ -1,0 +1,19 @@
+export const page = { id: "limiter-changing-rules", title: "Changing the rules safely" };
+
+There are only a few hundred rules, so each gateway instance keeps all of them in memory and loads them again every 30 seconds. A change is therefore effective within the required minute. If the database is unavailable, the instance continues with the rules that it already has.
+
+The plan of an API key is part of the information that the gateway loads when it verifies the key. This information is cached for 60 seconds at most.
+
+When a limit is reduced, no change to the stored state is needed. The script applies `math.min` with the new bucket size at the next request, so surplus tokens disappear.
+
+## Introducing a new limit
+
+A limit that is too low rejects legitimate customers immediately. A new rule should therefore first be observed without being enforced. In this mode, the gateway evaluates the rule and records what it would have decided, but accepts the request.
+
+<WorkedExample>
+A new limit of 10 requests per second for searches is observed for one week. It would have rejected 0.4% of the searches, all from 12 customers.
+
+An examination shows that 11 of them load data that they could obtain with a single export. One has a legitimate need and receives an individual limit.
+</WorkedExample>
+
+The customers can be informed before the rule is enforced. As with a deployment, the rule is then applied to a small share of the keys first.

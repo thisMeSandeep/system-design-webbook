@@ -1,0 +1,19 @@
+export const page = { id: "limiter-trade-offs", title: "The trade-offs" };
+
+## Step 9: Trade-offs
+
+| Decision | Advantage | Cost |
+|---|---|---|
+| Module in the gateway | No additional call or service | Only for requests through the gateway |
+| Token bucket | Little state, separate rate and burst | Short bursts above the rate |
+| Shared state in Redis | One limit for all instances | One round trip for each request |
+| Fail open with local limits | The API remains available | Limits are inaccurate during a failure |
+| Several tokens at once | Fewer calls for large clients | Up to 10% inaccuracy |
+
+## A smaller solution
+
+For Pantry, this design would be excessive. The store has one service and a moderate number of requests. A fixed window with the short script from Section 6.11 on the existing Redis server is sufficient, together with the limit for each IP address in the reverse proxy.
+
+Many gateways and reverse proxies also contain a limiter that needs only a configuration. Such a product should be examined before a separate implementation is developed. The important questions are the same as in this section: whether the instances share their state, which algorithm is used, and what happens when the shared state is unavailable.
+
+The complete design is justified when several conditions are met. There are many gateway instances, the limits differ between customers and operations, and the limits must be changed frequently without a deployment.

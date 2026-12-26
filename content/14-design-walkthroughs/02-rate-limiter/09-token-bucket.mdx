@@ -1,0 +1,14 @@
+export const page = { id: "limiter-token-bucket", title: "Choosing the token bucket" };
+
+Our rules consist of a rate and a permitted burst. This is exactly the description of a token bucket, whose size is the burst and which is refilled at the given rate.
+
+<Figure name="limiter-tokens">The tokens of a client on the free plan. It sends 20 requests at once, continues to send for two seconds and then stops.</Figure>
+
+| Algorithm | State for each client | Burst | Accuracy |
+|---|---|---|---|
+| Fixed window | 1 number | Up to twice the limit | Low at the boundary |
+| Sliding log | 1 entry for each request | At most the limit | Exact |
+| Sliding counter | 2 numbers | About the limit | Good estimate |
+| Token bucket | 2 numbers | Configurable | Exact for rate and burst |
+
+The sliding counter would also be possible, but it describes the limit as a number for each period and offers no separate value for the burst. An interactive application typically sends several requests when a page is opened and then none for a while. The token bucket permits this without a higher average rate.

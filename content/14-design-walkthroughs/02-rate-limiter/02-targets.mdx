@@ -1,0 +1,17 @@
+export const page = { id: "limiter-targets", title: "Targets for a component on every request" };
+
+## Step 2: Non-functional requirements
+
+The limiter is part of every request. Its delay is added to all response times, and its failure could affect the entire API. The requirements for it are therefore stricter than for most of the services behind it.
+
+| Quality | Target |
+|---|---|
+| Latency | p99 of the decision within 5 ms |
+| Availability | A failure of the limiter must not stop the API |
+| Accuracy | At most about 10% above the limit, for a short time |
+| Fairness | A client below its limit is not rejected in normal operation |
+| Change of a limit | Effective within one minute |
+
+The second row does not require that the limiter never fails. It requires that the requests continue when it does. This is easier to achieve, but it means that the behaviour during a failure must be designed as carefully as the normal case.
+
+The third and fourth rows describe the two possible errors. Accepting a few additional requests has almost no consequences, because the services have some reserve. Rejecting a request that should have been accepted causes a visible error for a customer who has done nothing wrong. When a decision is uncertain, the design should therefore accept the request.

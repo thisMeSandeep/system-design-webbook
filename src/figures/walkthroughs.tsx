@@ -93,4 +93,83 @@ export const walkthroughs: Record<string, Figure> = {
       </>
     ),
   },
+  "limiter-local": {
+    height: 156,
+    alt: "A client sends 60 requests per second through the load balancer. Three of 20 gateway instances are shown. Each receives 3 per second, which is below the limit of 5, so all requests are accepted.",
+    draw: () => (
+      <>
+        <Box at={[4, 54]} size={[78, 44]} label="Client" sub="60 per second" />
+        <Arrow path={[[84, 76], [115, 76]]} />
+        <Box at={[118, 54]} size={[80, 44]} label="Balancer" />
+        {[0, 1, 2].map((i) => (
+          <g key={i}>
+            <Arrow path={[[200, 76], [255, 22 + i * 54]]} />
+            <Box at={[258, 4 + i * 54]} size={[92, 36]} label={"Gateway " + [1, 2, 20][i]} filled />
+            <Label at={[360, 20 + i * 54]} anchor="start" size={12}>counts 3</Label>
+            <Label at={[360, 35 + i * 54]} anchor="start" size={11.5} soft>limit 5: accept</Label>
+          </g>
+        ))}
+        <Label at={[304, 107]} size={13} soft>...</Label>
+      </>
+    ),
+  },
+  "limiter-tokens": {
+    height: 156,
+    alt: "The bucket contains 20 tokens. At second 1, 20 requests remove all of them. Until second 3, every new token is used immediately. The client then stops, and the bucket is full again at second 7.",
+    draw: () => {
+      const x = (second: number) => 50 + second * 46;
+      const y = (tokens: number) => 122 - tokens * 4.8;
+      return (
+        <>
+          <path d={`M${x(0)} 12V122H${x(8)}`} className="soft" />
+          <path d={`M${x(0)} ${y(20)}H${x(1)}V${y(0.6)}H${x(3)}L${x(7)} ${y(20)}H${x(8)}`} />
+          <Label at={[44, y(20) + 4]} anchor="end" size={11.5}>20</Label>
+          <Label at={[44, 126]} anchor="end" size={11.5}>0</Label>
+          <Label at={[x(1) + 8, y(13)]} anchor="start" size={12}>20 requests</Label>
+          <Label at={[x(2), y(3)]} size={12}>5 per second</Label>
+          <Label at={[x(5) + 12, y(7)]} anchor="start" size={12}>no requests: +5 per second</Label>
+          {[0, 1, 3, 7].map((second) => (
+            <Label key={second} at={[x(second), 139]} size={11} soft>{second === 7 ? "7 seconds" : String(second)}</Label>
+          ))}
+        </>
+      );
+    },
+  },
+  "limiter-race": sequence(
+    "One token is left. Gateway 1 and gateway 2 both read the value 1 from Redis. Each accepts its request and writes the value 0.",
+    ["Gateway 1", "Redis", "Gateway 2"],
+    [
+      [0, 1, "read"],
+      [1, 0, "1 token", true],
+      [2, 1, "read"],
+      [1, 2, "1 token", true],
+      [0, 1, "accept, write 0"],
+      [2, 1, "accept, write 0"],
+    ],
+  ),
+  "limiter-design": {
+    height: 214,
+    alt: "Clients reach the gateway, which has 20 instances with local memory. The gateway executes the script in Redis, which consists of three servers with one replica each. Accepted requests are forwarded to the services, and others receive a 429 response. The gateway loads the rules from the database every 30 seconds.",
+    draw: () => (
+      <>
+        <Box at={[4, 82]} size={[70, 44]} label="Clients" />
+        <Arrow path={[[76, 96], [143, 96]]} />
+        <Arrow path={[[143, 114], [76, 114]]} dashed />
+        <Label at={[110, 130]} size={12}>429</Label>
+        <Box at={[146, 56]} size={[130, 96]} label="" />
+        <Label at={[211, 74]}>Gateway</Label>
+        <Label at={[211, 89]} size={10.5} soft>20 instances</Label>
+        <Box at={[158, 98]} size={[106, 42]} label="Limiter" sub="local memory" filled />
+        <Arrow path={[[278, 104], [345, 104]]} />
+        <Label at={[312, 97]} size={12}>accepted</Label>
+        <Box at={[348, 82]} size={[86, 44]} label="Services" />
+        <Arrow path={[[211, 154], [211, 184], [323, 184]]} />
+        <Label at={[268, 177]} size={12}>script</Label>
+        <Store at={[326, 160]} size={[108, 48]} label="Redis" sub="3 servers, 3 replicas" />
+        <Arrow path={[[326, 28], [211, 28], [211, 54]]} dashed />
+        <Label at={[268, 21]} size={12}>every 30 s</Label>
+        <Store at={[328, 4]} size={[106, 46]} label="Rules" />
+      </>
+    ),
+  },
 };

@@ -1,0 +1,19 @@
+export const page = { id: "limiter-atomic", title: "Making the decision atomic" };
+
+The reading, the calculation and the writing must not be interrupted by a request of another instance.
+
+Several solutions are possible.
+
+- **A lock for each client.** It requires at least two additional commands for each decision, and a failed instance would block the client until the lock expires.
+- **Optimistic control with `WATCH`.** The write fails if the value has changed in the meantime, and the instance repeats the calculation. With many simultaneous requests, most attempts fail.
+- **`INCR` for a counter.** The command is atomic and sufficient for a fixed window, but it cannot calculate the tokens.
+- **A script.** Redis executes a script completely before it processes the next command. The reading, the calculation and the writing then form one atomic operation, and only one round trip is needed. The script must be short, because no other command is executed on the server while it runs.
+
+| Solution | Round trips | With many requests of one client |
+|---|---|---|
+| Lock | 3 or more | Requests wait for each other |
+| `WATCH` | 2 or more | Many repetitions |
+| `INCR` | 1 | Correct, but only for windows |
+| Script | 1 | Correct |
+
+The script is loaded once and then called by its hash with `EVALSHA`, so that its text is not transferred with every request. After a restart or a failover, the server may not know the hash. The client library then sends the complete script again.

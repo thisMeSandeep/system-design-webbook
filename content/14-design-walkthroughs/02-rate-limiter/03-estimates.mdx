@@ -1,0 +1,19 @@
+export const page = { id: "limiter-estimates", title: "Estimating the load" };
+
+## Step 3: Estimates
+
+We assume 50,000 requests per second at the peak and 1 million API keys, of which 100,000 are active at the same time.
+
+<WorkedExample>
+**Decisions:** 50,000 per second, or 50,000 ÷ 20 = **2,500 for each gateway instance**.
+
+**State:** each active key has two counters on average, one for the plan and one for an operation. With 150 bytes each, 100,000 × 2 × 150 bytes = **30 MB**.
+
+**Even if all keys were active:** 1,000,000 × 2 × 150 bytes = **300 MB**.
+</WorkedExample>
+
+The amount of data is very small. It fits into the memory of any server, so storage has no influence on the design.
+
+The difficulty lies in the number of changes. Each decision reads a counter and changes it, so the ratio of reads to writes is one to one. Replicas and caches, which helped the URL shortener, are of little use here, because every copy would be outdated after the next request.
+
+A relational database that writes each change to a disk is unsuitable for 50,000 updates per second of values that are worthless a few seconds later. The state should be kept in memory. If it is lost, the consequences are minor, because all clients simply begin again with a full allowance.

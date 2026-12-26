@@ -1,0 +1,19 @@
+export const page = { id: "limiter-placement", title: "Where the limiter runs" };
+
+The decision can be made in three places.
+
+| Place | Advantage | Disadvantage |
+|---|---|---|
+| In each service | Knows the operation in detail | Rejected requests have already used the gateway and the service |
+| In a separate service | One implementation for all languages | An additional network call and an additional component |
+| In the gateway | Rejects early, no additional call | Only for requests that pass through the gateway |
+
+All requests of this API pass through the gateway, which already verifies the API key and therefore knows the plan. The limiter is implemented as a module inside the gateway. It accesses the shared state directly.
+
+A separate service would be justified if many different gateways or programs in several languages needed the same limits. The module should have a narrow interface, such as the function `check`, so that this change remains possible.
+
+## Before or after the authentication
+
+The limit for an API key can be applied only after the key has been verified. An attacker could therefore cause many verifications with invalid keys. A second, simple limit for each IP address is applied before the verification. It can be generous and approximate, so local counters in each instance are sufficient for it.
+
+The services keep their own protection as well. As Section 3.7 noted, many clients that each remain below their limit can still overload a service. Load shedding from Section 8.9 covers this case.
