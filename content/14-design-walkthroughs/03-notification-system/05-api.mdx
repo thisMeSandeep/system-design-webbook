@@ -1,0 +1,28 @@
+export const page = { id: "notification-api", title: "The API" };
+
+## Step 4: APIs
+
+```http
+POST /notifications
+
+{ "id": "order-8812-shipped",
+  "type": "order.shipped",
+  "userId": 51,
+  "data": { "orderId": 8812, "carrier": "Example Post" } }
+
+202 Accepted
+{ "id": "order-8812-shipped" }
+```
+
+The calling service states what has happened, and not how the user is informed. It supplies neither a channel nor a text. If it did, every change to the wording or the channels would require changes in many services, and the preferences could be bypassed.
+
+The `id` is chosen by the caller and identifies the event. If the request is repeated, no second notification is sent. The status 202 means that the request has been stored safely and will be processed later.
+
+| Operation | Request |
+|---|---|
+| Status for support staff | `GET /notifications/{id}` |
+| Read and change preferences | `GET`, `PUT /me/notification-preferences` |
+| Register a device | `PUT /me/devices/{deviceId}` |
+| Create, start and pause a campaign | `POST /campaigns`, `POST /campaigns/{id}/start`, `.../pause` |
+
+Each internal service has its own identity, as described in Section 12.1, and may send only the types that belong to it. A defect in the service for offers can then not produce security warnings.

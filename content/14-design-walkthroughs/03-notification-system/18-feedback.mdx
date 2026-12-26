@@ -1,0 +1,15 @@
+export const page = { id: "notification-feedback", title: "Reports from the providers" };
+
+A successful call means only that the provider has accepted the message. The actual result is reported later, usually through an HTTP request from the provider to our system, which is called a **webhook**.
+
+<Figure name="notify-states">The states of a delivery. Reports from the provider arrive after the message has been sent.</Figure>
+
+The endpoint for these reports has several requirements.
+
+- **It must verify the sender.** Providers sign their requests. Without verification, anyone could mark addresses as invalid.
+- **It must respond quickly.** It stores the report in a queue and returns 200. The processing follows separately, because providers send many reports at once after a campaign.
+- **It must expect repetitions and any order.** The report "delivered" can arrive twice, or before our own worker has recorded the state `sent`.
+
+The state may therefore only move forward. A conditional update accepts `delivered` from the states `sending` and `sent`, but does not accept `sent` once `delivered` has been recorded.
+
+The reports are also incomplete. A push provider may confirm that it has accepted a message, but not that it was displayed. For emails, the opening is often measured with an invisible image. Many mail programs load or block all images automatically, so this value is unreliable and should not control any function.

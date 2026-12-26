@@ -1,0 +1,23 @@
+export const page = { id: "notification-records", title: "The records of the deliveries" };
+
+One record describes each delivery, which is the attempt to reach one user through one channel:
+
+```text
+key       order-8812-shipped:email
+user      51
+state     sent
+attempts  1
+provider  mail-a, reference 7c1f...
+times     created 18:04:11, sent 18:04:12
+expires   90 days after creation
+```
+
+It serves two purposes. The workers use it to avoid duplicates, and the support staff use it to answer questions.
+
+The estimates showed 9,200 writes per second and 1.4 TB. Nearly all operations use the key of the record, and no transaction includes several records. These properties correspond to a key-value database, as described in Section 4.16. It distributes the records between several servers and can remove them automatically after 90 days.
+
+Support staff also search for the notifications of a user. This requires a secondary index with the user and the time, which increases the number of writes but not the complexity.
+
+The preferences remain in the relational database, because they are small, are read more often than written, and are changed together. The system therefore uses two databases. This is justified here by the difference in volume, which is calculated and not only assumed.
+
+For a company with a hundredth of this traffic, 92 writes per second and 14 GB would fit into the relational database without difficulty, and the second one should be omitted.

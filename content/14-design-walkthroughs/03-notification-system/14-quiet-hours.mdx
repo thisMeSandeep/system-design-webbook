@@ -1,0 +1,19 @@
+export const page = { id: "notification-quiet-hours", title: "Quiet hours and too many messages" };
+
+A user can specify, for example, that no messages should arrive between 22:00 and 08:00. The planner needs the time zone of the user for this decision. It stores the time zone and not a fixed difference from UTC, because the difference changes with daylight saving time.
+
+A delivery during this period is stored in a table with the time at which it may be sent. A scheduled job reads the due rows every minute and moves them to the normal queue, as in Section 9.10. The broker is less suitable for such waits, since many brokers permit only short delays.
+
+<WorkedExample>
+One million push notifications in one time zone wait for 08:00.
+
+**All at once:** the provider accepts 5,000 per second, so sending takes 200 seconds. If 5% of the recipients open the application within a minute, 50,000 ÷ 60 ≈ **833 additional users per second** reach our own services.
+
+**Distributed over 30 minutes:** 1,000,000 ÷ 1,800 ≈ **556 per second** are sent, and the additional load is spread accordingly.
+</WorkedExample>
+
+A random delay of up to 30 minutes is therefore added. This protects the applications and not the notification system itself.
+
+## Limiting the number
+
+Several services can each send a reasonable number of messages, which are too many together. A limit for each user, such as two offers per day, is checked before sending. Similar events can also be combined. Instead of 20 messages about individual replies, the user receives one with the text "20 new replies". The planner waits for some minutes for this purpose, which is acceptable only for types that are not urgent.

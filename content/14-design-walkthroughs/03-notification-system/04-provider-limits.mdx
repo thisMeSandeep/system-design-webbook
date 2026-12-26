@@ -1,0 +1,21 @@
+export const page = { id: "notification-provider-limits", title: "Limits and costs of the providers" };
+
+The capacity of the system is determined by the providers and not by our own servers. We assume the following contracts.
+
+| Channel | Permitted rate | Duration of a call | Price for each message |
+|---|---|---|---|
+| Push | 5,000 per second | 0.1 seconds | None |
+| Email | 1,500 per second | 0.25 seconds | €0.0001 |
+| SMS | 100 per second | 0.5 seconds | €0.05 |
+
+<WorkedExample>
+**Email:** the peak of 579 per second and a campaign with 694 per second require 1,273 together. This is 85% of the permitted 1,500, so the campaign must not become faster at that time.
+
+**SMS:** 1 million messages per day cost 1,000,000 × €0.05 = **€50,000 per day**.
+
+**The same messages by push:** no cost for each message.
+</WorkedExample>
+
+The price of text messages influences the functional design. They should be used only where the additional reliability is necessary, for example for a login code when the user has no device with the application. If half of the text messages can be replaced by push notifications, this saves €25,000 per day, which is far more than the servers of the system cost.
+
+The rates also show that additional workers cannot accelerate a campaign beyond the limit of the provider. The limit has to be divided deliberately between the classes.

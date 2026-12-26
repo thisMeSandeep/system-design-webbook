@@ -1,0 +1,13 @@
+export const page = { id: "notification-fallback", title: "Alternative channels and providers" };
+
+A critical message must reach the user even if one path fails. Two kinds of alternatives are possible.
+
+**Another channel.** A login code is first sent as a push notification. If its delivery is not confirmed within 10 seconds, it is also sent by SMS.
+
+<Figure name="notify-fallback">The planner creates a check together with the push notification. The SMS is sent only if no confirmation has arrived.</Figure>
+
+The check is a delayed job that reads the state of the first delivery. The user may occasionally receive the code twice, for example when only the confirmation was slow. For this class, a duplicate is acceptable.
+
+**Another provider.** For email and SMS, a second provider is connected. If the circuit breaker of the first one opens, critical and transactional messages are sent through the second.
+
+This alternative must be used continuously and not only in an emergency. Mailbox providers do not trust a sender that suddenly sends 500 emails per second from an unknown address. The second provider therefore receives a constant share of about 10%. A campaign does not use the alternative, but pauses until the first provider is available again.

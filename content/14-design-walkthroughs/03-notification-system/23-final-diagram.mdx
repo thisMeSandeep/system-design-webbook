@@ -1,0 +1,11 @@
+export const page = { id: "notification-final-diagram", title: "The complete design" };
+
+<Figure name="notify-design">The complete design. Queues separate the stages, so that a failure in one does not stop the others.</Figure>
+
+| Component | Reason |
+|---|---|
+| Queue after the API | Accepts requests even if later stages have failed |
+| Planner | Applies preferences in one place |
+| Queues for each channel and class | A campaign does not delay login codes |
+| Key-value database for records | 9,200 writes per second, removal after 90 days |
+| Endpoint for reports | Results, invalid addresses and complaints |

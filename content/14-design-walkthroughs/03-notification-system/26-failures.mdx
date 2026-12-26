@@ -1,0 +1,20 @@
+export const page = { id: "notification-failures", title: "The effect of failures" };
+
+| Failure | Effect | Reaction |
+|---|---|---|
+| One API instance | None | Others continue |
+| Broker | New requests are rejected | The outboxes of the callers keep them |
+| Preferences database | Planning stops | Requests wait in the queue |
+| Records database | Sending stops, or duplicates are possible | See below |
+| One provider | One channel is delayed | Second provider or other channel |
+| Endpoint for reports | Results arrive later | The provider repeats its reports |
+
+If the preferences cannot be read, the planner must not assume the default values. A user who has disabled a category would otherwise receive messages during every failure. The requests wait instead.
+
+Critical notifications are an exception. Their types are mandatory, so the preferences are not needed. The planner only requires the address, which the calling service can include in the request. A login code can then be sent even if the database is unavailable.
+
+If the records cannot be written, the sender must choose between sending without protection against duplicates and not sending. It sends critical messages and lets the others wait.
+
+<KeyIdea>
+The three classes have different answers to the same failure. A design that decides separately for each class can remain reliable where it matters, without the cost of applying the strictest rule to everything.
+</KeyIdea>

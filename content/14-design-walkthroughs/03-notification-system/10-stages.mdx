@@ -1,0 +1,17 @@
+export const page = { id: "notification-stages", title: "Dividing the work into stages" };
+
+## Step 7: Deep dive into the queues
+
+A notification passes through three stages.
+
+1. **Accepting.** The API validates the request and sends it to a queue. It returns 202 after the broker has confirmed the storage.
+2. **Planning.** A planner loads the type and the preferences, selects the channels, and creates one job for each delivery.
+3. **Sending.** A sender for the channel creates the text from a template and calls the provider.
+
+The API writes only to the broker and not to a database. The dual-write problem from Section 9.11 therefore does not arise here. If the broker is unavailable, the caller receives an error, and the outbox of the calling service repeats the request.
+
+The planning is separated from the sending because the two have different properties. Planning needs our own database and takes a few milliseconds. Sending depends on an external provider and can fail for hours. If the SMS provider is unavailable, only the queue for text messages grows, and email and push continue.
+
+A separate job for each channel also allows each delivery to be repeated independently. If one job sent both the push notification and the email, a failure of the email would cause the push notification to be repeated as well.
+
+The job contains the ID, the type and the data, but not the finished text. The template and the language are applied by the sender. A corrected template then also applies to jobs that are still waiting.

@@ -1,0 +1,19 @@
+export const page = { id: "notification-observing", title: "Observing the system" };
+
+A failure of the notification system is easily overlooked, because the users do not know that they should have received a message. The measurements must therefore show the absence of messages as well as errors.
+
+| Measurement | Indicates |
+|---|---|
+| Time from the request to the provider, for each class | Whether the targets are met |
+| Age of the oldest job in each queue | A channel that is delayed |
+| Share of delivered messages for each provider | A problem that the provider does not report as an error |
+| Requests compared with deliveries and suppressions | Messages that disappear between the stages |
+| Login codes requested compared with codes used | The effect for the users |
+| Complaints and unsubscriptions for each type | Messages that are not wanted |
+| Costs of SMS per hour | Defects and misuse |
+
+The fifth row is particularly valuable. If only 40% of the login codes are entered instead of the usual 85%, something is wrong, even if every provider reports success.
+
+The costs of SMS need an alert because of a common form of fraud. Attackers request many codes for expensive numbers that they control, and receive a share of the fees. Limits for each account, address and country, as described in Section 14.2, reduce the damage.
+
+A test account in each channel receives a message every minute. If it does not arrive, the team is notified, independently of the reports from the providers.

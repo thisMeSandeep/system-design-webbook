@@ -1,0 +1,18 @@
+export const page = { id: "notification-addresses", title: "Invalid addresses and complaints" };
+
+Some reports require a reaction beyond the individual message.
+
+| Report | Meaning | Reaction |
+|---|---|---|
+| Push token is no longer registered | The application was removed | Delete the device |
+| Permanent rejection of an email | The mailbox does not exist | Mark the address as invalid, and inform the user in the application |
+| Temporary rejection | The mailbox is full | Try again later |
+| Complaint | The recipient marked it as unwanted | Disable the category immediately |
+
+If these reports are ignored, the system continues to send messages to addresses that do not exist. Mailbox providers interpret this as a sign of an unreliable sender and may place all emails in the spam folder. The login codes of valid users would then be affected as well.
+
+## Unsubscribing
+
+Every marketing email contains a link for unsubscribing. It must work without a login, so it contains a signed token with the user and the category. Mail programs and security software sometimes open links automatically. The link should therefore open a page with a button, and the change is made by a `POST` request. Large mailbox providers additionally support a header with which the mail program can offer this function itself.
+
+The change is stored in `preferences` in the primary database. The check before sending must read this current value. A cached value of 10 minutes could cause thousands of messages after the decision of the user. For marketing messages, the senders therefore read the preferences of 500 users in one query directly from the database.

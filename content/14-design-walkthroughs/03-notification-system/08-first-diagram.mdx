@@ -1,0 +1,17 @@
+export const page = { id: "notification-first-diagram", title: "The first diagram" };
+
+## Step 6: High-level diagram
+
+The simplest design performs all steps during the request.
+
+<Figure name="notify-first">The first design. The calling service waits until all providers have responded.</Figure>
+
+A comparison with the requirements reveals several problems.
+
+| Requirement | Result in this design |
+|---|---|
+| Critical within 5 seconds | Met, as long as the provider responds quickly |
+| No loss | A failure of the provider is returned to the caller, who must handle it |
+| 10 million emails in a campaign | Cannot be performed in a request |
+| A campaign does not delay codes | Both use the same instances and the same limit of the provider |
+| Independent channels | A slow SMS provider also delays the email of the same request |

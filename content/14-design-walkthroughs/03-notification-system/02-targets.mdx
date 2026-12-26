@@ -1,0 +1,20 @@
+export const page = { id: "notification-targets", title: "Three classes of notifications" };
+
+## Step 2: Non-functional requirements
+
+A login code that arrives after ten minutes is useless, whereas an offer can be sent at any time of the day. A single target for all notifications would be too strict for most and too generous for some. We therefore define three classes.
+
+| Class | Example | Target | Duplicate | Loss |
+|---|---|---|---|---|
+| Critical | Login code, security warning | 95% handed to the provider within 5 seconds | Acceptable | Must not occur |
+| Transactional | Order shipped, new reply | 95% within 1 minute | Rare | Must not occur |
+| Marketing | Offer, newsletter | Campaign completed within 4 hours | Should be avoided | A few are acceptable |
+
+The targets refer to the time at which the message is handed to the provider. The following part, up to the display on the device, can be observed but not guaranteed, since a telephone may be switched off.
+
+Two further requirements apply to all classes.
+
+- **Independence.** A campaign must not delay login codes.
+- **Respect for the user's decision.** After a user has unsubscribed from offers, no further ones may be sent. In many countries, this is a legal obligation.
+
+The interface for other services should be available for 99.95% of the time. As those services send their requests through an outbox, a short interruption delays notifications but does not lose them.

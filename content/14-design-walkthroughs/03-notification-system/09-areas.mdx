@@ -1,0 +1,17 @@
+export const page = { id: "notification-separation", title: "Separating acceptance and delivery" };
+
+The solution is the separation described in Chapter 9. The request is only stored, and the work follows in separate steps, between which queues are placed.
+
+Three areas need a detailed design:
+
+1. How are the queues arranged so that urgent notifications are not delayed?
+2. How is a delivery performed so that preferences are respected, duplicates are rare and failures are handled?
+3. How is a campaign sent to 10 million users within the limits of the provider?
+
+## What the caller can expect
+
+The separation changes the meaning of a successful response. In the first design, it stated that the providers had accepted the message. Now it states only that the request has been stored. The calling service can no longer react to a failed delivery, and it must not depend on one.
+
+For most types, this is an advantage, because the orders service has no use for the information that a mailbox is full. For a login code, the user is waiting for the result. The login page should therefore offer to send the code again after 30 seconds, and to use another channel. This is more reliable than any information that the system could return in time.
+
+An internal service that needs the result can subscribe to the events of the deliveries, or read the state with `GET /notifications/{id}`.

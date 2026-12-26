@@ -1,0 +1,32 @@
+export const page = { id: "notification-sending", title: "Performing a delivery" };
+
+```js
+async function deliver(delivery) {
+  // creates the record if it does not exist
+  const record = await records.begin(delivery.id);
+  if (record.state !== "sending") return; // already completed
+
+  if (Date.now() > delivery.expiresAt) {
+    return records.finish(delivery.id, "expired");
+  }
+  if (!(await isStillWanted(delivery))) {
+    return records.finish(delivery.id, "suppressed");
+  }
+  try {
+    const message = await render(delivery);
+    const reference = await provider.send(message, {
+      idempotencyKey: delivery.id,
+      timeoutMs: 3000,
+    });
+    await records.finish(delivery.id, "sent", reference);
+  } catch (error) {
+    if (!error.invalidRecipient) throw error; // retried by the queue
+    await removeAddress(delivery);
+    await records.finish(delivery.id, "undeliverable");
+  }
+}
+```
+
+The worker acknowledges the job when the function returns. If it throws an error, the job is attempted again after a wait, as in Section 9.6.
+
+The expiry and the preferences are checked immediately before sending and not only during the planning. Hours can pass between the two, especially in a campaign or after a failure of the provider. A user who unsubscribes in the meantime must not receive the message.

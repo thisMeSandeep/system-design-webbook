@@ -1,0 +1,15 @@
+export const page = { id: "notification-planning-properties", title: "Properties of the planner" };
+
+The function has no side effects, so all combinations of types and preferences can be tested without a database.
+
+The option `firstChannelOnly` selects one channel instead of all. For "order shipped", a user with the application receives a push notification, and only a user without it receives an email. This reduces the number of messages as well as the costs.
+
+The ID of the delivery is derived from the ID of the notification. If the planner stops after creating the first job and the request is processed again, the same IDs result. The senders can then recognise the repetition. Random IDs would make this impossible.
+
+A user without any permitted channel receives nothing. This result is recorded as well, since "the user has disabled this category" is a common answer to a question from support.
+
+## Reading the data
+
+The type is one of a few hundred and changes rarely, so each planner keeps all types in memory and loads them again every minute. The preferences and addresses of the user are read from a replica for each request.
+
+The preferences could also be cached, but most users receive only two notifications per day. The probability that the second one finds the value in the cache is small, and the outdated values would cause difficulties. The cache would therefore increase the complexity without a noticeable benefit.

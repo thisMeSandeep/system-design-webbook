@@ -1,0 +1,21 @@
+export const page = { id: "notification-capacity", title: "The number of workers" };
+
+## Step 8: Bottlenecks and failures
+
+The senders spend nearly all of their time waiting for a provider. According to Little's law from Section 1.4, the number of simultaneous calls is the rate multiplied by the duration.
+
+<WorkedExample>
+| Channel | Rate at the peak | Duration | Simultaneous calls |
+|---|---|---|---|
+| Push | 1,736 per second | 0.1 s | 174 |
+| Email, with a campaign | 579 + 750 = 1,329 per second | 0.25 s | 332 |
+| SMS | 58 per second | 0.5 s | 29 |
+
+One process can wait for 50 calls at the same time. With a utilisation of at most 70%, this gives 5 processes for push, 10 for email and 1 for SMS. At least 2 are used for each class, so that a failed process does not stop a channel.
+</WorkedExample>
+
+The workers are thus not the bottleneck. The first limit is the email provider, which would be used to 1,329 ÷ 1,500 = 89%.
+
+If the traffic doubles, transactional emails need 1,158 per second at the peak. Only 342 would remain for a campaign, which would then take 8 hours. The least expensive solution is to start campaigns outside the peak.
+
+The database with the preferences receives one query for each request, or about 2,300 per second at the peak. This exceeds the 1,500 that we assume for one server. The planner therefore uses two read replicas. The short delay of a replica is acceptable there, because marketing messages are checked again before sending.

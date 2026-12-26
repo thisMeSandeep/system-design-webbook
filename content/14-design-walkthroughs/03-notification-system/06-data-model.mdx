@@ -1,0 +1,34 @@
+export const page = { id: "notification-data-model", title: "Types, preferences and devices" };
+
+## Step 5: Data model
+
+The configuration and the user data are stored in a relational database:
+
+```sql
+CREATE TABLE notification_types (
+  type        text PRIMARY KEY,       -- 'order.shipped'
+  category    text NOT NULL,          -- 'orders'
+  class       text NOT NULL,          -- 'transactional'
+  channels    text[] NOT NULL,        -- in order of preference
+  mandatory   boolean NOT NULL,       -- cannot be disabled
+  valid_for   interval NOT NULL       -- not sent after this time
+);
+CREATE TABLE preferences (
+  user_id     bigint NOT NULL,
+  category    text NOT NULL,
+  channel     text NOT NULL,
+  enabled     boolean NOT NULL,
+  PRIMARY KEY (user_id, category, channel)
+);
+CREATE TABLE devices (
+  user_id     bigint NOT NULL,
+  device_id   text NOT NULL,
+  push_token  text NOT NULL,
+  last_seen   timestamptz NOT NULL,
+  PRIMARY KEY (user_id, device_id)
+);
+```
+
+The table `preferences` contains only the decisions that differ from the default. Most users never change the settings, so it remains small.
+
+Offers should be disabled until a user has agreed to them, whereas security warnings are mandatory.

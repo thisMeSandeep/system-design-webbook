@@ -1,0 +1,17 @@
+export const page = { id: "notification-campaigns", title: "Sending a campaign" };
+
+## Step 7: Deep dive into campaigns
+
+A campaign consists of a template and a description of the recipients, such as all users who have agreed to offers and live in a certain country. The start of the campaign must create 10 million jobs.
+
+A single process could stop after 6 million, and it would be unclear where it has to continue. The work is therefore divided.
+
+<Figure name="notify-campaign">The campaign is divided into groups of 1,000 users. Each group is an independent job that can be repeated.</Figure>
+
+1. The list of recipients is determined once and stored as a file in object storage. It does not change during the campaign.
+2. A job for each group of 1,000 users is created. These are 10,000,000 ÷ 1,000 = **10,000 jobs**, which can be created within seconds.
+3. A worker processes a group. It reads the current preferences and creates one delivery for each user who still agrees.
+
+The ID of a delivery consists of the campaign, the user and the channel, for example `campaign-77:51:email`. If a worker stops in the middle of a group, the group is processed again. Existing deliveries are recognised by their IDs.
+
+The groups are not all processed at once. A worker begins a new group only when fewer than 20,000 deliveries are waiting in the marketing queue. This is the backpressure from Section 9.9. The queue remains short, so that a pause or a correction takes effect quickly.

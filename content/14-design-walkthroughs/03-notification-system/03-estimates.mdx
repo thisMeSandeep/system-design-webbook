@@ -1,0 +1,24 @@
+export const page = { id: "notification-estimates", title: "Estimating the volume" };
+
+## Step 3: Estimates
+
+We assume 40 million critical and transactional requests per day, and one campaign per day with 10 million emails. The peak of the first group is again five times the average.
+
+| Channel | Deliveries per day | Average per second | Peak per second |
+|---|---|---|---|
+| Push | 30 million | 347 | 1,736 |
+| Email | 10 million | 116 | 579 |
+| SMS | 1 million | 12 | 58 |
+| Total | 41 million | 475 | 2,373 |
+
+A request can lead to several deliveries, or to none if the user has disabled the category. The numbers of requests and deliveries are therefore similar, but not equal.
+
+<WorkedExample>
+**Campaign:** 10,000,000 emails in 4 hours are 10,000,000 ÷ 14,400 ≈ **694 per second**. This is more than all transactional emails at the peak.
+
+**Records:** 51 million deliveries per day with 300 bytes each are 15.3 GB per day. With a retention of 90 days, this is about **1.4 TB**.
+
+**Writes:** each delivery is recorded when it begins, when it has been sent and when the provider reports the result. At the peak, this is (2,373 + 694) × 3 ≈ **9,200 writes per second**.
+</WorkedExample>
+
+The rate of requests is moderate. The two notable results are the size of the campaign in comparison with the normal traffic, and the number of writes for the records.

@@ -1,0 +1,19 @@
+export const page = { id: "notification-priorities", title: "Separate queues for each class" };
+
+If all emails used one queue, a login code would wait behind the campaign.
+
+<WorkedExample>
+A campaign adds 10 million emails to the common queue. Even at the full permitted rate of 1,500 per second, a login code that is added afterwards waits 10,000,000 ÷ 1,500 ≈ 6,667 seconds, or **1.9 hours**.
+</WorkedExample>
+
+Each class therefore has its own queue for each channel.
+
+<Figure name="notify-priorities">The email channel. Each class has a queue and a guaranteed share of the rate that the provider permits.</Figure>
+
+All queues still share the limit of the provider. The rate is therefore divided with token buckets, as in Section 14.2:
+
+- Marketing receives at most 750 emails per second.
+- Transactional emails can use everything that marketing does not use, but at least 750.
+- Critical emails are not limited, since their number is very small.
+
+The separation continues at the provider. Emails of a campaign are sent from a different sender address and a different IP address than login codes. If many recipients mark an offer as unwanted, the login codes are then not affected.

@@ -1,0 +1,16 @@
+export const page = { id: "notification-system" };
+export const concept = { title: "Notification System", depth: "D3" };
+
+A company operates several applications with 20 million users in total. Each application sends messages, such as login codes, delivery updates and offers. So far, every team has connected its own service to the providers for email, text messages and push notifications. Users receive too many messages, cannot disable them in one place, and nobody can determine whether a particular message was sent. A central notification system should solve these problems.
+
+## Step 1: Functional requirements
+
+1. An internal service requests a notification for a user, by stating its type and the necessary data.
+2. The system selects the channels, which are push, email and SMS, according to the type and the preferences of the user.
+3. Users can disable categories and channels, and define hours during which they do not want to be disturbed.
+4. The marketing team can send a campaign to millions of users.
+5. Support staff can see what happened to an individual notification.
+
+The following are excluded: the editing of templates in a graphical interface, the analysis of campaigns, and conversations between users.
+
+The delivery itself is performed by external providers. Only they can reach the devices, telephones and mailboxes. The system therefore depends on components that it does not control, and much of the design concerns their limits and failures.

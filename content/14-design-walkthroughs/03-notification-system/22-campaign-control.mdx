@@ -1,0 +1,19 @@
+export const page = { id: "notification-campaign-control", title: "Controlling a campaign" };
+
+An error in a campaign reaches millions of people and cannot be reversed. The process should therefore make errors visible early.
+
+**A gradual start.** The first 1% of the recipients, or 100,000 users, receive the message first. The campaign then waits for 15 minutes and compares the share of rejected messages and complaints with previous campaigns. It continues automatically if the values are normal. This is the canary from Section 8.13, applied to messages.
+
+**A pause.** The state of the campaign is read before each group. If it has been paused, no further groups are started.
+
+<WorkedExample>
+At 750 emails per second and at most 20,000 waiting deliveries, a pause takes full effect after 20,000 ÷ 750 ≈ **27 seconds**.
+
+If all 10 million deliveries had been placed in the queue at the start, they would have to be removed or examined individually.
+</WorkedExample>
+
+The senders additionally check the state of the campaign together with the preferences, so that even the waiting deliveries can be stopped.
+
+**A limited rate.** The campaign uses at most 750 emails per second. It needs 10,000,000 ÷ 750 ≈ 13,333 seconds, or 3.7 hours, and thus meets the target of 4 hours. If the transactional emails need more of the common limit, the rate of the campaign is reduced automatically, and the campaign takes longer.
+
+**A review by a second person** is required before the start, together with a test message to the author.

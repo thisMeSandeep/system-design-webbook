@@ -1,0 +1,24 @@
+export const page = { id: "notification-path", title: "Following one notification" };
+
+As in Section 1.5, the design is verified by following an operation through the diagram.
+
+A transactional notification takes the following path.
+
+1. The orders service requests `order-8812-shipped`, and the API confirms it after the broker has stored it.
+2. The planner finds that customer 51 has the application and has not disabled the category. It creates one delivery for push.
+3. The push sender creates the record, calls the provider and stores the state `sent`.
+4. Some seconds later, the provider reports the result, and the record is updated.
+
+Every step can be repeated without a second message, except for the short moment during the call to the provider.
+
+## The same path with a failure
+
+Suppose that the push sender stops directly after the provider has accepted the message.
+
+1. The broker does not receive an acknowledgement and delivers the job again after some seconds.
+2. Another sender reads the record and finds the state `sending`.
+3. The class is transactional, so the sender calls the provider again with the same idempotency key.
+4. If the provider supports the key, it recognises the repetition. Otherwise, the customer receives the message twice.
+5. The state `sent` is stored, and the job is acknowledged.
+
+The customer is informed in every case. The support staff can see in the record that two attempts took place.

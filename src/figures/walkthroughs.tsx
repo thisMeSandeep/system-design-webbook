@@ -172,4 +172,123 @@ export const walkthroughs: Record<string, Figure> = {
       </>
     ),
   },
+  "notify-first": {
+    height: 138,
+    alt: "The orders service calls the notification service. This reads the preferences from the database and then calls the providers for push, email and SMS.",
+    draw: () => (
+      <>
+        <Box at={[4, 46]} size={[96, 44]} label="Orders" sub="calling service" />
+        <Arrow path={[[102, 68], [145, 68]]} />
+        <Box at={[148, 46]} size={[108, 44]} label="Notifications" filled />
+        <Arrow path={[[202, 92], [202, 105]]} />
+        <Label at={[264, 128]} anchor="start" size={11.5} soft>preferences</Label>
+        <Store at={[148, 100]} size={[108, 36]} label="Database" />
+        {["Push", "Email", "SMS"].map((name, i) => (
+          <g key={name}>
+            <Arrow path={[[258, 68], [327, 20 + i * 44]]} />
+            <Box at={[330, 4 + i * 44]} size={[104, 32]} label={name} dashed />
+          </g>
+        ))}
+      </>
+    ),
+  },
+  "notify-priorities": {
+    height: 144,
+    alt: "Three queues for email. Critical emails are not limited, transactional ones have at least 750 per second, and marketing has at most 750. All are sent to the email provider, which permits 1,500 per second.",
+    draw: () => (
+      <>
+        {[["Critical", "not limited"], ["Transactional", "at least 750 per s"], ["Marketing", "at most 750 per s"]].map(([name, rate], i) => (
+          <g key={name}>
+            <Box at={[4, 6 + i * 48]} size={[132, 38]} label={name} sub={rate} />
+            <Arrow path={[[138, 24 + i * 48], [173, 24 + i * 48]]} />
+            <Box at={[176, 6 + i * 48]} size={[74, 38]} label="Senders" filled />
+            <Arrow path={[[252, 24 + i * 48], [327, 58 + i * 14]]} />
+          </g>
+        ))}
+        <Box at={[330, 48]} size={[106, 48]} label="Provider" sub="1,500 per second" dashed />
+      </>
+    ),
+  },
+  "notify-states": {
+    height: 150,
+    alt: "A delivery begins in the state sending. It can become sent, and then delivered or rejected after a report from the provider. From sending, it can also become expired, suppressed or undeliverable without being sent.",
+    draw: () => (
+      <>
+        <Box at={[4, 16]} size={[92, 38]} label="sending" />
+        <Arrow path={[[98, 35], [167, 35]]} />
+        <Label at={[132, 28]} size={12}>accepted</Label>
+        <Box at={[170, 16]} size={[84, 38]} label="sent" />
+        <Arrow path={[[256, 29], [337, 21]]} />
+        <Arrow path={[[256, 42], [337, 63]]} />
+        <Label at={[292, 14]} size={12}>report</Label>
+        <Box at={[340, 4]} size={[96, 34]} label="delivered" filled />
+        <Box at={[340, 48]} size={[96, 34]} label="rejected" filled />
+        <Arrow path={[[50, 56], [50, 109]]} />
+        <Label at={[58, 86]} anchor="start" size={12}>not sent</Label>
+        <Box at={[4, 112]} size={[92, 34]} label="expired" filled />
+        <Box at={[108, 112]} size={[104, 34]} label="suppressed" filled />
+        <Box at={[224, 112]} size={[116, 34]} label="undeliverable" filled />
+      </>
+    ),
+  },
+  "notify-fallback": sequence(
+    "The planner requests a push notification and creates a check that runs after 10 seconds. The check finds no confirmation, so an SMS is sent.",
+    ["Planner", "Push", "Check", "SMS"],
+    [
+      [0, 1, "code"],
+      [0, 2, "run in 10 s"],
+      [2, 1, "state?"],
+      [1, 2, "sent only", true],
+      [2, 3, "code"],
+    ],
+  ),
+  "notify-campaign": {
+    height: 130,
+    alt: "A list of 10 million users is divided into 10,000 groups of 1,000. Workers take groups and place the deliveries in the marketing queue, which holds at most 20,000. The email senders send 750 per second.",
+    draw: () => (
+      <>
+        <Store at={[4, 36]} size={[82, 56]} label="Recipients" sub="10 million" />
+        <Arrow path={[[88, 64], [111, 64]]} />
+        <Box at={[114, 8]} size={[84, 24]} label="Group 1" />
+        <Box at={[114, 38]} size={[84, 24]} label="Group 2" />
+        <Label at={[156, 80]} size={13} soft>...</Label>
+        <Box at={[114, 92]} size={[84, 24]} label="Group 10,000" />
+        <Arrow path={[[200, 64], [223, 64]]} />
+        <Box at={[226, 42]} size={[66, 44]} label="Workers" filled />
+        <Arrow path={[[294, 64], [317, 64]]} />
+        <Box at={[320, 42]} size={[116, 44]} label="Marketing queue" sub="at most 20,000" />
+        <Label at={[378, 106]} size={11.5} soft>750 per second</Label>
+      </>
+    ),
+  },
+  "notify-design": {
+    height: 236,
+    alt: "Services send requests to the API, which stores them in a queue. The planner reads the queue and the preferences, and creates deliveries in queues for each channel and class. Campaign workers add marketing deliveries to the same queues. Senders take the deliveries, write records and call the providers. The providers send reports to an endpoint, which updates the records.",
+    draw: () => (
+      <>
+        <Box at={[4, 14]} size={[66, 40]} label="Services" />
+        <Arrow path={[[72, 34], [91, 34]]} />
+        <Box at={[94, 14]} size={[50, 40]} label="API" filled />
+        <Arrow path={[[146, 34], [165, 34]]} />
+        <Box at={[168, 14]} size={[62, 40]} label="Queue" />
+        <Arrow path={[[232, 34], [251, 34]]} />
+        <Box at={[254, 14]} size={[70, 40]} label="Planner" filled />
+        <Arrow path={[[352, 34], [327, 34]]} />
+        <Store at={[354, 8]} size={[82, 50]} label="Settings" sub="and users" />
+        <Arrow path={[[289, 56], [289, 91]]} />
+        <Box at={[4, 94]} size={[126, 44]} label="Campaigns" sub="groups of 1,000" filled />
+        <Arrow path={[[132, 116], [193, 116]]} />
+        <Box at={[196, 94]} size={[186, 44]} label="Delivery queues" sub="for each channel and class" />
+        <Arrow path={[[289, 140], [289, 175]]} />
+        <Box at={[254, 178]} size={[70, 44]} label="Senders" filled />
+        <Arrow path={[[326, 200], [351, 200]]} />
+        <Box at={[354, 178]} size={[82, 44]} label="Providers" dashed />
+        <Arrow path={[[252, 200], [213, 200]]} />
+        <Store at={[134, 174]} size={[76, 52]} label="Records" />
+        <Arrow path={[[92, 200], [131, 200]]} />
+        <Box at={[4, 178]} size={[86, 44]} label="Reports" filled />
+        <Arrow path={[[395, 224], [395, 232], [47, 232], [47, 225]]} dashed />
+      </>
+    ),
+  },
 };

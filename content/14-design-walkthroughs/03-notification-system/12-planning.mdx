@@ -1,0 +1,28 @@
+export const page = { id: "notification-planning", title: "Selecting the channels" };
+
+## Step 7: Deep dive into a delivery
+
+The planner applies the rules of the type and the preferences of the user:
+
+```js
+function planDeliveries(notification, type, user, now) {
+  const deliveries = [];
+  for (const channel of type.channels) {
+    const choice = user.preferences[type.category]?.[channel];
+    const wanted = choice ?? type.enabledByDefault;
+    const enabled = type.mandatory || wanted;
+    if (!enabled || !user.addresses[channel]) continue;
+
+    deliveries.push({
+      id: `${notification.id}:${channel}`,
+      channel,
+      sendAfter: type.mandatory ? now : endOfQuietHours(user, now),
+      expiresAt: notification.createdAt + type.validForMs,
+    });
+    if (type.firstChannelOnly) break;
+  }
+  return deliveries;
+}
+```
+
+The channels are examined in the order that the type defines. A channel is omitted if the user has disabled it, or if no address is known. The operator `??` uses the default only when the user has made no decision, so that an explicit `false` is respected.

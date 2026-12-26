@@ -1,0 +1,20 @@
+export const page = { id: "notification-trade-offs", title: "The trade-offs" };
+
+## Step 9: Trade-offs
+
+| Decision | Advantage | Cost |
+|---|---|---|
+| Central system | One place for preferences and limits | All applications depend on it |
+| Callers send events and not texts | Wording and channels change in one place | New types must be configured centrally |
+| Queues for each class and channel | Failures and campaigns are isolated | Many queues must be monitored |
+| Two databases | Suited to the different volumes | Additional operating effort |
+| Preferences checked twice | A late decision of the user is respected | Additional queries |
+| Second provider with 10% | Tested alternative | Two integrations and contracts |
+
+## One system or a product
+
+Products exist that provide templates, preferences and connections to the providers. They are often the better choice for a company with one application and moderate traffic. The decision depends on the volume, on the prices for each message, and on whether user data may be given to a further company.
+
+The boundary towards the other services should be the same in both cases. If they send only events such as `order.shipped`, the system behind the interface can be replaced later without changing them.
+
+For Pantry, the outbox and the email workers from Chapter 9 remain sufficient. It has one application, one channel and no campaigns.

@@ -1,0 +1,21 @@
+export const page = { id: "notification-review", title: "Reviewing the design" };
+
+The volume of this system is moderate. Its difficulty lies in the different urgency of the messages, the decisions of the users and the external providers. The classes, the separate queues and the two checks before sending address these points.
+
+<Interview>
+Ask early which types of messages exist and how urgent they are. Then explain why a campaign and a login code need separate queues, and follow one message through the system, including a repeated job and a provider that does not respond.
+</Interview>
+
+<CommonMistakes>
+- Using one queue for urgent messages and campaigns.
+- Checking the preferences only when the request is accepted.
+- Regarding the acceptance by the provider as a delivery.
+- Ignoring reports about invalid addresses.
+</CommonMistakes>
+
+<TryIt>
+1. A campaign has 6 million emails, and 500 per second are permitted for it. Calculate its duration. The result should be 3 hours and 20 minutes.
+2. An SMS provider needs 0.4 seconds for each call, and 90 messages per second must be sent. Calculate the number of simultaneous calls. The result should be 36.
+3. Describe what happens if the planner stops after it has created one of two deliveries.
+4. Determine which parts of the design could be removed if the company never sent campaigns.
+</TryIt>

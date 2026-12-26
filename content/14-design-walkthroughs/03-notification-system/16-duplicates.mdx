@@ -1,0 +1,24 @@
+export const page = { id: "notification-duplicates", title: "Duplicate messages" };
+
+Duplicates can arise at several places, and each needs its own protection.
+
+| Cause | Protection |
+|---|---|
+| The calling service repeats the request | The same `id` leads to the same deliveries |
+| The planner processes a request twice | IDs of the deliveries are derived and not random |
+| The queue delivers a job twice | The record is no longer in the state `sending` |
+| The sender stops after the call | Idempotency key at the provider, if supported |
+
+The last case remains uncertain if the provider does not support such a key. The record is in the state `sending`, and it is unknown whether the message was sent. The decision depends on the class.
+
+<WorkedExample>
+Suppose that one in 100,000 deliveries is interrupted at this point. With 41 million deliveries per day, this affects **410 per day**.
+
+If they are repeated, up to 410 users receive a message twice. If they are not repeated, up to 410 users do not receive it at all.
+</WorkedExample>
+
+Critical and transactional messages are repeated, because a second "your order has been shipped" causes little harm.
+
+An offer is not repeated in this situation. For this class, the code is extended. After a definite error, such as a 503 response, the worker stores the state `failed`, and a new attempt is permitted. If a job finds the state `sending`, the result of the previous attempt is unknown, and the job is discarded.
+
+A login code needs an additional rule. If a user requests a second code, the first one becomes invalid, but its message may still be waiting. The text should therefore contain the time of the request.

@@ -1,0 +1,20 @@
+export const page = { id: "notification-retries", title: "Retries for each class" };
+
+The schedule of the retries follows from the time for which a message is useful.
+
+| Class | Waits | Valid for | Afterwards |
+|---|---|---|---|
+| Critical | 1, 2, 4, 8 seconds, and so on up to 30 | 5 minutes | Other channel or provider |
+| Transactional | 10 seconds, doubled up to 1 hour | 24 hours | Dead-letter queue |
+| Marketing | 1 minute, doubled up to 1 hour | Until the end of the campaign | Recorded and discarded |
+
+The errors of the providers must be translated into a few common categories, because each provider has its own codes.
+
+- **Temporary**, such as a timeout or a 503 response: try again.
+- **Too fast**, a 429 response: try again after the stated time, and reduce the rate of all workers.
+- **Invalid recipient:** do not try again, and remove the address.
+- **Invalid request**, for example a text that is too long: do not try again, and place the job in the dead-letter queue, because the template must be corrected.
+
+If a provider fails completely, the circuit breaker from Section 8.8 stops the workers of this channel. The jobs remain in the queue and do not use up their attempts.
+
+After a failure of one hour, 579 × 3,600 ≈ 2.1 million transactional emails may be waiting. They are sent with priority over the campaign, and those that have expired are discarded without a call to the provider.
