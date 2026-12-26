@@ -1,0 +1,15 @@
+export const page = { id: "recovering-missed-messages", title: "Finding missed messages" };
+
+Because the numbers have no gaps, the receiver can recognise a missing message. If message 58 is followed by 60, the client requests everything after 58 from the server.
+
+<Figure name="chat-gap">The client recognises from the number 60 that message 59 is missing, and requests it.</Figure>
+
+The same request is used after a reconnection, with the last number that the client has stored. If very many messages are missing, the server returns the latest page, and the client loads older ones when the user scrolls back.
+
+Two cases need particular care.
+
+**The last message is lost.** If message 60 does not arrive and no further one follows, the client sees no gap. The heartbeat from the server can include the latest number of the open conversation, so that the client recognises the difference within 25 seconds.
+
+**Messages arrive during the synchronisation.** The client should subscribe to new messages first and then request the older ones. It keeps those that arrive in the meantime, and combines both sets according to their numbers.
+
+A message can also arrive twice, once through the channel and once through the request. The client ignores a number that it already has.

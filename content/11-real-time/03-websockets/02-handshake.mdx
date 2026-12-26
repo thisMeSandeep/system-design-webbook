@@ -1,0 +1,28 @@
+export const page = { id: "websocket-handshake", title: "The handshake" };
+
+The client sends a normal GET request with several additional headers:
+
+```http
+GET /chat HTTP/1.1
+Host: pantry.example
+Upgrade: websocket
+Connection: Upgrade
+Sec-WebSocket-Version: 13
+Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==
+Origin: https://pantry.example
+```
+
+The server accepts with the status 101:
+
+```http
+HTTP/1.1 101 Switching Protocols
+Upgrade: websocket
+Connection: Upgrade
+Sec-WebSocket-Accept: s3pPLMBiTxaQ9kYGzzhZRbK+xOo=
+```
+
+The value of `Sec-WebSocket-Accept` is calculated from the key. It proves that the server understands the protocol, but has no function for security.
+
+As the handshake is an HTTP request, the server can examine the cookies and reject the connection with 401 or 403. It must also verify the `Origin` header. Browsers do not apply the usual rules for requests between different sites to WebSockets, so another website could otherwise open a connection with the cookies of a Pantry customer. Section 12.5 returns to this topic.
+
+The address begins with `wss://` for an encrypted connection. Encryption is always advisable, and it also prevents old proxies from misinterpreting the unfamiliar protocol.

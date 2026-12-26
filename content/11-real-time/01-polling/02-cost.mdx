@@ -1,0 +1,21 @@
+export const page = { id: "polling-cost", title: "Calculating the cost" };
+
+The load can be estimated before the feature is built.
+
+`requests per second = connected clients ÷ interval`
+
+<WorkedExample>
+Suppose 20,000 customers have an order page open during the evening.
+
+- **Every 5 seconds:** 20,000 ÷ 5 = **4,000 requests per second**. This almost doubles Pantry's peak of 4,340.
+- **Every 30 seconds:** 20,000 ÷ 30 ≈ **667 requests per second**, with an average delay of 15 seconds.
+</WorkedExample>
+
+Several measures reduce the cost without changing the method.
+
+- **Ask only while the page is visible.** Browsers inform the page when the customer changes to another tab.
+- **Adapt the interval.** An unpaid order may change within seconds, whereas a shipped one can be checked every few minutes.
+- **Make each request inexpensive.** With the conditional requests from Section 2.6, an unchanged order produces a `304` response without a body. The service can compare a version number from the cache instead of loading the order.
+- **Add jitter to the interval.** Otherwise, clients that began at the same moment, for example after an outage, continue to send their requests together.
+
+With these measures, polling is a reasonable solution for many applications. It becomes unsuitable when the permitted delay is around a second or less, or when the number of clients is very large compared with the number of changes.

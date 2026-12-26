@@ -1,0 +1,11 @@
+export const page = { id: "sending-reliably", title: "Sending a message reliably" };
+
+The client cannot conclude from a successful `send` that the server has stored the message. It needs an acknowledgement, and must repeat the message if none arrives. A repetition can create a duplicate, so the client assigns its own ID to each message, like the idempotency key in Section 3.6.
+
+<Figure name="chat-send">The acknowledgement is lost. The client repeats the message with the same ID, and the server returns the existing number.</Figure>
+
+A unique constraint on the conversation, the sender and the ID assigned by the client ensures that only one row is created. If the insertion fails because of this constraint, the server rolls the transaction back, so that no sequence number is used, and returns the number of the existing message.
+
+In the user interface, the message appears immediately with the note "sending". If no acknowledgement arrives after several attempts, the note changes to "not sent".
+
+The ID must be stored on the device together with the message, so that it remains the same after the page has been reloaded.

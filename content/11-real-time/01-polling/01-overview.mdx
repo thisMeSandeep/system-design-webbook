@@ -1,0 +1,12 @@
+export const page = { id: "polling" };
+export const concept = { title: "Polling and long polling", depth: "D2" };
+
+The simplest way to obtain updates is **polling**. The client repeats the same request at a fixed interval and compares the result with what it already has. For the order page, the browser could request `/orders/8812` every 5 seconds.
+
+<Figure name="polling">Most requests return the same state. The change is noticed only at the next request.</Figure>
+
+Polling uses ordinary requests, so everything from the previous chapters continues to work. The service remains stateless, any instance can answer, and a failed request is simply followed by the next one.
+
+An update is delayed by half the interval on average, and by the complete interval at most. With an interval of 5 seconds, the average delay is 2.5 seconds, which is sufficient for the state of an order.
+
+The disadvantage is that the number of requests depends on the number of clients and the interval, and not on the number of changes. An order changes its state about five times in several days, but a page that is open for ten minutes sends 120 requests.

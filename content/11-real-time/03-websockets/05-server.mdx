@@ -1,0 +1,31 @@
+export const page = { id: "websocket-server", title: "The server side" };
+
+The following handler uses the interface of the `ws` library for Node.js.
+
+```js
+wss.on("connection", (socket, req) => {
+  const user = req.user; // set during the handshake
+  connections.add(user.id, socket);
+
+  socket.on("message", async (data) => {
+    const message = parseMessage(data); // null if invalid
+    if (!message) return socket.close(1008, "invalid message");
+    try {
+      const reply = await handle(user, message);
+      socket.send(JSON.stringify(reply));
+    } catch (error) {
+      log.error({ error, userId: user.id });
+      socket.send(errorReply(message.requestId));
+    }
+  });
+
+  socket.on("error", (error) => log.warn({ error }));
+  socket.on("close", () => connections.remove(user.id, socket));
+});
+```
+
+The object `connections` records the sockets of each user, who may have several devices. Every entry must be removed when its socket closes, since the memory use would otherwise grow.
+
+The handler is asynchronous, so a second message from the same client can be processed while the first is still being stored. If the order matters, the server must process the messages of one connection one after another, or assign the order when it stores them.
+
+A rate limit for the messages of each user is necessary as well.

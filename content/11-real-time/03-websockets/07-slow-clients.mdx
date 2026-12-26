@@ -1,0 +1,25 @@
+export const page = { id: "slow-websocket-clients", title: "Slow clients" };
+
+A client on a poor mobile connection receives data more slowly than the server produces it. The function `send` does not wait for the client. It places the message in a buffer in the memory of the server, which continues to grow. This is the missing backpressure from Section 9.9, and a few hundred slow clients can exhaust the memory of an instance.
+
+The size of the buffer is available as `bufferedAmount`, and should be checked before sending:
+
+```js
+function sendUpdate(socket, update) {
+  if (socket.bufferedAmount > 1_000_000) {
+    socket.close(1013, "too slow"); // the client loads the state again
+    return;
+  }
+  socket.send(JSON.stringify(update));
+}
+```
+
+The appropriate reaction depends on the message.
+
+| Message | If the client is too slow |
+|---|---|
+| "Typing" notice | Omit it |
+| Position of a delivery vehicle | Keep only the latest one |
+| Chat message | Close the connection, and let the client load the missed messages |
+
+Closing the connection may seem severe, but it is safe if the client can restore its state after reconnecting. Every client must be able to do this in any case, because connections are also lost for other reasons.

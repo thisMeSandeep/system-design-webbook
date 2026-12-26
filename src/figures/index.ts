@@ -4,6 +4,7 @@ import { asynchronous } from "./asynchronous";
 import { caching } from "./caching";
 import { consistency } from "./consistency";
 import type { Figure } from "./kit";
+import { realTime } from "./realTime";
 import { reliability } from "./reliability";
 import { requestPath } from "./requestPath";
 import { scalingData } from "./scalingData";
@@ -22,4 +23,5 @@ export const figures: Record<string, Figure> = {
   ...reliability,
   ...asynchronous,
   ...consistency,
+  ...realTime,
 };

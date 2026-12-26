@@ -1,0 +1,26 @@
+export const page = { id: "websocket-messages", title: "Defining the messages" };
+
+A WebSocket transports text or binary messages, but does not define what they mean. There are no paths, methods or status codes, so the application needs its own protocol. A common structure is a JSON object with a type:
+
+```json
+{
+  "type": "message.send",
+  "requestId": "c-1042",
+  "conversationId": 731,
+  "text": "Where is my order?"
+}
+```
+
+The server answers with a message that contains the same `requestId`, because several requests may be in progress and the answers can arrive in any order.
+
+| Type | Direction | Purpose |
+|---|---|---|
+| `message.send` | Client to server | Write a message |
+| `message.accepted` | Server to client | The message has been stored |
+| `message.new` | Server to client | Someone else has written |
+| `typing` | Both | The other person is typing |
+| `error` | Server to client | A request was rejected, with a code |
+
+These messages form a contract, and the rules from Section 3.8 apply to it. Clients should ignore unknown types, so that new ones can be added. A connection can also remain open during a deployment, and an old client then communicates with a new server without having loaded the page again.
+
+The server must validate every message as carefully as an HTTP request, including its size and the permission to write in this conversation.

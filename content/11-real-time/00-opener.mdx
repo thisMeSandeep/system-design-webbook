@@ -1,0 +1,9 @@
+export const page = { id: "real-time-systems" };
+export const chapter = {
+  title: "Real-time systems",
+  question: "How does the server push updates to clients?",
+};
+
+In all the designs so far, the client sends a request and the server answers it. This is not sufficient when the client should learn about a change that it did not cause, such as an order that has just been shipped or a reply in a conversation. This chapter explains how a server can deliver such updates, and what changes when thousands of clients remain connected at the same time.
+
+Two features of Pantry serve as examples. The order page should show a new state shortly after it has changed. For the more demanding cases, we assume that Pantry adds a support chat between customers and staff, which is not part of the original requirements.

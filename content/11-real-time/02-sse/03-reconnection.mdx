@@ -1,0 +1,14 @@
+export const page = { id: "sse-reconnection", title: "Reconnecting" };
+
+If the connection is lost, the browser opens a new one after a few seconds. It includes the ID of the last event that it received in the header `Last-Event-ID`. The server can then send what the client has missed.
+
+<Figure name="sse-reconnect">The client missed event 4 during the interruption and receives it after reconnecting.</Figure>
+
+There are two ways to provide the missing information.
+
+- **Send the current state.** For the order page, only the latest state matters. The code on the previous page sends it at the beginning of every connection, so the header is not even needed.
+- **Send the missed events.** For a list in which every entry is important, the server must store the events and select those with a higher ID. Clients that were away for too long load the complete state again.
+
+The first method is simpler and more robust, and should be used whenever the updates describe a state.
+
+The server can influence the waiting time with a line such as `retry: 10000`, given in milliseconds. After a deployment that closes thousands of connections, the value should differ between clients, so that they do not all return at the same moment. If the server answers with `204 No Content`, the browser does not connect again. This is useful after an order has been delivered.

@@ -1,0 +1,15 @@
+export const page = { id: "long-polling", title: "Long polling" };
+
+With **long polling**, the server does not answer immediately if nothing has changed. It keeps the request open until an update is available or a time limit is reached. The client then sends the next request at once.
+
+<Figure name="long-polling">The first request ends without a change after 25 seconds. The second one is answered as soon as the order is shipped.</Figure>
+
+<WorkedExample>
+20,000 clients each hold one request for up to 25 seconds.
+
+20,000 ÷ 25 = **800 requests per second**, instead of 4,000 with an interval of 5 seconds, and the delay is well below a second.
+</WorkedExample>
+
+The limit of 25 seconds is shorter than the idle timeout of the proxies on the path, which is often 60 seconds.
+
+The cost has moved from the requests to the connections. The service now holds 20,000 open requests at any time. In a runtime that uses one thread for each request, this would require 20,000 threads, so the method suits runtimes in which a waiting request occupies only a small amount of memory.

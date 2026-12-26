@@ -1,0 +1,16 @@
+export const page = { id: "choosing-real-time" };
+export const concept = { title: "Choosing between them", depth: "D2" };
+
+The methods differ mainly in the direction of the communication and in the state that the server must keep.
+
+<Figure name="transport-directions">Polling uses many short exchanges, SSE one long response, and a WebSocket messages in both directions.</Figure>
+
+| | Polling | Long polling | SSE | WebSocket |
+|---|---|---|---|---|
+| Direction | Client asks | Client asks | Server to client | Both |
+| Typical delay | Half the interval | Below a second | Below a second | Below a second |
+| Connection per client | No | Yes | Yes | Yes |
+| Reconnection | Not needed | Next request | Built into browsers | Written by the application |
+| Works with HTTP tools | Yes | Yes | Mostly | Only the handshake |
+
+SSE and WebSockets have similar delays for messages from the server. The particular advantage of a WebSocket is the frequent communication from the client to the server without the overhead of a separate request.

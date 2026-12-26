@@ -1,0 +1,14 @@
+export const page = { id: "scaling-websockets" };
+export const concept = { title: "Scaling WebSocket servers", depth: "D2" };
+
+With a stateless service, any instance can process any request. An open connection, in contrast, belongs to exactly one instance. Only this instance can send a message to the client.
+
+Suppose the customer Asha is connected to instance 1, and the member of staff who answers is connected to instance 3. When instance 3 receives the reply, it has no connection to Asha. It must pass the message to instance 1.
+
+<Figure name="websocket-pubsub">The reply arrives at instance 3 and is published to all interested instances. Instance 1 holds the connection to Asha.</Figure>
+
+This is a consequence of the connection itself and not a mistake in the design. Sticky sessions do not solve it, because they determine where a client is connected, but do not bring two participants to the same instance.
+
+The common solution is a shared channel between the instances, called **publish/subscribe** or pub/sub. Each instance subscribes to the channels in which its clients are interested. A message is published to a channel once, and every subscribed instance forwards it to its own connections.
+
+The state that is held in the instance should be limited to the connections and their subscriptions. If the instance fails, both are created again when the clients reconnect, and nothing important is lost.

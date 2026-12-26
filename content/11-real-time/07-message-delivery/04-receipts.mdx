@@ -1,0 +1,22 @@
+export const page = { id: "delivery-receipts", title: "Delivered and read" };
+
+Several different facts are often described as "delivered", and the user interface should distinguish them.
+
+| State | Meaning | Reported by |
+|---|---|---|
+| Sent | The server has stored the message | The server |
+| Delivered | A device of the recipient has received it | The device of the recipient |
+| Read | The recipient has opened the conversation | The device of the recipient |
+
+The server cannot derive the second state from its own `send`, for the reason described in Section 11.3. The device must confirm it.
+
+A separate record for each message and each recipient would be expensive. As the messages are numbered, it is sufficient to store the highest number for each participant:
+
+```sql
+UPDATE participants SET read_seq = 60
+WHERE conversation_id = 731 AND user_id = 51 AND read_seq < 60;
+```
+
+All messages up to number 60 are then regarded as read. The condition `read_seq < 60` prevents an older confirmation from reducing the value, so the update can be repeated and may arrive in any order. The number of unread messages is approximately the difference between `last_seq` and `read_seq`, if the user's own messages are ignored.
+
+A user with several devices has one position for reading, but each device has its own for delivery. When a message is read on the phone, the laptop is informed through the same channel.

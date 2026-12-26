@@ -1,0 +1,28 @@
+export const page = { id: "heartbeat-interval", title: "Choosing the interval" };
+
+A short interval detects failures quickly but causes more traffic, and on mobile devices it uses the battery. The upper limit is the shortest idle timeout on the path.
+
+<WorkedExample>
+The load balancer closes idle connections after 60 seconds. With an interval of 25 seconds, two heartbeats fit into this period, so a single lost one has no effect.
+
+If a connection is closed when no answer has arrived before the next heartbeat, a failure is detected after 25 to 50 seconds.
+
+For 50,000 connections, the server sends 50,000 ÷ 25 = **2,000 heartbeats per second**.
+</WorkedExample>
+
+On the server, the check can be implemented with one timer for all connections:
+
+```js
+setInterval(() => {
+  for (const socket of wss.clients) {
+    if (socket.answered === false) {
+      socket.terminate(); // no pong since the last round
+      continue;
+    }
+    socket.answered = false;
+    socket.ping();
+  }
+}, 25_000);
+```
+
+A handler for the event `pong` sets `answered` to `true` again. The method `terminate` ends the connection immediately, because a proper closure would wait for a client that no longer responds. With a large number of connections, the pings should be distributed over the interval instead of being sent together.

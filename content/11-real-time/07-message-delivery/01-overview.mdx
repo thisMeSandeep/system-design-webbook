@@ -1,0 +1,18 @@
+export const page = { id: "real-time-message-delivery" };
+export const concept = { title: "Message ordering and delivery", depth: "D2" };
+
+A chat needs guarantees that neither the WebSocket nor the pub/sub channel provides. Every message should appear once, in the same order for all participants, even after an interruption.
+
+The first decision concerns the scope of the order. A common order for all of Pantry's messages would be expensive and has no use. Within one conversation, however, all participants should see the same sequence. The conversation is therefore the unit of ordering, in the same way as the partition key in Section 9.7.
+
+The time of the client is not suitable for sorting, since the clocks of devices can differ by minutes. The time of the server is better, but two instances can still assign times in a different order from the commits. Pantry assigns a **sequence number** to each message of a conversation when it is stored:
+
+```sql
+UPDATE conversations SET last_seq = last_seq + 1
+WHERE id = 731 RETURNING last_seq;
+-- The database returns 58, which is used in the next statement.
+INSERT INTO messages (conversation_id, seq, client_id, sender_id, text)
+VALUES (731, 58, 'c-1042', 51, 'Where is my order?');
+```
+
+Both statements belong to one transaction. The update locks the row of the conversation, so the messages of one conversation are stored one after another, and the numbers have no gaps. Other conversations are not affected.

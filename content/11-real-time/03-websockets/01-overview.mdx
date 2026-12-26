@@ -1,0 +1,12 @@
+export const page = { id: "websockets" };
+export const concept = { title: "WebSockets", depth: "D3" };
+
+A **WebSocket** is a connection that remains open and allows both sides to send messages at any time. This is called **full-duplex** communication.
+
+The connection begins as an HTTP request, which asks the server to change the protocol. If the server agrees, the same TCP connection is then used for WebSocket messages.
+
+<Figure name="websocket-exchange">After the handshake, either side can send a message without waiting for the other.</Figure>
+
+For Pantry's support chat, this model is suitable. Customers and staff both write messages, a notice that the other person is typing is sent several times per minute, and replies should appear immediately.
+
+The properties of TCP still apply. Messages arrive complete and in the order in which they were sent, as long as the connection exists. When it is interrupted, however, the sender cannot determine which of the last messages were received. The protocol has no acknowledgements for messages and does not repeat them. Section 11.7 explains how the application can provide both.

@@ -1,0 +1,26 @@
+export const page = { id: "real-time-reconnection", title: "Reconnecting safely" };
+
+When the connection has been lost, the client opens a new one. The rules from Section 8.6 apply: the waits increase, and a random component distributes the clients over time.
+
+```js
+let attempt = 0;
+function connect() {
+  const socket = new WebSocket("wss://pantry.example/chat");
+  socket.onopen = () => synchronise(socket); // load what was missed
+  socket.onmessage = (event) => {
+    attempt = 0; // the connection works
+    receive(JSON.parse(event.data));
+  };
+  socket.onclose = (event) => {
+    if (event.code === 1000 || event.code === 1008) return;
+    const limit = Math.min(30_000, 1000 * 2 ** attempt++);
+    setTimeout(connect, Math.random() * limit);
+  };
+}
+```
+
+The counter is reset only after a message has been received. If it were reset when the connection opens, a server that accepts connections and closes them immediately would be contacted about once per second by every client.
+
+After the connection has been restored, the client must obtain everything that it missed. The function `synchronise` sends the number of the last message that it knows, and Section 11.7 describes the answer. A new connection without this step appears to work, but the display contains a gap that nobody notices.
+
+Browsers also report when the network returns or the page becomes visible again. The client can then try immediately instead of waiting for the timer.

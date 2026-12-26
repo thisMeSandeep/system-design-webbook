@@ -1,0 +1,20 @@
+export const page = { id: "offline-recipients", title: "Recipients without a connection" };
+
+If the recipient has no open connection, nobody receives the published message. It remains in the database, and the client loads it at the next visit. For a support chat, however, the customer should learn about a reply even after closing the page.
+
+A delayed job can provide this. When a reply is stored, the service records a job through the outbox that is executed after two minutes. The worker compares `read_seq` with the number of the message, and sends an email or a push notification only if it is still unread. A customer who is reading the conversation is therefore not disturbed.
+
+This check is more reliable than asking whether a connection exists. A connection may be open although the customer has left the room, and may be missing for a moment although the customer is active.
+
+Several messages within a short time should lead to one notification. The job can record the number up to which the customer has already been informed.
+
+<CommonMistakes>
+- Sorting messages by the time of the device.
+- Generating a new ID for each attempt to send a message.
+- Assuming that no gap exists because the connection was not interrupted.
+- Marking a message as delivered when the server has sent it.
+</CommonMistakes>
+
+<Interview>
+Follow one message from the sender to a recipient on another instance. State where it is stored, how a duplicate is recognised, and how the recipient obtains it after an interruption.
+</Interview>

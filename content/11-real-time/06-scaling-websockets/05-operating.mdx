@@ -1,0 +1,18 @@
+export const page = { id: "operating-real-time-servers", title: "Operating the instances" };
+
+Instances that hold connections behave differently from stateless ones in several respects.
+
+**Autoscaling.** The processor load is often low although the memory is almost fully used. The number of connections is a better signal. New instances receive only new connections, so they relieve the existing ones slowly. Capacity should therefore be added early.
+
+**Separation.** If the connections are held by the same instances as the normal requests, every deployment interrupts them, and a large number of connections affects checkout. Pantry can operate a separate group of instances for `/chat` and `/events`, which uses the same code but is deployed less often.
+
+**Failure of the shared channel.** If Redis is unavailable, clients remain connected but receive no messages from other instances. The service should detect this, and instruct the clients to load new messages at intervals.
+
+**Managed services.** Several providers offer to hold the connections and to accept messages through an API. This removes most of the work in this section, in exchange for a cost for each connection and message. The application still has to store the messages and handle gaps.
+
+<CommonMistakes>
+- Testing with a single instance, so that the missing channel between instances is not noticed.
+- Using sticky sessions as a replacement for pub/sub.
+- Treating Redis Pub/Sub as reliable storage.
+- Subscribing every instance to every message.
+</CommonMistakes>

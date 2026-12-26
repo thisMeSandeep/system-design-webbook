@@ -1,0 +1,21 @@
+export const page = { id: "long-polling-details", title: "Avoiding missed updates" };
+
+Between a response and the next request, the client is not connected. If a change occurs during this gap, the server has nobody to inform. The client must therefore state what it has already received, for example `GET /orders/8812?after_version=3`. The server compares the version, and answers immediately if the order has changed in the meantime.
+
+The server also needs a way to learn about the change while it holds the request. Querying the database every second for each open request would only move the polling from the client to the server. Instead, the instance should be informed by an event. Section 11.6 explains how such an event reaches the correct instance.
+
+| | Polling | Long polling |
+|---|---|---|
+| Delay | Up to the interval | Usually well below a second |
+| Requests without a change | Many | Few |
+| Open connections | Few | One per client |
+| Server | Unchanged | Must hold requests and wait for events |
+
+Long polling was widely used before browsers supported the methods in the next two sections. It remains useful as a fallback where a network does not permit other connections, and for queues, whose consumers wait for messages in the same way.
+
+<CommonMistakes>
+- Choosing the polling interval without calculating the number of requests.
+- Continuing to send requests while the page is not visible.
+- Holding a request for longer than the proxies permit.
+- Omitting the last known version, so that a change between two requests is missed.
+</CommonMistakes>

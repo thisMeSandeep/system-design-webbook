@@ -1,0 +1,17 @@
+export const page = { id: "websocket-deployment", title: "Deployments" };
+
+When an instance is stopped, all its connections end. The graceful shutdown from Section 8.12 waits for requests to finish, but a WebSocket does not finish by itself.
+
+<WorkedExample>
+Four instances hold 12,500 connections each. If one is stopped, its 12,500 clients reconnect.
+
+If they all return within one second, the other three receive **12,500 handshakes per second**, each with TLS, a check of the login and a query for missed messages.
+
+If the instance closes its connections evenly over 20 seconds, the rate is **625 per second**.
+</WorkedExample>
+
+The instance therefore first stops accepting new connections. It then closes the existing ones in small groups with the code 1001, and the clients add a random wait of their own. The period that the platform permits for the shutdown must be long enough for this, so it may have to be increased.
+
+A new instance also begins without connections, while the others keep theirs. The load balancer should assign new connections to the instance with the fewest, as described in Section 7.3. After a rolling deployment, the first instances to be replaced hold most of the connections, because they received the clients of all the later ones.
+
+For this reason, frequent deployments of the business logic should not interrupt the connections. A small separate service that only holds the connections changes rarely, and can remain active while the rest is replaced.

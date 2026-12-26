@@ -1,0 +1,18 @@
+export const page = { id: "websocket-lifecycle", title: "The lifecycle of a connection" };
+
+A request ends after a fraction of a second, whereas a WebSocket may exist for hours. The application must therefore manage its state explicitly.
+
+<Figure name="websocket-lifecycle">A connection is usable only after it has been opened, and an unexpected closure leads back to the beginning.</Figure>
+
+Either side can close the connection with a code that describes the reason. The client needs it to decide whether to connect again.
+
+| Code | Meaning | Reaction of the client |
+|---|---|---|
+| 1000 | Normal end | Do not reconnect |
+| 1001 | The server is stopping or the page is closed | Reconnect after a random wait |
+| 1006 | Lost without a closing message | Reconnect with increasing waits |
+| 1008 | Violation of a rule, such as a missing permission | Do not reconnect automatically |
+
+The code 1006 is never transmitted. The browser reports it when the connection ends without a proper closure, which is the normal case when a mobile device loses its network.
+
+A long connection also outlives the conditions under which it was opened. The customer may log out in another tab, or a member of staff may lose a permission. The server must be able to close existing connections in such cases.

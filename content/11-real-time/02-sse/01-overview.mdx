@@ -1,0 +1,24 @@
+export const page = { id: "server-sent-events" };
+export const concept = { title: "Server-Sent Events", depth: "D2" };
+
+With **Server-Sent Events**, or SSE, the client sends one HTTP request and the server keeps the response open. It adds a new event to this response whenever something changes. The communication after the request is therefore in one direction only, from the server to the client.
+
+The response has the type `text/event-stream` and consists of simple text. Each event ends with an empty line.
+
+```text
+HTTP/1.1 200 OK
+Content-Type: text/event-stream
+Cache-Control: no-store
+
+id: 3
+event: order-state
+data: {"orderId": 8812, "state": "packed"}
+
+id: 4
+event: order-state
+data: {"orderId": 8812, "state": "shipped"}
+```
+
+The field `event` names the type, and `data` contains the content, which is usually JSON. The field `id` allows the client to continue after an interruption, as a later page explains.
+
+Because SSE is ordinary HTTP, it works with the existing load balancer, cookies, compression and access logs. The browser provides a ready-made client that also restores a lost connection automatically. For updates such as the state of an order, the progress of an export or the text of a generated answer, no more complex protocol is needed.

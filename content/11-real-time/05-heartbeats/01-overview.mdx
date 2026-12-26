@@ -1,0 +1,12 @@
+export const page = { id: "real-time-heartbeats" };
+export const concept = { title: "Heartbeats and reconnection", depth: "D2" };
+
+An open connection does not prove that the other side can still be reached. TCP sends nothing while no data is exchanged. If a phone enters a tunnel or a laptop is closed, the server receives no message about it, and may regard the connection as open for hours.
+
+A **heartbeat** is a small message that is sent at regular intervals and must be answered. If the answer is missing, the connection is closed.
+
+<Figure name="heartbeat">The client loses its network without closing the connection. The server detects this from the missing answer.</Figure>
+
+Heartbeats also keep the connection in use. Proxies and mobile networks close connections on which no data has been sent for some time, often after 60 seconds or less.
+
+Both sides need it. The server must release the resources of clients that have disappeared, and the client must notice that it no longer receives updates. The WebSocket protocol contains special messages for this purpose, called **ping** and **pong**. Browsers answer a ping automatically, but do not allow the code of a page to send one or to observe those that arrive. The client therefore needs a heartbeat of its own as a normal message.

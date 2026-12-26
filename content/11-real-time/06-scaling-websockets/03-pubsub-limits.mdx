@@ -1,0 +1,18 @@
+export const page = { id: "pubsub-delivery-limits", title: "The delivery limits of Redis Pub/Sub" };
+
+Redis Pub/Sub provides at-most-once delivery. A message is sent to the instances that are subscribed at that moment, and is not stored. It is lost in the following cases:
+
+- An instance has lost its connection to Redis for a second.
+- An instance receives messages too slowly, and Redis closes its connection when the output buffer is full.
+- Redis is restarted, or fails over to its replica.
+- The publishing instance stops after the commit and before it publishes.
+
+None of these cases produces an error for the customer. The design must therefore assume that some notifications do not arrive.
+
+This is acceptable if the channel is used only for speed. The message is already in the database, and the client can recognise a gap and load what is missing, as Section 11.7 explains.
+
+A stream, such as Redis Streams or Kafka, stores the messages, so that an instance can continue from its last position after an interruption. It reduces the losses between the instances, but not those between an instance and the client. The recovery from the database is needed in either case, so Pantry uses the simpler Pub/Sub.
+
+<KeyIdea>
+Use the database for the reliable storage of messages and the pub/sub channel for their fast distribution. The loss of a notification must delay a message, but never remove it.
+</KeyIdea>

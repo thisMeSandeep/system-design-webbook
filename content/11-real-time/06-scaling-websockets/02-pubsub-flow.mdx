@@ -1,0 +1,17 @@
+export const page = { id: "pubsub-message-flow", title: "The path of a message" };
+
+Pantry can use Redis for the shared channel, with one channel for each conversation.
+
+1. When Asha opens the conversation 731, instance 1 subscribes to the channel `conversation:731`, unless it is already subscribed.
+2. The reply from the member of staff arrives at instance 3, which stores it in the database.
+3. After the commit, instance 3 publishes the message to `conversation:731`.
+4. Redis delivers it to all instances that have subscribed to this channel.
+5. Instance 1 sends it to Asha's connection.
+
+The message is stored before it is published. In the reverse order, Asha could see a message that is lost if the database write then fails.
+
+Updates of the order page use the same mechanism. The relay from Section 9.11 already sends the event `OrderShipped` to the broker. A small consumer receives it and publishes it to the channel `order:8812`, and the instance that holds the SSE connection forwards it.
+
+The two systems have different purposes. The queue delivers each event to one worker and keeps it until it has been processed. The pub/sub channel delivers it to every interested instance at this moment, and keeps nothing.
+
+An alternative is a directory that records which instance holds the connections of each user. The sender then contacts this instance directly. This avoids unnecessary deliveries, but the directory must be updated for every connection and may be outdated after a failure.

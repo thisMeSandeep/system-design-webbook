@@ -1,0 +1,16 @@
+export const page = { id: "chapter-11-summary", title: "Chapter summary" };
+
+Updates can be obtained by polling, or can be sent by the server over a connection that remains open. Polling is the simplest method and is sufficient when a delay is acceptable. Server-Sent Events suit updates in one direction, and WebSockets suit frequent communication in both directions.
+
+An open connection belongs to one instance, so the instances need a shared channel to reach each other's clients. Connections and channels can both lose messages without an error. The database therefore remains the authoritative source, and sequence numbers allow a client to recognise and load what it has missed. Heartbeats detect lost connections, and random waits prevent all clients from returning at once.
+
+Pantry uses SSE for the state of an order, with polling as a fallback. The assumed support chat would use WebSockets with stored and numbered messages.
+
+Several pages stated that a connection and each of its messages must be checked. Chapter 12 explains how a system establishes the identity of a client, and where it verifies the permissions.
+
+<TryIt>
+1. 45,000 clients request an update every 15 seconds. Calculate the number of requests per second. The result should be 3,000.
+2. An instance holds 30,000 connections with 40 KB each. Calculate the memory that they need. The result should be 1.2 GB.
+3. The instance closes its 30,000 connections evenly over 60 seconds. Calculate the number of new connections per second for the others. The result should be 500.
+4. For an application that you use, determine whether it uses polling, SSE or WebSockets, with the network tools of the browser.
+</TryIt>

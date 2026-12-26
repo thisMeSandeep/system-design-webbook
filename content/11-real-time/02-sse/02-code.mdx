@@ -1,0 +1,35 @@
+export const page = { id: "sse-code", title: "Client and server" };
+
+In the browser, `EventSource` opens the connection and reports each event:
+
+```js
+const source = new EventSource("/orders/8812/events");
+source.addEventListener("order-state", (event) => {
+  showState(JSON.parse(event.data).state);
+});
+```
+
+The server sends the current state first, and then every change:
+
+```js
+app.get("/orders/:id/events", async (req, res) => {
+  const order = await loadOrderFor(req.customer, req.params.id);
+  if (!order) return res.sendStatus(404);
+
+  res.writeHead(200, { "Content-Type": "text/event-stream" });
+  let sent = 0;
+  const send = (o) => {
+    if (o.version <= sent) return; // already sent, or outdated
+    sent = o.version;
+    res.write(`id: ${o.version}\nevent: order-state\n`);
+    res.write(`data: ${JSON.stringify(o)}\n\n`);
+  };
+
+  const unsubscribe = orderEvents.subscribe(order.id, send);
+  const timer = setInterval(() => res.write(": keep\n\n"), 25_000);
+  res.on("close", () => { clearInterval(timer); unsubscribe(); });
+  send(await loadOrderFor(req.customer, order.id));
+});
+```
+
+The order is loaded again after the subscription, so that no change between the two steps is missed. The line with a colon is a comment, which prevents proxies from regarding the connection as idle.

@@ -1,0 +1,17 @@
+export const page = { id: "sse-limits", title: "Limitations" };
+
+**Number of connections.** With HTTP/1.1, browsers open at most about six connections to one host. A customer with six order pages in different tabs would occupy all of them, and further requests would wait. With HTTP/2, many streams share one connection, so this limit is much higher. SSE should therefore be offered over HTTP/2 or HTTP/3.
+
+**Buffering.** A proxy that collects the response before forwarding it delays the events, as Section 2.10 noted. Buffering must be disabled for these paths, and compression must send its output after each event.
+
+**Authentication.** `EventSource` sends cookies, but does not allow other headers to be set. A token in the URL could appear in logs, so a cookie is preferable. Section 12.5 discusses this further.
+
+**Direction.** The client cannot send data over the same connection. It uses normal requests for this purpose, which is often an advantage. A customer who cancels an order sends a `POST` request with its usual validation and status codes, while the changes arrive through SSE.
+
+**Format.** The events contain only text. Binary data would have to be encoded, which increases its size by about a third.
+
+<CommonMistakes>
+- Testing without a proxy, and discovering the buffering only in production.
+- Sending only the changes without the current state at the beginning.
+- Omitting the removal of the subscription when the client disconnects, so that the memory use grows continuously.
+</CommonMistakes>

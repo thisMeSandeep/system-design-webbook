@@ -1,0 +1,14 @@
+export const page = { id: "connection-state-display", title: "Showing the state to the user" };
+
+The user should be able to recognise when the displayed information may be outdated. A chat that silently loses its connection is worse than one that shows an error, because the customer waits for a reply that has already been sent.
+
+Short interruptions are normal and should not cause a warning. A message such as "Connecting again" can appear after about 5 seconds, and disappear when the client has loaded the missed messages. Messages that the customer writes during an interruption are kept and marked as not yet sent.
+
+The operators need similar information. Useful metrics are the number of open connections, the number of new connections per second, the closures by code, and the average duration of a connection. A sudden increase in the closures with the code 1006 indicates a problem in the network or at a proxy, and connections that all end after exactly 60 seconds indicate an idle timeout.
+
+<CommonMistakes>
+- Relying on TCP to report a client that has disappeared.
+- Using a heartbeat interval that is longer than the idle timeout of a proxy.
+- Reconnecting immediately and without a random wait.
+- Restoring the connection without loading the missed messages.
+</CommonMistakes>

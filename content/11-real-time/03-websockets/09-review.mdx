@@ -1,0 +1,27 @@
+export const page = { id: "reviewing-websockets", title: "Reviewing a WebSocket design" };
+
+A WebSocket replaces functions that HTTP provides without additional effort.
+
+| Provided by HTTP | Needed with WebSockets |
+|---|---|
+| Status codes and methods | Types of messages and error codes |
+| One response for each request | An ID that connects the two |
+| Authentication for each request | Checks for each message, and closure after a logout |
+| Rate limits at the proxy | Limits in the application |
+| Any instance can answer | A way to reach the correct instance |
+
+This effort is justified when both sides send messages frequently. If the client only receives updates, the methods of the previous sections require much less.
+
+<KeyIdea>
+A WebSocket provides an ordered, two-way channel while it is open. Identity, delivery after an interruption, limits and routing between instances remain the responsibility of the application.
+</KeyIdea>
+
+<CommonMistakes>
+- Assuming that a message was received because `send` returned without an error.
+- Verifying permissions only when the connection is opened.
+- Allowing the buffer of a slow client to grow without a limit.
+</CommonMistakes>
+
+<Interview>
+After proposing WebSockets, explain why the simpler methods are insufficient. Then describe what happens when a connection is lost and when the instance that holds it is stopped.
+</Interview>

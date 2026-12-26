@@ -1,0 +1,17 @@
+export const page = { id: "real-time-capacity", title: "The load between the instances" };
+
+The number of deliveries depends on how the channels are divided.
+
+<WorkedExample>
+In 2,000 conversations, a message is written every 10 seconds, or 200 messages per second. Four instances hold the connections.
+
+**One channel for everything:** every instance receives every message, so 200 × 4 = **800 deliveries per second**. Each new instance increases this number.
+
+**One channel per conversation:** the customer and the member of staff are connected to at most two instances, so at most 200 × 2 = **400 deliveries per second**, regardless of the number of instances.
+</WorkedExample>
+
+At this size, both are possible. With 100 instances, one common channel would cause 20,000 deliveries per second, and most of them would be discarded by the receiver. With separate channels, each instance processes only what its clients need.
+
+In a Redis Cluster, ordinary Pub/Sub messages are forwarded to all the servers of the cluster, so adding servers does not increase the capacity. Redis 7 introduced sharded Pub/Sub, which assigns each channel to one part of the cluster.
+
+Conversations with many participants need particular attention. A message to a group of 10,000 people reaches nearly all instances, and causes 10,000 write operations. The number of recipients then determines the cost, and not the number of messages.

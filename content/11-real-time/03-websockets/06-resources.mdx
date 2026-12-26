@@ -1,0 +1,19 @@
+export const page = { id: "websocket-resources", title: "The cost of open connections" };
+
+For ordinary requests, the capacity of an instance is limited by the work per second. For WebSockets, the number of open connections becomes an additional limit, even when most of them are silent.
+
+<WorkedExample>
+Suppose each connection needs about 20 KB for the buffers of the operating system, encryption and the objects of the application.
+
+50,000 connections × 20 KB = **1 GB of memory**.
+
+If 5% of the clients send one message every 10 seconds: 50,000 × 0.05 ÷ 10 = **250 messages per second**, which is little work for the processor.
+</WorkedExample>
+
+The actual memory for each connection varies considerably with the library and its settings, so it should be measured with a realistic test. Compression of the messages, for example, can require much more memory than the connection itself.
+
+Operating systems limit the number of open files for each process, and every connection counts as one. The default is often 1,024 and must be increased.
+
+The load balancer also needs one connection to the client and one to the instance for each WebSocket. Its limits and idle timeouts must be examined together with those of the service.
+
+A message to many recipients is a different type of load. One announcement to 50,000 connections requires 50,000 write operations, although it was caused by a single event. Such messages should be sent in groups, so that the instance can process other work in between.

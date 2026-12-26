@@ -1,0 +1,17 @@
+export const page = { id: "real-time-decision", title: "Making the decision" };
+
+Three questions usually lead to a suitable method.
+
+1. **How late may an update arrive?** If 10 to 30 seconds are acceptable, polling is sufficient unless the number of clients is very large.
+2. **Does the client send data frequently?** If it only receives updates, or sends an occasional request, SSE combined with normal requests is appropriate. If both sides send several messages per minute, a WebSocket is justified.
+3. **What does the infrastructure permit?** Some company networks and old proxies interrupt long connections. The platform must also support many open connections, and some serverless platforms limit the duration of a request.
+
+| Feature | Method | Reason |
+|---|---|---|
+| State on the order page | SSE | Only the server sends, and the state is small |
+| Progress of an export | Polling every 5 seconds | Few users, short duration |
+| List of orders to be packed | Polling every 15 seconds | 50 members of staff, a delay is acceptable |
+| Support chat | WebSocket | Both sides write, with typing notices |
+| Notification while the application is closed | Push service of the operating system | No connection of the page exists |
+
+The last row is important for mobile applications. The operating system closes the connections of applications in the background, so none of the methods in this chapter can reach them.

@@ -1,0 +1,18 @@
+export const page = { id: "presence" };
+export const concept = { title: "Presence", depth: "D1" };
+
+**Presence** is the information whether a user is currently online. In Pantry's chat, it shows the customer whether a member of staff is available.
+
+The state cannot be derived reliably from the opening and closing of connections. If an instance fails, nobody records that its users have left, and they would appear online forever. Presence is therefore stored with an expiry time that the heartbeat extends.
+
+<Figure name="presence-expiry">Each heartbeat extends the entry by 60 seconds. When the heartbeats stop, the entry disappears by itself.</Figure>
+
+```text
+SET online:staff-7:device-a 1 EX 60
+```
+
+The instance executes this command for every heartbeat, which arrives every 25 seconds. A user is online if an entry exists for at least one device. If the connection is closed properly, the instance can delete the entry immediately.
+
+A sorted set for each group of users is more practical when many states are requested together, with the time of the last heartbeat as the score. All members with a score within the last 60 seconds are online.
+
+The result is an estimate. A user whose network has failed appears online for up to a minute, and nothing important should depend on it. Whether a message is delivered is determined by the acknowledgements, and not by presence.
