@@ -619,59 +619,6 @@
     gap: 17px;
   }
 }
-@media (max-width: 680px) {
-  .app {
-    --side-space: 40px;
-    --desk-pad: 10px;
-  }
-  .library-side {
-    display: none;
-  }
-  .compact-menu {
-    position: fixed;
-    right: 3px;
-    top: max(10px, env(safe-area-inset-top));
-    display: grid;
-    place-items: center;
-    width: 35px;
-    height: 36px;
-    z-index: 5;
-    padding: 0;
-  }
-  .writing-side {
-    top: 52px;
-    padding: 4px 0 10px;
-    gap: 15px;
-  }
-  .app .desk.opened {
-    padding-left: 6px;
-    padding-right: calc(var(--side-space) + 5px);
-  }
-  .opened .spread {
-    border-left-width: 5px;
-    width: 100%;
-  }
-  .opened .spread[data-view="double"] {
-    width: 100%;
-  }
-  .opened .workspace {
-    min-height: calc(100dvh - 36px);
-  }
-  .side-paging .page-select {
-    padding: 0;
-    font-size: 9px;
-  }
-  .side-paging .page-select small {
-    font-size: 8px;
-  }
-  .desk.closed {
-    padding-left: 10px;
-    padding-right: var(--side-space);
-  }
-  .reading-ribbon {
-    height: 13px;
-  }
-}
 
 .focus-toggle {
   position: fixed;
@@ -695,14 +642,6 @@
 }
 .app[data-focus="true"] .desk.opened {
   padding-inline: clamp(9px, 2vw, 32px);
-}
-@media (max-width: 680px) {
-  .writing-side {
-    bottom: calc(46px + env(safe-area-inset-bottom));
-  }
-  .app[data-focus="true"] .desk.closed {
-    padding-inline: 10px;
-  }
 }
 
 /* Stretch each printed sheet to the paper edge, including short chapters. */
@@ -890,4 +829,218 @@
 }
 .panel-list button[aria-current="true"] {
   background: var(--wash);
+}
+.opened .spread {
+  touch-action: pan-y pinch-zoom;
+}
+.desk[data-zoomed] .spread {
+  touch-action: auto;
+}
+
+/* Phones, upright or sideways. Keep the query the same as compactScreen in
+   config.ts. Type and tap sizes are divided by the print scale, so they stay the
+   same on screen however far the page shrinks. Saved handwriting is measured
+   against .original-type, so never restyle that here. */
+@media (max-width: 680px), (max-width: 950px) and (max-height: 500px) {
+  .app {
+    --desk-pad: 8px;
+    --safe-left: env(safe-area-inset-left);
+    --safe-right: env(safe-area-inset-right);
+    /* Clear of the home indicator, even where the browser does not report it. */
+    --bar-lift: max(22px, calc(env(safe-area-inset-bottom) - 10px));
+    --bar-side: max(
+      12px,
+      var(--safe-left),
+      var(--safe-right),
+      calc(50vw - 200px)
+    );
+    --bar-height: calc(52px + var(--bar-lift)); /* Space kept free for the bar */
+  }
+  .library-side {
+    display: none;
+  }
+  .app .desk.opened {
+    padding: calc(var(--desk-pad) + env(safe-area-inset-top))
+      calc(12px + var(--safe-right)) calc(var(--bar-height) + 20px)
+      calc(5px + var(--safe-left));
+  }
+  .opened .workspace {
+    min-height: calc(
+      100dvh - var(--bar-height) - var(--desk-pad) - 20px -
+        env(safe-area-inset-top)
+    );
+  }
+  .opened .spread {
+    width: min(100%, 640px);
+    border-left-width: 4px;
+  }
+  .reading-ribbon {
+    height: 13px;
+  }
+
+  /* The toolbar floats over the page: menu, writing tools, page turning. */
+  .writing-side {
+    top: auto;
+    left: var(--bar-side);
+    right: var(--bar-side);
+    bottom: var(--bar-lift);
+    width: auto;
+    height: 52px;
+    padding: 0 4px 0 48px;
+    flex-direction: row;
+    justify-content: space-between;
+    gap: 2px;
+    overflow: visible;
+    pointer-events: auto;
+    background: var(--bar);
+    border: 1px solid var(--line);
+    border-radius: 26px;
+    box-shadow:
+      0 1px 3px #1a24302e,
+      0 8px 24px #1a243038;
+  }
+  .writing-side .tools,
+  .turn-buttons {
+    flex-direction: row;
+    gap: 2px;
+  }
+  .writing-side .tools button {
+    width: clamp(34px, 11vw, 44px);
+    min-width: 0;
+    min-height: 42px;
+    padding: 0;
+    border-radius: 21px;
+  }
+  .side-paging {
+    display: flex;
+    gap: 0;
+  }
+  .side-paging .page-select {
+    min-width: 48px;
+    min-height: 44px;
+    align-content: center;
+    font-size: 12px;
+  }
+  .turn-buttons button {
+    width: clamp(36px, 11vw, 44px);
+    height: 44px;
+    border-radius: 22px;
+  }
+  .compact-menu {
+    position: fixed;
+    z-index: 5;
+    display: grid;
+    place-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    right: calc(6px + var(--safe-right));
+    top: calc(6px + env(safe-area-inset-top));
+  }
+  .reading .compact-menu {
+    top: auto;
+    right: auto;
+    left: calc(var(--bar-side) + 4px);
+    bottom: calc(var(--bar-lift) + 4px);
+    border-radius: 22px;
+  }
+
+  /* Focus mode is in the menu; the corner button only leads back out of it. */
+  .focus-toggle {
+    display: none;
+  }
+  .app[data-focus="true"] {
+    --bar-height: 0px;
+  }
+  .app[data-focus="true"] .focus-toggle {
+    display: grid;
+    width: 44px;
+    height: 44px;
+    right: calc(10px + var(--safe-right));
+    bottom: var(--bar-lift);
+    border-radius: 22px;
+    background: var(--bar);
+    border: 1px solid var(--line);
+  }
+  .app[data-focus="true"] .desk.opened {
+    padding-inline: calc(5px + var(--safe-left)) calc(12px + var(--safe-right));
+    padding-bottom: calc(64px + var(--bar-lift));
+  }
+
+  .paper-frame:not(.original-type) :is(.folio, .folio-top) {
+    font-size: calc(10px / var(--print-scale));
+    letter-spacing: 0;
+    gap: 1em;
+  }
+  .paper-frame:not(.original-type) .folio-top span:first-child {
+    flex-shrink: 0;
+  }
+  .paper-frame:not(.original-type) .folio-top span:last-child {
+    text-align: right;
+    text-wrap: balance;
+  }
+  .paper-frame:not(.original-type) .folio button {
+    flex-shrink: 0;
+    min-height: calc(40px / var(--print-scale));
+    padding-left: calc(20px / var(--print-scale));
+  }
+  .paper-frame:not(.original-type) .toc.concepts button {
+    padding: calc(10px / var(--print-scale)) 0;
+  }
+
+  /* A table too wide for the page scrolls sideways within it. */
+  .paper-frame:not(.original-type) .page-copy table {
+    display: block;
+  }
+  /* Set in Ink.tsx. Swiping any other table still turns the page. */
+  .paper-frame:not(.original-type) .page-copy table[data-wide] {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+  }
+
+  .app dialog {
+    max-height: calc(100dvh - 32px);
+  }
+  .panel-body {
+    padding: 16px 18px;
+  }
+  .panel-head h2 {
+    font-size: 26px;
+  }
+  .panel-head button {
+    width: 44px;
+    height: 44px;
+    margin: -8px -8px -8px 0;
+  }
+  .menu-actions button,
+  .app .panel-list details button {
+    min-height: 44px;
+  }
+  .mark-list button:last-child {
+    min-width: 44px;
+  }
+  .font-stepper button {
+    width: 56px;
+    height: 44px;
+  }
+  .selection-tools button {
+    min-height: 40px;
+    padding: 7px 10px;
+    font-size: 14px;
+  }
+  .error {
+    right: 10px;
+    bottom: calc(var(--bar-height) + 10px);
+    justify-content: space-between;
+  }
+
+  .app .desk.closed {
+    padding: 24px 16px;
+  }
+  .pencil-note {
+    display: none;
+  }
+  .cover-stage {
+    width: min(74vw, 340px, calc((100dvh - 150px) * 0.765));
+  }
 }

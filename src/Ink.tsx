@@ -178,6 +178,11 @@ export function Paper({
       if (y > last[0] && current[i] > last[1]) anchors.push([y, current[i]]);
     });
     setHeights(anchors);
+    for (const table of frame.querySelectorAll("table"))
+      table.toggleAttribute(
+        "data-wide",
+        table.scrollWidth > table.clientWidth + 1,
+      );
   }, [width, textSize, page]);
   const size = layout(width, heights);
   function sample(e: PointerEvent<SVGSVGElement>) {

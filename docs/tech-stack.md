@@ -3,6 +3,7 @@
 - **App:** React, TypeScript and Vite. `npm run dev` to write, `npm run build` to publish. The build also makes `dist/notebook.html`, a single file that opens without a server.
 - **Chapters:** MDX (Markdown that can use React components), in `content/`.
 - **Diagrams:** SVG drawn with the shared shapes in `src/figures/kit.tsx`, so they follow the paper theme.
+- **Phones:** one page at a time with a floating toolbar. The styles are in the last media query of `src/reader.css`, which must match `compactScreen` in `src/config.ts`.
 - **Saved notes:** highlights and pen strokes are stored in the reader's browser, by page id.
 
 ## How pages are organised

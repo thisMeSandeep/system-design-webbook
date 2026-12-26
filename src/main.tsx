@@ -3,6 +3,7 @@ import {
   useEffect,
   useRef,
   useState,
+  useSyncExternalStore,
   type CSSProperties,
   type PointerEvent as ReactPointerEvent,
 } from "react";
@@ -10,6 +11,7 @@ import { createRoot } from "react-dom/client";
 import {
   animation,
   book,
+  compactScreen,
   defaults,
   facingPagesMinWidth,
   printWidth,
@@ -81,6 +83,11 @@ function initialView(): View {
       ? "double"
       : "single";
 }
+const compactQuery = window.matchMedia(compactScreen);
+function watchCompact(changed: () => void) {
+  compactQuery.addEventListener("change", changed);
+  return () => compactQuery.removeEventListener("change", changed);
+}
 type Panel =
   | "Page setup"
   | "Notebook tools"
@@ -95,6 +102,7 @@ type SelectionInfo = {
   quote: string;
   x: number;
   y: number;
+  bottom: number;
 };
 function Cover({ open, leaving }: { open: () => void; leaving: boolean }) {
   return (
@@ -150,7 +158,12 @@ function Cover({ open, leaving }: { open: () => void; leaving: boolean }) {
 function App() {
   const [page, setPage] = useState(hashPage),
     [last, setLast] = useState(lastPage);
-  const [view, setView] = useState<View>(initialView);
+  const [chosenView, setView] = useState<View>(initialView);
+  const compact = useSyncExternalStore(
+    watchCompact,
+    () => compactQuery.matches,
+  );
+  const view = compact ? "single" : chosenView;
   const [textSize, setTextSize] = useState(() => {
     const size = Number(preference(storageKeys.textSize));
     return textSizes.includes(size) ? size : defaults.textSize;
@@ -307,6 +320,15 @@ function App() {
       clearTimeout(timer.current);
     };
   }, []);
+  // A zoomed page can be dragged in any direction. See .spread in reader.css.
+  useEffect(() => {
+    const viewport = window.visualViewport;
+    if (!viewport) return;
+    const zoom = () =>
+      stage.current?.toggleAttribute("data-zoomed", viewport.scale > 1.01);
+    viewport.addEventListener("resize", zoom);
+    return () => viewport.removeEventListener("resize", zoom);
+  }, []);
   useEffect(() => {
     const el = dialog.current;
     if (panel && !el?.open) el?.showModal();
@@ -405,6 +427,7 @@ function App() {
         quote: parts.join(" "),
         x: box.left + box.width / 2,
         y: box.top,
+        bottom: box.bottom,
       });
     }
     document.addEventListener("selectionchange", collect);
@@ -547,6 +570,7 @@ function App() {
     touch.current = null;
     if (
       !s ||
+      (window.visualViewport?.scale ?? 1) > 1.01 || // Panning a zoomed page
       Date.now() - s.t > swipe.maxDuration ||
       window.getSelection()?.toString() ||
       picked
@@ -567,6 +591,13 @@ function App() {
     .map((m) => ({ ...m, found: locate(m.segments, pages[m.index].blocks) }))
     .sort((a, b) => a.index - b.index);
   const pop = picked ?? active;
+  const popTop =
+    picked && window.matchMedia("(pointer: coarse)").matches
+      ? Math.min(
+          innerHeight - selectionPopup.bottomInset,
+          picked.bottom + selectionPopup.offsetBelow,
+        )
+      : (pop?.y ?? 0) - selectionPopup.offsetAbove;
   const showPanel = (p: Panel) => {
     clear();
     setPanel(p);
@@ -801,11 +832,24 @@ function App() {
           {panel === "Notebook tools" && (
             <nav className="menu-actions" aria-label="Notebook controls">
               {libraryActions}
+              {page >= 0 && (
+                <button
+                  aria-pressed={focusMode}
+                  onClick={() => {
+                    setPanel(null);
+                    toggleFocus();
+                  }}
+                >
+                  <Icon name="hideSides" />
+                  <span>Focus mode</span>
+                </button>
+              )}
             </nav>
           )}
           {panel === "Page setup" && (
             <div className="page-setup">
-              <fieldset>
+              {/* Phones always show one page. */}
+              <fieldset hidden={compact}>
                 <legend>Page layout</legend>
                 <div className="layout-options">
                   {(["single", "double"] as const).map((v) => (
@@ -960,8 +1004,10 @@ function App() {
           {panel === "Reader guide" && (
             <div className="guide">
               <p>
-                <b>Focus mode</b>Press F or use the corner button to hide or
-                show the sidebars. Esc also brings them back.
+                <b>Focus mode</b>
+                {compact
+                  ? "Choose Focus mode in Notebook tools to hide the toolbar. The corner button brings it back."
+                  : "Press F or use the corner button to hide or show the sidebars. Esc also brings them back."}
               </p>
               <p>
                 <b>Notebook sounds</b>Use the speaker in Notebook tools to mute
@@ -997,10 +1043,7 @@ function App() {
               selectionPopup.sideInset,
               Math.min(innerWidth - selectionPopup.sideInset, pop.x),
             ),
-            top: Math.max(
-              selectionPopup.topInset,
-              pop.y - selectionPopup.offsetAbove,
-            ),
+            top: Math.max(selectionPopup.topInset, popTop),
           }}
           onPointerDown={(e) => e.preventDefault()}
         >

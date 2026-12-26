@@ -110,6 +110,11 @@ export const defaults: { theme: Theme; textSize: number } = {
 export const textSizes = [12, 13, 14, 15, 16, 18, 20, 22]; // px, smallest first
 export const facingPagesMinWidth = 850; // px; wider windows start with two pages
 
+// Phones, upright or sideways: one page and a bottom toolbar.
+// Keep this the same as the last media query in reader.css.
+export const compactScreen =
+  "(max-width: 680px), (max-width: 950px) and (max-height: 500px)";
+
 export const animation = {
   openCover: 620, // ms
   turnPage: 900, // ms
@@ -126,6 +131,8 @@ export const selectionPopup = {
   sideInset: 105, // Its center stays this far from the window's sides
   topInset: 8,
   offsetAbove: 47,
+  offsetBelow: 28, // On touch screens, clear of the phone's own menu and handles
+  bottomInset: 140, // Clear of the floating toolbar
 };
 
 export const pen = {
