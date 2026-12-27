@@ -147,7 +147,9 @@ export function Paper({
   change: InkChange;
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  const [width, setWidth] = useState(() => Math.max(1, window.innerWidth));
+  const [width, setWidth] = useState(() =>
+    typeof window === "undefined" ? 390 : Math.max(1, window.innerWidth),
+  );
   const [heights, setHeights] = useState<Point[]>([]);
   const gesture = useRef<Gesture | null>(null);
   const [, paint] = useState(0);

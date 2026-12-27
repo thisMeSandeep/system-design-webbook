@@ -12,6 +12,7 @@ import { book } from "./config";
 import { figures } from "./figures";
 import type { Mark } from "./marks";
 import { backMatter, chapters, pageIndex, pages } from "./pages";
+import { follow, pageAddress } from "./routes";
 
 // The marks on one page, already matched to its current text.
 export const MarkContext = createContext<{
@@ -66,7 +67,7 @@ function Painted({ id, children }: { id: string; children: ReactNode }) {
   return paint(children);
 }
 
-type Tag = "p" | "h3" | "h4" | "li" | "td" | "th" | "pre";
+type Tag = "p" | "h2" | "h3" | "li" | "td" | "th" | "pre";
 function block(Element: Tag) {
   return function TextBlock({
     children,
@@ -110,8 +111,8 @@ function Figure({ name, children }: { name: string; children: ReactNode }) {
 // Everything a chapter can use besides plain Markdown.
 const components = {
   p: block("p"),
-  h2: block("h3"),
-  h3: block("h4"),
+  h2: block("h2"),
+  h3: block("h3"),
   li: block("li"),
   td: block("td"),
   th: block("th"),
@@ -138,7 +139,7 @@ function Row({
   go: (i: number) => void;
 }) {
   return (
-    <button onClick={() => go(page)}>
+    <a href={pageAddress(page)} onClick={follow(() => go(page))}>
       <em>{label}</em>
       <span>
         {title}
@@ -146,7 +147,7 @@ function Row({
       </span>
       <i />
       <b>{page + 1}</b>
-    </button>
+    </a>
   );
 }
 export function Sheet({
@@ -170,18 +171,36 @@ export function Sheet({
       aria-label={"Page " + (n + 1) + ", " + title}
     >
       <div className="folio-top">
-        <span>{chapter ? "CHAPTER " + chapter.number : "FIELD NOTES"}</span>
         <span>
-          {concept
-            ? concept.number +
-              " " +
-              concept.title +
-              (concept.count > 1 ? " · " + part + " of " + concept.count : "")
-            : chapter
-              ? "OPENER"
-              : backMatter.includes(pages[n])
-                ? "BACK MATTER"
-                : "FRONT MATTER"}
+          {chapter ? (
+            <a
+              href={pageAddress(chapter.first)}
+              onClick={follow(() => go(chapter.first))}
+            >
+              CHAPTER {chapter.number}
+            </a>
+          ) : (
+            "FIELD NOTES"
+          )}
+        </span>
+        <span>
+          {concept ? (
+            <a
+              href={pageAddress(concept.first)}
+              onClick={follow(() => go(concept.first))}
+            >
+              {concept.number +
+                " " +
+                concept.title +
+                (concept.count > 1 ? " · " + part + " of " + concept.count : "")}
+            </a>
+          ) : chapter ? (
+            "OPENER"
+          ) : backMatter.includes(pages[n]) ? (
+            "BACK MATTER"
+          ) : (
+            "FRONT MATTER"
+          )}
         </span>
       </div>
       <div className="page-copy">
@@ -190,12 +209,12 @@ export function Sheet({
             {concept.number} · Depth {concept.depth}
           </p>
         )}
-        <h2
+        <h1
           className={concept && !startsConcept ? "continued" : undefined}
           data-block="title"
         >
           <Painted id="title">{title}</Painted>
-        </h2>
+        </h1>
         {Body && <Body components={components} />}
         {!Body && (
           <div className="toc">
@@ -241,14 +260,15 @@ export function Sheet({
       </div>
       <div className="folio">
         <span>{chapter?.title ?? book.title}</span>
-        <button
+        <a
+          href={pageAddress(atEnd ? 0 : n + 1)}
           title={atEnd ? "Return to contents" : "Turn the page"}
           aria-label={atEnd ? "Return to contents" : "Turn the page"}
-          onClick={turnPage}
+          onClick={follow(turnPage)}
         >
           <Icon name="right" size={13} />
           {String(n + 1).padStart(2, "0")}
-        </button>
+        </a>
       </div>
     </article>
   );

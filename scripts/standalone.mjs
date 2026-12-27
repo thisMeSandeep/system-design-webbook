@@ -19,6 +19,8 @@ const standalone = html
       "</script>",
   )
   .replace(style[0], () => "<style>" + css + "</style>")
+  // The website has the same text, so search engines should skip this copy.
+  .replace("<title>", '<meta name="robots" content="noindex" />\n    <title>')
   .replace(
     'href="/notebook.svg"',
     () => 'href="data:image/svg+xml,' + encodeURIComponent(icon) + '"',

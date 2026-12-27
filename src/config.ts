@@ -9,6 +9,9 @@ export const book = {
   volume: "VOL. 01",
   edition: "FIRST EDITION",
   brand: "Margin Notes",
+  site: "https://systemdesign.visualdsa.site", // No slash at the end
+  description:
+    "Learn system design with an illustrated guide for backend engineers, from estimates, APIs and databases to caching, scaling and full design walkthroughs.",
 };
 
 type Palette = {

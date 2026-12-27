@@ -25,6 +25,30 @@ export const concept = { title: "DNS", depth: "D1" };
 
 Never change a page id after publishing. Bookmarks, highlights and handwriting depend on it. Files can be renumbered freely.
 
+## Search engines and hosting
+
+The build writes every page as its own HTML file at `/<page id>/`, with its text, title, description and structured data already in it. It also writes `sitemap.xml`, `robots.txt` and `404.html`. The site address and description are in `src/config.ts`, titles and page descriptions come from `src/meta.ts`, and `scripts/prerender.mjs` writes the files. Old `/#<page id>` links still work.
+
+Serve `dist/` as plain files. Do not send unknown addresses to `index.html`, because search engines would then index the cover under them. For nginx:
+
+```nginx
+server {
+    server_name systemdesign.visualdsa.site;
+    root /var/www/system-design/dist;
+    error_page 404 /404.html;
+
+    gzip on;
+    gzip_types text/css application/javascript text/javascript application/xml image/svg+xml;
+
+    location / {
+        try_files $uri $uri/ =404;
+    }
+    location /assets/ {
+        add_header Cache-Control "public, max-age=31536000, immutable";
+    }
+}
+```
+
 ## What a page can use
 
 - Markdown, including tables and code blocks
