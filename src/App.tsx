@@ -13,6 +13,7 @@ import {
   compactScreen,
   defaults,
   facingPagesMinWidth,
+  links,
   printWidth,
   selectionPopup,
   storageKeys,
@@ -24,7 +25,7 @@ import {
 import { Icon, CoverDiagram, DeskSketch } from "./Art";
 import { Sheet, MarkContext } from "./Sheet";
 import { locate, type Mark, type Segment } from "./marks";
-import { backMatter, chapters, pageIndex, pages } from "./pages";
+import { backMatter, chapters, frontMatter, pageIndex, pages } from "./pages";
 import { Paper, type Stroke, type Tool } from "./Ink";
 import { ink, readMarks, writeMark } from "./storage";
 import { playSound, stopSound } from "./sounds";
@@ -92,6 +93,7 @@ type Panel =
   | "Contents"
   | "Annotations"
   | "Reader guide"
+  | "About"
   | null;
 type SelectionInfo = {
   page: string;
@@ -131,7 +133,6 @@ function Cover({ open, leaving }: { open: () => void; leaving: boolean }) {
             <CoverDiagram />
             <span className="cover-imprint">
               <span className="imprint-symbol">✳</span>{" "}
-              {book.brand.toUpperCase()}{" "}
               <span className="edition">{book.edition}</span>
             </span>
           </span>
@@ -663,6 +664,14 @@ export function App({ start }: { start: number }) {
         <Icon name="key" />
         <span>Guide</span>
       </button>
+      <button
+        title="About"
+        aria-label="About"
+        onClick={() => showPanel("About")}
+      >
+        <Icon name="info" />
+        <span>About</span>
+      </button>
       {page >= 0 && inBrowser && document.fullscreenEnabled && (
         <button
           title={fullscreen ? "Exit fullscreen" : "Enter fullscreen"}
@@ -708,12 +717,6 @@ export function App({ start }: { start: number }) {
         <Icon name={focusMode ? "showSides" : "hideSides"} size={17} />
       </button>
       <aside className="library-side" aria-label="Notebook">
-        <div className="side-brand">
-          <span className="brand-icon">
-            <Icon name="cover" size={20} />
-          </span>
-          <span>{book.brand}</span>
-        </div>
         <nav className="side-actions" aria-label="Notebook controls">
           {libraryActions}
         </nav>
@@ -927,9 +930,9 @@ export function App({ start }: { start: number }) {
           )}
           {panel === "Contents" && (
             <div className="panel-list">
-              {pages.slice(0, chapters[0]?.first).map((p, i) => (
-                <button key={p.id} onClick={() => go(i)}>
-                  <span>{twoDigits(i + 1)}</span>
+              {[pages[0], ...frontMatter].map((p) => (
+                <button key={p.id} onClick={() => go(pageIndex(p.id))}>
+                  <span>{twoDigits(pageIndex(p.id) + 1)}</span>
                   {p.title}
                 </button>
               ))}
@@ -1012,6 +1015,24 @@ export function App({ start }: { start: number }) {
                 Your saved passages will appear here.
               </p>
             ))}
+          {panel === "About" && (
+            <div className="about">
+              <p>
+                {book.title} is an illustrated guide for backend engineers,
+                written by Sandeep Singh.
+              </p>
+              {links.map((link) => (
+                <a key={link.url} href={link.url} target="_blank" rel="noopener">
+                  <Icon name={link.icon} />
+                  <span>
+                    {link.title}
+                    <small>{link.note}</small>
+                  </span>
+                  <Icon name="arrow" size={16} />
+                </a>
+              ))}
+            </div>
+          )}
           {panel === "Reader guide" && (
             <div className="guide">
               <p>

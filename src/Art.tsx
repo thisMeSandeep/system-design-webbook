@@ -25,6 +25,8 @@ const paths = {
   marker: "m5 15 8-10 6 5-8 10-5-1zM5 19l-2 2h6",
   under: "M6 4v6a6 6 0 0 0 12 0V4M4 21h16",
   trash: "M4 7h16M8 7V4h8v3M6 7l1 13h10l1-13",
+  info: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 11v5.5M12 7.5h.01",
+  x: "M4 4h4l12 16h-4zM4.5 20l6-6.7M19.5 4l-6 6.7",
   ribbon: "M6 3h12v18l-6-4-6 4z",
 };
 export function Icon({

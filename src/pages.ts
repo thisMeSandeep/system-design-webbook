@@ -29,7 +29,7 @@ export type Chapter = {
 export type Page = {
   id: string;
   title: string;
-  Body?: MDXContent; // The contents page has none
+  Body?: MDXContent; // The contents pages have none
   blocks: Block[];
   chapter?: Chapter;
   concept?: Concept;
@@ -40,6 +40,12 @@ const files = import.meta.glob<Module>("../content/**/*.mdx", { eager: true });
 
 export const pages: Page[] = [
   { id: "contents", title: "Contents", blocks: [["title", "Contents"]], part: 1 },
+  {
+    id: "contents-continued",
+    title: "Contents, continued",
+    blocks: [["title", "Contents, continued"]],
+    part: 2,
+  },
 ];
 export const chapters: Chapter[] = [];
 
@@ -80,6 +86,9 @@ for (const path of Object.keys(files).sort()) {
     part: topic?.count ?? 1,
   });
 }
+export const frontMatter = pages.filter(
+  (p, i) => p.Body && i < (chapters[0]?.first ?? pages.length),
+);
 export const backMatter = pages.filter(
   (p, i) => !p.chapter && i > (chapters[0]?.first ?? pages.length),
 );

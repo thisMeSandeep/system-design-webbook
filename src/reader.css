@@ -83,10 +83,6 @@
 .app[data-dark="true"] .cover-diagram {
   filter: invert(1) hue-rotate(175deg) brightness(1.18);
 }
-.app .brand-icon {
-  background: #283e56;
-  color: #f8f7ef;
-}
 .app.reading {
   height: 100dvh;
   min-height: 0;
@@ -458,17 +454,6 @@
 .writing-side > * {
   pointer-events: auto;
 }
-.side-brand {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 9px;
-  font:
-    600 15px Georgia,
-    serif;
-  letter-spacing: -0.65px;
-  color: var(--ink);
-}
 .side-actions,
 .writing-side .tools,
 .menu-actions {
@@ -621,11 +606,34 @@
   border-top: 1px solid var(--line);
   margin-bottom: 0;
 }
+.about a {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 4px;
+  border-top: 1px solid var(--line);
+  color: var(--ink);
+  text-decoration: none;
+  font:
+    17px Georgia,
+    serif;
+}
+.about a:hover {
+  background: var(--wash);
+}
+.about a > span {
+  flex: 1;
+}
+.about a small {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 13px;
+}
 @media (max-width: 1150px) {
   .app {
     --side-space: 56px;
   }
-  .side-brand > span:last-child,
   .side-actions button > span:not(.type-icon),
   .writing-side .tools button > span {
     display: none;

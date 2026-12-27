@@ -8,11 +8,28 @@ export const book = {
   series: "ENGINEERING FIELD NOTES",
   volume: "VOL. 01",
   edition: "FIRST EDITION",
-  brand: "Margin Notes",
   site: "https://systemdesign.visualdsa.site", // No slash at the end
   description:
     "Learn system design with an illustrated guide for backend engineers, from estimates, APIs and databases to caching, scaling and full design walkthroughs.",
 };
+
+export const contentsSplit = 8; // Chapters on the first contents page
+
+// Listed in the About panel.
+export const links = [
+  {
+    icon: "x",
+    title: "@DevSandeepSingh",
+    note: "Follow me on X",
+    url: "https://x.com/DevSandeepSingh",
+  },
+  {
+    icon: "book",
+    title: "Learn DSA visually",
+    note: "visualdsa.site",
+    url: "https://visualdsa.site",
+  },
+] as const;
 
 type Palette = {
   paper: string;

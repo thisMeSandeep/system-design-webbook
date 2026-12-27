@@ -7,7 +7,7 @@ export const pageUrl = (n: number) => book.site + pageAddress(n);
 
 export function pageTitle(n: number) {
   const page = pages[n];
-  if (!page) return book.title + ": " + book.subtitle + " | " + book.brand;
+  if (!page) return book.title + ": " + book.subtitle;
   const parts = [page.title];
   if (page.concept && page.concept.title !== page.title)
     parts.push(page.concept.title);
@@ -32,7 +32,6 @@ export function pageDescription(n: number) {
 }
 
 export function structuredData(n: number) {
-  const publisher = { "@type": "Organization", name: book.brand, url: book.site + "/" };
   const whole = {
     "@type": "Book",
     "@id": book.site + "/#book",
@@ -44,14 +43,13 @@ export function structuredData(n: number) {
     return {
       "@context": "https://schema.org",
       "@graph": [
-        { "@type": "WebSite", name: book.brand, url: book.site + "/", inLanguage: "en" },
+        { "@type": "WebSite", name: book.title, url: book.site + "/", inLanguage: "en" },
         {
           ...whole,
           description: book.description,
           inLanguage: "en",
           bookFormat: "https://schema.org/EBook",
           image: book.site + "/og.png",
-          publisher,
           hasPart: chapters.map((c) => ({
             "@type": "Chapter",
             position: c.number,
@@ -80,7 +78,6 @@ export function structuredData(n: number) {
         image: book.site + "/og.png",
         inLanguage: "en",
         isPartOf: whole,
-        publisher,
       },
       {
         "@type": "BreadcrumbList",

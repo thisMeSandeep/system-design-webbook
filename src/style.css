@@ -81,17 +81,6 @@ header {
   letter-spacing: -1.2px;
   color: var(--ink);
 }
-.brand-icon {
-  width: 29px;
-  height: 32px;
-  background: var(--ink);
-  color: #f7f4e7;
-  border-radius: 3px 5px 5px 3px;
-  display: grid;
-  place-items: center;
-  transform: rotate(-6deg);
-  box-shadow: inset 4px 0 #192940;
-}
 .brand-sep {
   height: 20px;
   width: 1px;
@@ -893,13 +882,6 @@ dialog::backdrop {
   .brand {
     font-size: 20px;
     gap: 8px;
-  }
-  .brand-icon {
-    width: 24px;
-    height: 28px;
-  }
-  .brand-icon svg {
-    width: 19px;
   }
   .brand-sep,
   .header-kind {

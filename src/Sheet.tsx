@@ -8,10 +8,10 @@ import {
   type ReactNode,
 } from "react";
 import { Icon } from "./Art";
-import { book } from "./config";
+import { book, contentsSplit } from "./config";
 import { figures } from "./figures";
 import type { Mark } from "./marks";
-import { backMatter, chapters, pageIndex, pages } from "./pages";
+import { backMatter, chapters, frontMatter, pageIndex, pages } from "./pages";
 import { follow, pageAddress } from "./routes";
 
 // The marks on one page, already matched to its current text.
@@ -162,6 +162,11 @@ export function Sheet({
   atEnd: boolean;
 }) {
   const { title, Body, chapter, concept, part } = pages[n];
+  // The contents take two pages, and the back matter goes on the second.
+  const listed =
+    part === 1
+      ? chapters.slice(0, contentsSplit)
+      : chapters.slice(contentsSplit);
   const opener = chapter?.first === n;
   const startsConcept = concept?.first === n;
   return (
@@ -218,12 +223,17 @@ export function Sheet({
         {Body && <Body components={components} />}
         {!Body && (
           <div className="toc">
-            {pages
-              .slice(1, chapters[0]?.first)
-              .map((p, i) => (
-                <Row key={p.id} label="" title={p.title} page={i + 1} go={go} />
+            {part === 1 &&
+              frontMatter.map((p) => (
+                <Row
+                  key={p.id}
+                  label=""
+                  title={p.title}
+                  page={pageIndex(p.id)}
+                  go={go}
+                />
               ))}
-            {chapters.map((c) => (
+            {listed.map((c) => (
               <Row
                 key={c.number}
                 label={String(c.number)}
@@ -233,15 +243,16 @@ export function Sheet({
                 go={go}
               />
             ))}
-            {backMatter.map((p) => (
-              <Row
-                key={p.id}
-                label=""
-                title={p.title}
-                page={pageIndex(p.id)}
-                go={go}
-              />
-            ))}
+            {part === 2 &&
+              backMatter.map((p) => (
+                <Row
+                  key={p.id}
+                  label=""
+                  title={p.title}
+                  page={pageIndex(p.id)}
+                  go={go}
+                />
+              ))}
           </div>
         )}
         {opener && (

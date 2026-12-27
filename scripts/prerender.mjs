@@ -39,7 +39,7 @@ for (const page of all) {
     `<link rel="canonical" href="${page.url}" />`,
     `<meta name="robots" content="index, follow, max-image-preview:large" />`,
     `<meta property="og:type" content="${page.id ? "article" : "website"}" />`,
-    `<meta property="og:site_name" content="${escape(book.brand)}" />`,
+    `<meta property="og:site_name" content="${escape(book.title)}" />`,
     `<meta property="og:title" content="${title}" />`,
     `<meta property="og:description" content="${description}" />`,
     `<meta property="og:url" content="${page.url}" />`,
